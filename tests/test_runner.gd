@@ -18,6 +18,7 @@ const TESTS := [
 	preload("res://tests/unit/director/director_rules_test.gd"),
 	preload("res://tests/unit/characters/character_visual_rules_test.gd"),
 	preload("res://tests/unit/world/forest_rules_test.gd"),
+	preload("res://tests/unit/tooling/release_reproducibility_test.gd"),
 	preload("res://tests/unit/creator/creator_rules_test.gd"),
 	preload("res://tests/unit/persistence/persistence_service_test.gd"),
 	preload("res://tests/unit/observability/observability_service_test.gd"),
