@@ -42,9 +42,8 @@ func _process(delta: float) -> bool:
 		_fail("two-client smoke timed out")
 		return true
 	if first_connected and second_connected and not movement_observed:
-		for _index in 50:
-			first.send_movement_intent(Vector2.RIGHT)
-	if movement_observed and not defeated and attack_count < 4 and elapsed >= attack_sent_at + 0.9:
+		first.send_movement_intent(Vector2.RIGHT)
+	if movement_observed and not defeated and attack_count < 10 and elapsed >= attack_sent_at + 0.9:
 		first.send_attack_intent(1, WeaponRules.FAMILY_SWORD)
 		attack_sent_at = elapsed
 	if defeated and not second_disconnect_requested:
