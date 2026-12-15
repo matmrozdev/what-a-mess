@@ -22,4 +22,6 @@ CO_ZA_SZPONT_ACCOUNT_FILE="$HOME/.config/co-za-szpont/accounts.seed" ./scripts/s
 
 The seed file is an invite allowlist, not a password database. Do not commit it, expose it through the client, or reuse tokens in production; deployment should provide secret-managed tokens and WSS.
 
+To enable restart-safe runtime snapshots for local testing, set `CO_ZA_SZPONT_PERSISTENCE_PATH` to a private writable file. The server saves the last authoritative position and server-owned player stats on disconnect and restores them on a later handshake. Leave it unset when persistence is not configured; reconnect grace remains in-memory and takes precedence over the disk snapshot.
+
 Without this variable, the server runs in explicit local-development mode and accepts unauthenticated handshakes. Production hosting must configure the allowlist and use WSS.

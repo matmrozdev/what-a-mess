@@ -40,6 +40,7 @@ const TESTS := [
 	preload("res://tests/integration/characters/visual_contract_integration_test.gd"),
 	preload("res://tests/integration/creator/creator_session_integration_test.gd"),
 	preload("res://tests/integration/persistence/persistence_service_integration_test.gd"),
+	preload("res://tests/integration/persistence/movement_runtime_persistence_integration_test.gd"),
 	preload("res://tests/integration/observability/observability_service_integration_test.gd"),
 	preload("res://tests/integration/network/handshake_integration_test.gd"),
 	preload("res://tests/integration/movement/movement_service_integration_test.gd"),

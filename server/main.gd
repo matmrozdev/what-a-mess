@@ -11,6 +11,9 @@ func _initialize() -> void:
 	if port <= 0:
 		port = 8080
 	server.port = port
+	var persistence_path := OS.get_environment("CO_ZA_SZPONT_PERSISTENCE_PATH")
+	if not persistence_path.is_empty():
+		server.configure_persistence(persistence_path)
 	var account_result: Dictionary = InviteAccountProvisionerScript.from_environment()
 	if not account_result["valid"]:
 		push_error("Invalid invite-account configuration: %s" % "; ".join(account_result["errors"]))

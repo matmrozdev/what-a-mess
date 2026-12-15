@@ -13,6 +13,7 @@ const SpawnDirectorScript = preload("res://server/features/director/spawn_direct
 const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.gd")
 const ScalingRulesScript = preload("res://shared/features/scaling/scaling_rules.gd")
 const EnemyAiServiceScript = preload("res://server/features/enemies/enemy_ai_service.gd")
+const PersistenceServiceScript = preload("res://server/features/persistence/persistence_service.gd")
 
 @export var port := 8080
 
@@ -36,6 +37,13 @@ var spawn_director := SpawnDirectorScript.new(1)
 var next_enemy_id := 2
 var enemy_ai_service := EnemyAiServiceScript.new()
 var enemy_metadata: Dictionary = {}
+var persistence_service: RefCounted
+
+func configure_persistence(path: String) -> void:
+	if path.is_empty():
+		persistence_service = null
+		return
+	persistence_service = PersistenceServiceScript.new(path)
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -81,9 +89,12 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	var handshake: Dictionary = _handshake
 	var account_id := str(handshake.get("account_id", "peer-%d" % peer_id))
 	var spawn_position := Vector3(0.0, 1.0, 0.0)
+	var persisted_snapshot: Dictionary = _load_persisted_snapshot(account_id)
+	if not persisted_snapshot.is_empty():
+		spawn_position = _vector_from_snapshot(persisted_snapshot.get("position", {}), spawn_position)
 	if disconnected_positions.has(account_id):
 		spawn_position = disconnected_positions[account_id]
-	var restored_stats: Dictionary = disconnected_stats.get(account_id, {})
+	var restored_stats: Dictionary = disconnected_stats.get(account_id, _dictionary_or_empty(persisted_snapshot.get("stats", {})))
 	if account_peers.has(account_id):
 		var previous_peer_id: int = account_peers[account_id]
 		if movement_service.player_positions.has(previous_peer_id):
@@ -310,10 +321,13 @@ func _on_peer_closed(peer_id: int) -> void:
 		player_stats.erase(peer_id)
 		return
 	if account_peers.get(account_id, -1) == peer_id:
+		var snapshot_position := Vector3.ZERO
 		if movement_service.player_positions.has(peer_id):
-			disconnected_positions[account_id] = movement_service.position_for(peer_id)
+			snapshot_position = movement_service.position_for(peer_id)
+			disconnected_positions[account_id] = snapshot_position
 		if player_stats.has(peer_id):
 			disconnected_stats[account_id] = player_stats[peer_id].duplicate(true)
+		_save_persisted_snapshot(account_id, snapshot_position, player_stats.get(peer_id, {}))
 		disconnected_at[account_id] = Time.get_ticks_msec() / 1000.0
 		# Remove the peer from active simulation immediately. The account's revive
 		# state and progression remain preserved during the reconnect grace period.
@@ -322,6 +336,32 @@ func _on_peer_closed(peer_id: int) -> void:
 		player_stats.erase(peer_id)
 		account_peers.erase(account_id)
 	peer_accounts.erase(peer_id)
+
+func _load_persisted_snapshot(account_id: String) -> Dictionary:
+	if persistence_service == null or account_id.is_empty():
+		return {}
+	return persistence_service.load_account_snapshot(account_id)
+
+func _save_persisted_snapshot(account_id: String, position: Vector3, stats: Dictionary) -> void:
+	if persistence_service == null or account_id.is_empty():
+		return
+	persistence_service.save_account_snapshot(account_id, {
+		"account_id": account_id,
+		"position": {"x": position.x, "y": position.y, "z": position.z},
+		"stats": stats.duplicate(true)
+	})
+
+func _vector_from_snapshot(raw_position: Variant, fallback: Vector3) -> Vector3:
+	if typeof(raw_position) != TYPE_DICTIONARY:
+		return fallback
+	return Vector3(
+		float(raw_position.get("x", fallback.x)),
+		float(raw_position.get("y", fallback.y)),
+		float(raw_position.get("z", fallback.z))
+	)
+
+func _dictionary_or_empty(value: Variant) -> Dictionary:
+	return value.duplicate(true) if typeof(value) == TYPE_DICTIONARY else {}
 
 func _expire_disconnected_accounts(now_seconds: float) -> void:
 	var disconnected_accounts := disconnected_at.keys()
