@@ -6,6 +6,7 @@ const ReactionRulesScript = preload("res://shared/features/effects/reaction_rule
 const RuneRulesScript = preload("res://shared/features/effects/rune_rules.gd")
 const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
 const EquipmentRulesScript = preload("res://shared/features/loot/equipment_rules.gd")
+const WeaponSkillRarityRulesScript = preload("res://shared/features/loot/weapon_skill_rarity_rules.gd")
 const MAX_RETAINED_REACTIONS := 16
 
 var enemies: Dictionary = {}
@@ -33,6 +34,8 @@ func equip_weapon(player_id: int, item: Dictionary) -> Dictionary:
 		return {"accepted": false, "reason": "unknown_player"}
 	if not EquipmentRulesScript.is_valid_weapon(item):
 		return {"accepted": false, "reason": "invalid_weapon"}
+	if not WeaponSkillRarityRulesScript.is_valid_generated_skill(item):
+		return {"accepted": false, "reason": "invalid_weapon_skill"}
 	player_loadouts[player_id]["weapon"] = item.duplicate(true)
 	return {"accepted": true, "item_id": str(item.get("id", "")), "modifiers": EquipmentRulesScript.modifiers_for(item)}
 
