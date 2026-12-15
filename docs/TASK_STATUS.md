@@ -7,7 +7,7 @@
 | T02 | IN_PROGRESS | Dodano wersjonowany kontrakt wiadomości, walidację handshake’u oraz adaptery transportu WebSocket dla klienta i serwera. Eksport web i test dwóch przeglądarek oczekują na Godot 4. |
 | T03 | IN_PROGRESS | Dodano reguły ruchu, autorytatywny serwis pozycji, scenę areny 3D, kamerę, placeholder gracza, sterowanie WASD oraz wymianę intencji/snapshotów przez WebSocket. Test dwóch klientów i kolizje runtime oczekują na uruchomienie Godot 4. |
 | T04 | IN_PROGRESS | Dodano resolver statystyk, obrażenia, cooldowny, wymagania i deterministyczne RNG wraz z testami jednostkowymi. Integracja z walką i przedmiotami oczekuje na kolejne zadania. |
-| T05 | IN_PROGRESS | Dodano reguły podstawowego ataku miecza/kostura oraz serwerowy `CombatService` z cooldownem, obrażeniami i jednym wrogiem. Integracja z klientem i runtime oczekują na Godot 4. |
+| T05 | IN_PROGRESS | Dodano reguły podstawowego ataku miecza/kostura, serwerowy `CombatService`, wiadomości intencji/rezultatu i `CombatServer`. Integracja z klientem i runtime oczekują na Godot 4. |
 
 ## Blokery
 

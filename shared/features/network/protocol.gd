@@ -8,6 +8,8 @@ const MESSAGE_HELLO_ACCEPTED := "hello_accepted"
 const MESSAGE_HELLO_REJECTED := "hello_rejected"
 const MESSAGE_MOVEMENT_INTENT := "movement_intent"
 const MESSAGE_POSITION_SNAPSHOT := "position_snapshot"
+const MESSAGE_ATTACK_INTENT := "attack_intent"
+const MESSAGE_ATTACK_RESULT := "attack_result"
 
 static func build_hello(client_version: String, request_id: String) -> Dictionary:
 	return {
@@ -31,6 +33,19 @@ static func build_position_snapshot(player_id: int, position: Vector3, server_ti
 		"position": {"x": position.x, "y": position.y, "z": position.z},
 		"server_tick": server_tick
 	}
+
+static func build_attack_intent(enemy_id: int, weapon_family: String, client_tick: int) -> Dictionary:
+	return {
+		"type": MESSAGE_ATTACK_INTENT,
+		"enemy_id": enemy_id,
+		"weapon_family": weapon_family,
+		"client_tick": client_tick
+	}
+
+static func build_attack_result(result: Dictionary) -> Dictionary:
+	var message := result.duplicate()
+	message["type"] = MESSAGE_ATTACK_RESULT
+	return message
 
 static func encode(message: Dictionary) -> String:
 	return JSON.stringify(message)

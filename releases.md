@@ -194,6 +194,31 @@ Jeden spójny task/PR: dodanie serwerowego rozstrzygania podstawowego ataku miec
 - animacje, pociski i efekty wizualne;
 - wiele typów wrogów.
 
+## [0.1.7] — Intencja ataku przez protokół — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: podłączenie podstawowego ataku do wiadomości klient–serwer przy zachowaniu autorytatywnego rozstrzygania.
+
+### Zawartość
+
+- dodano wiadomości `attack_intent` i `attack_result`;
+- klient może wysłać cel oraz rodzinę broni;
+- serwer używa własnych statystyk gracza i własnego czasu do walidacji ataku;
+- dodano `CombatServer` z jednym wrogiem testowym;
+- dodano test protokołu intencji i rezultatu ataku.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test klient–serwer i runtime Godot: oczekują na dostępność Godot 4.
+
+### Poza zakresem
+
+- automatyczny wybór najbliższego celu;
+- pociski, animacje i efekty;
+- trwałe statystyki konta.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować podłączenie intencji ataku do protokołu i test serwerowego trafienia przez klienta.
+Następny wpis powinien obejmować lokalne uruchomienie walki i połączenie CombatServer z głównym serwerem sesji.

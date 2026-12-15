@@ -6,6 +6,7 @@ const TESTS := [
 	preload("res://tests/unit/progression/xp_rules_test.gd"),
 	preload("res://tests/unit/network/protocol_test.gd"),
 	preload("res://tests/unit/network/movement_protocol_test.gd"),
+	preload("res://tests/unit/network/attack_protocol_test.gd"),
 	preload("res://tests/unit/movement/movement_rules_test.gd"),
 	preload("res://tests/unit/combat/combat_rules_test.gd"),
 	preload("res://tests/unit/combat/attack_rules_test.gd"),
