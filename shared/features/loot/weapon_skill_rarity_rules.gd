@@ -31,4 +31,11 @@ static func is_valid_generated_skill(item: Dictionary) -> bool:
 	var skill_rarity := str(item.get("skill_rarity", SKILL_NONE)).to_lower()
 	if skill_id.is_empty():
 		return skill_rarity == SKILL_NONE
-	return skill_rarity in [SKILL_COMMON, SKILL_RARE] and WeaponRulesScript.is_skill_compatible(str(item.get("family", "")), skill_id)
+	if skill_rarity not in [SKILL_COMMON, SKILL_RARE] or not WeaponRulesScript.is_skill_compatible(str(item.get("family", "")), skill_id):
+		return false
+	return not item.has("rarity") or grant_rarity_for(str(item.get("rarity", ""))) == skill_rarity
+
+static func can_equip_skill(item: Dictionary, skill_id: String) -> bool:
+	if str(item.get("basic_skill", "")).is_empty() and item.has("skill_rarity"):
+		return false
+	return WeaponRulesScript.is_skill_compatible(str(item.get("family", "")), skill_id)

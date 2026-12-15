@@ -81,4 +81,22 @@ func run() -> Array[String]:
 	expect_equal(equipment_combat.loadout_for(2)["weapon"]["id"], "sword-rare", "server retains the equipped weapon")
 	expect_equal(equipment_hit["skill_id"], "spin", "server ignores client family/skill in favor of equipped loadout")
 	expect_approx(equipment_hit["damage"], 26.25, "equipped damage affix modifies authoritative damage")
+	var no_skill_combat := CombatServiceScript.new()
+	no_skill_combat.register_player(3)
+	no_skill_combat.register_enemy(30, 100.0, 0.0)
+	var no_skill_weapon := no_skill_combat.equip_weapon(3, {
+		"id": "sword-common", "family": "sword", "rarity": "common", "basic_skill": "", "skill_rarity": "none"
+	})
+	var no_skill_attack := no_skill_combat.try_basic_attack(3, 30, WeaponRulesScript.FAMILY_SWORD, {"strength": 10}, 0.0)
+	var rejected_skill := no_skill_combat.equip_skill(3, "slash")
+	expect_true(no_skill_weapon["accepted"], "server accepts a valid no-skill weapon")
+	expect_true(no_skill_attack["accepted"], "no-skill weapon still performs a basic attack")
+	expect_equal(no_skill_attack["skill_id"], "", "no-skill loadout does not receive an implicit skill")
+	expect_true(not rejected_skill["accepted"], "server rejects skill equip on a no-skill weapon")
+	expect_equal(rejected_skill["reason"], "incompatible_skill", "no-skill rejection has a stable reason")
+	var invalid_weapon := no_skill_combat.equip_weapon(3, {
+		"id": "sword-invalid", "family": "sword", "rarity": "common", "basic_skill": "slash", "skill_rarity": "common"
+	})
+	expect_true(not invalid_weapon["accepted"], "server rejects a skill rarity incompatible with weapon rarity")
+	expect_equal(invalid_weapon["reason"], "invalid_weapon_skill", "invalid weapon skill has a stable reason")
 	return failures

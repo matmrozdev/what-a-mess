@@ -43,7 +43,8 @@ func equip_skill(player_id: int, skill_id: String) -> Dictionary:
 	if not last_attack_seconds.has(player_id):
 		return {"accepted": false, "reason": "unknown_player"}
 	var family := str(player_loadouts[player_id].get("weapon", {}).get("family", ""))
-	if family.is_empty() or not WeaponRules.is_skill_compatible(family, skill_id):
+	var equipped_weapon: Dictionary = player_loadouts[player_id].get("weapon", {})
+	if family.is_empty() or not WeaponSkillRarityRulesScript.can_equip_skill(equipped_weapon, skill_id):
 		return {"accepted": false, "reason": "incompatible_skill"}
 	player_loadouts[player_id]["skill_id"] = skill_id
 	return {"accepted": true, "skill_id": skill_id}
@@ -108,7 +109,11 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 		if not WeaponRules.is_skill_compatible(family, resolved_skill):
 			return {"accepted": false, "reason": "incompatible_skill"}
 	else:
-		resolved_skill = WeaponRules.default_skill(family)
+		var equipped_skill_rarity := str(equipped_weapon.get("skill_rarity", ""))
+		if not equipped_weapon.is_empty() and equipped_skill_rarity == WeaponSkillRarityRulesScript.SKILL_NONE:
+			resolved_skill = ""
+		else:
+			resolved_skill = WeaponRules.default_skill(family)
 	if attacker_position != null and enemy_position != null:
 		var distance: float = attacker_position.distance_to(enemy_position)
 		if distance > WeaponRules.basic_range(family):
