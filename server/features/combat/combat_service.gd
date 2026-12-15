@@ -19,9 +19,19 @@ func unregister_enemy(enemy_id: int) -> void:
 func state_for(enemy_id: int) -> Dictionary:
 	return enemies.get(enemy_id, {}).duplicate(true)
 
-func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float, attacker_position = null, enemy_position = null) -> Dictionary:
+func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float, attacker_position = null, enemy_position = null, skill_id := "") -> Dictionary:
 	if not last_attack_seconds.has(player_id) or not enemies.has(enemy_id):
 		return {"accepted": false, "reason": "unknown_actor_or_target"}
+	if not WeaponRules.is_supported_family(family):
+		return {"accepted": false, "reason": "invalid_weapon_family"}
+	var resolved_skill := str(skill_id)
+	if not resolved_skill.is_empty():
+		if not WeaponRules.is_supported_skill(resolved_skill):
+			return {"accepted": false, "reason": "invalid_skill"}
+		if not WeaponRules.is_skill_compatible(family, resolved_skill):
+			return {"accepted": false, "reason": "incompatible_skill"}
+	else:
+		resolved_skill = WeaponRules.default_skill(family)
 	if attacker_position != null and enemy_position != null:
 		var distance: float = attacker_position.distance_to(enemy_position)
 		if distance > WeaponRules.basic_range(family):
@@ -46,4 +56,5 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	enemy["hp"] = result["remaining_hp"]
 	enemies[enemy_id] = enemy
 	result["accepted"] = true
+	result["skill_id"] = resolved_skill
 	return result

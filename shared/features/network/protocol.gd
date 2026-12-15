@@ -46,13 +46,16 @@ static func build_position_snapshot(player_id: int, position: Vector3, server_ti
 		"server_tick": server_tick
 	}
 
-static func build_attack_intent(enemy_id: int, weapon_family: String, client_tick: int) -> Dictionary:
-	return {
+static func build_attack_intent(enemy_id: int, weapon_family: String, client_tick: int, skill_id := "") -> Dictionary:
+	var intent := {
 		"type": MESSAGE_ATTACK_INTENT,
 		"enemy_id": enemy_id,
 		"weapon_family": weapon_family,
 		"client_tick": client_tick
 	}
+	if not str(skill_id).is_empty():
+		intent["skill_id"] = str(skill_id)
+	return intent
 
 static func build_attack_result(result: Dictionary) -> Dictionary:
 	var message := result.duplicate()

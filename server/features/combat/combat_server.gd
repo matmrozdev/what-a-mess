@@ -29,16 +29,19 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		return
 	var enemy_id := int(message.get("enemy_id", -1))
 	var weapon_family := str(message.get("weapon_family", ""))
+	var skill_id := str(message.get("skill_id", ""))
 	var result := combat_service.try_basic_attack(
 		peer_id,
 		enemy_id,
 		weapon_family,
 		player_stats.get(peer_id, {}),
-		Time.get_ticks_msec() / 1000.0
+		Time.get_ticks_msec() / 1000.0,
+		null,
+		null,
+		skill_id
 	)
 	transport.send_to_peer(peer_id, NetworkProtocol.build_attack_result(result))
 
 func _on_peer_closed(peer_id: int) -> void:
 	combat_service.unregister_player(peer_id)
 	player_stats.erase(peer_id)
-

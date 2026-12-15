@@ -302,3 +302,14 @@ Type: `feature` / `asset`
 - Changed files/folders: `server/features/enemies/`, `tests/unit/enemies/`, `tests/integration/enemies/`, and `tests/test_runner.gd`.
 - Tests: full Godot test runner passes, including target lock, disconnect, bounds, cooldown, catalog, and archetype integration coverage.
 - Limitations: runtime integration remains with the main agent; no changes were made to `movement_server.gd`, the network protocol, client, assets, or existing `EnemyDamageService`.
+
+## 0.1.42 — Authoritative skill and weapon payload validation
+
+Type: `security` / `feature`
+
+- Added canonical weapon-family and skill compatibility rules for sword and staff attack payloads.
+- Validated unknown weapon families, unknown skills, and cross-family skills before cooldown, range, or damage processing on the server.
+- Added an optional `skill_id` to attack intents while preserving legacy clients through a family default skill.
+- Added unit and integration coverage for valid, invalid, incompatible, and legacy payloads.
+- Added shared agent collaboration rules and a claimable task board at `AGENTS.md` and `docs/AGENT_TASK_BOARD.md`.
+- Tests: `./scripts/test.sh` passes; the runner still reports its existing expected invalid-JSON log and ObjectDB leak warning.

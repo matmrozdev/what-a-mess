@@ -3,6 +3,27 @@ class_name WeaponRules
 
 const FAMILY_SWORD := "sword"
 const FAMILY_STAFF := "staff"
+const SKILLS_BY_FAMILY := {
+	FAMILY_SWORD: ["slash", "spin", "thrust", "cleave", "volley"],
+	FAMILY_STAFF: ["fire_bolt", "ice_bolt", "nova", "arcane_burst"]
+}
+
+static func is_supported_family(family: String) -> bool:
+	return SKILLS_BY_FAMILY.has(family)
+
+static func is_supported_skill(skill_id: String) -> bool:
+	for skills in SKILLS_BY_FAMILY.values():
+		if skill_id in skills:
+			return true
+	return false
+
+static func is_skill_compatible(family: String, skill_id: String) -> bool:
+	return is_supported_family(family) and skill_id in SKILLS_BY_FAMILY[family]
+
+static func default_skill(family: String) -> String:
+	if not is_supported_family(family):
+		return ""
+	return SKILLS_BY_FAMILY[family][0]
 
 static func basic_damage(family: String, stats: Dictionary) -> float:
 	var base_damage := 0.0

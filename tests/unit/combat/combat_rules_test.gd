@@ -34,4 +34,8 @@ func run() -> Array[String]:
 	expect_true(first_roll >= 1 and first_roll <= 100, "integer stays in range")
 	expect_approx(WeaponRulesScript.basic_range(WeaponRulesScript.FAMILY_SWORD), 2.5, "sword has a short attack range")
 	expect_approx(WeaponRulesScript.basic_range(WeaponRulesScript.FAMILY_STAFF), 8.0, "staff has a longer attack range")
+	expect_true(WeaponRulesScript.is_supported_family(WeaponRulesScript.FAMILY_SWORD), "sword family is supported")
+	expect_true(WeaponRulesScript.is_skill_compatible(WeaponRulesScript.FAMILY_SWORD, "slash"), "sword accepts slash")
+	expect_true(not WeaponRulesScript.is_skill_compatible(WeaponRulesScript.FAMILY_SWORD, "fire_bolt"), "sword rejects staff skill")
+	expect_true(not WeaponRulesScript.is_supported_skill("unknown_skill"), "unknown skill is rejected")
 	return failures
