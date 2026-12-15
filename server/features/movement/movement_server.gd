@@ -8,6 +8,8 @@ const LootGeneratorScript = preload("res://server/features/loot/loot_generator.g
 const UpgradeEffectRulesScript = preload("res://shared/features/progression/upgrade_effect_rules.gd")
 const ReviveServiceScript = preload("res://server/features/session/revive_service.gd")
 const EnemyDamageServiceScript = preload("res://server/features/combat/enemy_damage_service.gd")
+const SpawnDirectorScript = preload("res://server/features/director/spawn_director.gd")
+const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.gd")
 
 @export var port := 8080
 
@@ -25,6 +27,8 @@ var disconnected_positions: Dictionary = {}
 var disconnected_stats: Dictionary = {}
 var revive_service := ReviveServiceScript.new()
 var enemy_damage_service := EnemyDamageServiceScript.new()
+var spawn_director := SpawnDirectorScript.new(1)
+var next_enemy_id := 2
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -38,6 +42,7 @@ func _ready() -> void:
 	transport.peer_closed.connect(_on_peer_closed)
 	combat_service.register_enemy(1, 100.0, 0.0)
 	enemy_damage_service.register_enemy(1, Vector3(4.0, 1.0, 0.0), 12.0)
+	spawn_director.register_spawn(1)
 	var result := transport.start(port)
 	if result != OK:
 		push_error("Unable to start movement server: %s" % result)
@@ -45,6 +50,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	server_tick += 1
 	var now_seconds := Time.get_ticks_msec() / 1000.0
+	spawn_director.set_player_count(transport.handshaken_peer_ids.size())
+	spawn_director.tick(_delta)
+	if server_tick % 60 == 0:
+		_spawn_director_enemies()
 	revive_service.update(now_seconds)
 	for damage_event in enemy_damage_service.tick(movement_service.player_positions, now_seconds):
 		var peer_id := int(damage_event["player_id"])
@@ -136,6 +145,7 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	result["attacker_id"] = peer_id
 	if bool(result.get("defeated", false)) and not defeated_enemies.has(enemy_id):
 		defeated_enemies[enemy_id] = true
+		spawn_director.register_despawn(1)
 		var leveled_accounts := progression_service.grant_shared_xp(25)
 		result["xp_gained"] = 25
 		result["leveled_accounts"] = leveled_accounts
@@ -160,6 +170,21 @@ func _stats_for_account(account_id: String) -> Dictionary:
 
 func _movement_speed_for(stats: Dictionary) -> float:
 	return MovementRules.DEFAULT_SPEED * (1.0 + float(stats.get("movement_speed_percent", 0.0)) / 100.0)
+
+func _spawn_director_enemies() -> void:
+	var spawn_count := mini(spawn_director.spawn_budget(), 4)
+	for index in spawn_count:
+		var definition := EnemyCatalogScript.definition("mushroom", "normal")
+		var enemy_id := next_enemy_id
+		next_enemy_id += 1
+		var position := Vector3(6.0 + float(index), 1.0, float((enemy_id % 3) - 1) * 2.0)
+		combat_service.register_enemy(enemy_id, float(definition.get("hp", 35.0)), 0.0)
+		enemy_damage_service.register_enemy(
+			enemy_id,
+			position,
+			float(definition.get("damage", 5.0))
+		)
+		spawn_director.register_spawn(1)
 
 func _broadcast_player_states() -> void:
 	for destination_peer_id in transport.handshaken_peer_ids:

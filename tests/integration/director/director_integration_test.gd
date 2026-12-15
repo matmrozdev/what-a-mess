@@ -16,4 +16,6 @@ func run() -> Array[String]:
 	expect_true(director.active_units <= director.MAX_ACTIVE_UNITS, "director enforces active unit limit")
 	expect_true(started, "event starts")
 	expect_equal(event_director.update(31.0), "failed", "expired event fails")
+	director.set_player_count(2)
+	expect_true(director.spawn_budget() > 0, "director updates scaling for connected players")
 	return failures

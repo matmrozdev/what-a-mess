@@ -239,3 +239,9 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Connected enemy contact damage to authoritative player HP and downed-state transitions.
 - Added unit/integration coverage for proximity attacks, cooldown timing, HP reduction, and lethal damage.
 - Marked T11 complete; T12 remains focused on director-driven enemy spawning, AI, and runtime enemy presentation.
+
+## 0.1.36 — Director runtime bridge
+
+- Connected the spawn director to the authoritative server loop and connected-player scaling.
+- Registered director-spawned enemies with the catalog, combat service, and enemy damage service.
+- Kept T12 in progress until enemy spawn messages, AI movement, and client scene presentation are implemented.

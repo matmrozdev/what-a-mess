@@ -15,6 +15,9 @@ func tick(delta: float) -> void:
 	elapsed_seconds += maxf(delta, 0.0)
 	threat_budget = int(elapsed_seconds / 10.0) + player_count
 
+func set_player_count(count: int) -> void:
+	player_count = SessionRules.normalize_player_count(count)
+
 func spawn_budget() -> int:
 	var player_multiplier := ScalingRules.spawn_budget_multiplier(player_count)
 	var desired := maxi(1, int(threat_budget * player_multiplier))
