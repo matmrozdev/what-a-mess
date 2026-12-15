@@ -91,6 +91,32 @@ Jeden spójny task/PR: podłączenie kontraktu handshake’u do transportu WebSo
 - autoryzacja kont i allowlist;
 - synchronizacja stanu gry.
 
+## [0.1.3] — Arena i autorytatywny ruch — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie pierwszej areny testowej oraz wspólnej logiki ruchu klienta i serwera.
+
+### Zawartość
+
+- dodano normalizację wejścia i odrzucanie niepoprawnych intencji ruchu;
+- dodano limit prędkości i granice areny;
+- dodano serwis serwerowy przechowujący autorytatywne pozycje graczy;
+- dodano scenę 3D z podłożem, kamerą, światłem i placeholderem gracza;
+- dodano sterowanie WASD dla lokalnego klienta;
+- dodano testy jednostkowe reguł ruchu i integracyjne serwisu pozycji.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test runner Godota, import sceny i test dwóch klientów: oczekują na dostępność Godot 4.
+
+### Poza zakresem
+
+- synchronizacja pozycji przez WebSocket;
+- predykcja/interpolacja ruchu;
+- przeszkody i fizyczne kolizje areny.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować test uruchomieniowy handshake’u oraz pierwszą synchronizację ruchu.
+Następny wpis powinien obejmować synchronizację intencji i pozycji przez transport oraz test dwóch klientów.

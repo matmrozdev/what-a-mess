@@ -2,11 +2,11 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.0` — fundament projektu. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.3` — arena i autorytatywna logika ruchu. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
-Projekt jest na etapie T01: minimalny szkielet klienta, serwera i wspólnych danych. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
+Projekt jest na etapie T03: arena testowa i autorytatywna logika ruchu. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
 
 ## Założenia startowe
 
