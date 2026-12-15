@@ -517,3 +517,10 @@ Type: `security` / `server`
 - Changed files/folders: `tests/runtime/upgrade_hud_smoke.gd`, `scripts/mvp_release_check.sh`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: focused Godot smoke passes; the smoke is included in `./scripts/mvp_release_check.sh` and the full local release gate remains the validation path.
 - Limitations: no server logic, network protocol, client gameplay authority, assets, or upgrade balance values were changed; browser verification remains separate.
+
+## 0.1.72 — Effect HUD snapshot presenter
+
+- Scope: added deterministic client formatting for authoritative status stacks/durations, rune and relic slots, and elemental reaction history.
+- Changed files/folders: `client/features/effects/effect_hud_presenter.gd`, `tests/unit/effects/effect_hud_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: `./scripts/test.sh` passes all unit and integration assertions.
+- Limitations: this increment is an isolated presenter; wiring into the shared arena HUD and live browser verification remain outside this task because that HUD is concurrently owned.
