@@ -426,3 +426,10 @@ Type: `security` / `server`
 - Documented a local seed-file workflow that keeps invite credentials outside the public repository and avoids logging token values.
 - Tests: `./scripts/test.sh` passes, including provisioning and authenticated-handshake integration coverage.
 - Limitations: seed files are a local/deployment input, not a password database; production still requires secret-managed tokens and WSS.
+
+## 0.1.51 — Character creator UI
+
+- Scope: added a standalone client character creator panel with validated name entry, class selection, cosmetic selection, preview, and profile confirmation.
+- Changed files/folders: `client/features/creator/` and `tests/runtime/creator_scene_smoke.gd`; updated `docs/TASK_STATUS.md`.
+- Tests: creator scene smoke passes and `./scripts/test.sh` passes.
+- Limitations: the panel is client-side presentation only; profile persistence, account wiring, server-side save/load, authored cosmetic art, and browser verification remain out of scope.
