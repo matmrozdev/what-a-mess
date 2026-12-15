@@ -19,6 +19,7 @@ for smoke in \
 	res://tests/runtime/equipment_hud_smoke.gd \
 	res://tests/runtime/upgrade_hud_smoke.gd \
 	res://tests/runtime/director_event_smoke.gd \
+	res://tests/runtime/effect_hud_smoke.gd \
 	res://tests/runtime/creator_scene_smoke.gd \
 	res://tests/runtime/forest_map_smoke.gd \
 	res://tests/runtime/balance_fixture_smoke.gd; do

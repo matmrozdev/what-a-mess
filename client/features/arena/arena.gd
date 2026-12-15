@@ -6,6 +6,7 @@ const InventoryPanelScript = preload("res://client/features/inventory/inventory_
 const EquipmentPanelScript = preload("res://client/features/inventory/equipment_panel.gd")
 const ReconnectStatusScript = preload("res://client/features/movement/reconnect_status.gd")
 const HealthHudPresenterScript = preload("res://client/features/session/health_hud_presenter.gd")
+const EffectHudPresenterScript = preload("res://client/features/effects/effect_hud_presenter.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -37,6 +38,8 @@ var upgrade_feedback := ""
 var event_status := ""
 var event_objective := ""
 var event_reward := ""
+var effect_state: Dictionary = {}
+var effect_loadout: Dictionary = {}
 var inventory_panel: Node
 var equipment_panel: Node
 
@@ -66,6 +69,7 @@ func _process(_delta: float) -> void:
 	$HUD/Health.text += ("  |  " + health_feedback if health_feedback_seconds > 0.0 else "")
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
 	$HUD/Event.text = _event_text()
+	$HUD/Effects.text = EffectHudPresenterScript.format_snapshot(effect_state, effect_loadout)
 	if reward_message_seconds > 0.0:
 		reward_message_seconds = maxf(0.0, reward_message_seconds - _delta)
 	if health_feedback_seconds > 0.0:
@@ -151,6 +155,7 @@ func _on_message_received(message: Dictionary) -> void:
 				inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
 		return
 	if message_type == NetworkProtocol.MESSAGE_PLAYER_STATE and str(message.get("account_id", "")) == network_transport.local_account_id:
+		_update_effect_snapshot_from_message(message)
 		var previous_state := local_state
 		var health_snapshot := HealthHudPresenterScript.snapshot_from_message(message, local_hp, local_max_hp, local_state, local_tokens)
 		local_hp = float(health_snapshot["hp"])
@@ -180,6 +185,19 @@ func _on_message_received(message: Dictionary) -> void:
 		return
 	var remote := _get_or_create_remote_player(player_id)
 	remote.set_snapshot_position(position)
+
+func update_effect_snapshot(next_effect_state: Dictionary, next_loadout: Dictionary = {}) -> void:
+	effect_state = next_effect_state.duplicate(true)
+	effect_loadout = next_loadout.duplicate(true)
+	if has_node("HUD/Effects"):
+		$HUD/Effects.text = EffectHudPresenterScript.format_snapshot(effect_state, effect_loadout)
+
+func _update_effect_snapshot_from_message(message: Dictionary) -> void:
+	var snapshot: Variant = message.get("effects", message.get("effect_state", null))
+	var loadout: Variant = message.get("loadout", null)
+	if snapshot is Dictionary:
+		var next_loadout: Dictionary = loadout if loadout is Dictionary else effect_loadout
+		update_effect_snapshot(snapshot, next_loadout)
 
 func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 	if remote_players.has(player_id):

@@ -137,6 +137,15 @@ theme_override_colors/font_color = Color(1, 0.7, 0.35, 1)
 theme_override_font_sizes/font_size = 16
 text = "Event: waiting for director"
 
+[node name="Effects" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 278.0
+offset_right = 900.0
+offset_bottom = 308.0
+theme_override_colors/font_color = Color(0.65, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Statuses: None | Rune: Empty | Relic: Empty | Reactions: None"
+
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 680.0
