@@ -16,7 +16,9 @@ func unregister_player(player_id: int) -> void:
 func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float) -> Dictionary:
 	if not last_attack_seconds.has(player_id) or not enemies.has(enemy_id):
 		return {"accepted": false, "reason": "unknown_actor_or_target"}
-	var cooldown := WeaponRules.basic_cooldown(family)
+	var cooldown := CooldownRules.effective_cooldown(
+		WeaponRules.basic_cooldown(family), float(stats.get("cooldown_reduction_percent", 0.0))
+	)
 	if not AttackRules.can_attack(now_seconds, last_attack_seconds[player_id], cooldown):
 		return {"accepted": false, "reason": "cooldown"}
 	var enemy: Dictionary = enemies[enemy_id]

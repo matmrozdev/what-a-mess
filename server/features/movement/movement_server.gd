@@ -5,6 +5,7 @@ const WebSocketServerTransportScript = preload("res://server/features/network/we
 const CombatServiceScript = preload("res://server/features/combat/combat_service.gd")
 const ProgressionServiceScript = preload("res://server/features/progression/progression_service.gd")
 const LootGeneratorScript = preload("res://server/features/loot/loot_generator.gd")
+const UpgradeEffectRulesScript = preload("res://shared/features/progression/upgrade_effect_rules.gd")
 
 @export var port := 8080
 
@@ -19,6 +20,7 @@ var configured_accounts: Dictionary = {}
 var peer_accounts: Dictionary = {}
 var account_peers: Dictionary = {}
 var disconnected_positions: Dictionary = {}
+var disconnected_stats: Dictionary = {}
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -50,20 +52,23 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	var spawn_position := Vector3(0.0, 1.0, 0.0)
 	if disconnected_positions.has(account_id):
 		spawn_position = disconnected_positions[account_id]
+	var restored_stats: Dictionary = disconnected_stats.get(account_id, {})
 	if account_peers.has(account_id):
 		var previous_peer_id: int = account_peers[account_id]
 		if movement_service.player_positions.has(previous_peer_id):
 			spawn_position = movement_service.position_for(previous_peer_id)
 		movement_service.unregister_player(previous_peer_id)
 		combat_service.unregister_player(previous_peer_id)
+		restored_stats = player_stats.get(previous_peer_id, restored_stats)
 		player_stats.erase(previous_peer_id)
 	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
 	progression_service.register_player(account_id)
-	player_stats[peer_id] = {"strength": 10.0, "intelligence": 10.0}
+	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
 	peer_accounts[peer_id] = account_id
 	account_peers[account_id] = peer_id
 	disconnected_positions.erase(account_id)
+	disconnected_stats.erase(account_id)
 	_send_progression_state(peer_id, account_id)
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
@@ -89,7 +94,10 @@ func _handle_upgrade(peer_id: int, message: Dictionary) -> void:
 	var account_id := str(peer_accounts.get(peer_id, ""))
 	if account_id.is_empty():
 		return
-	if progression_service.choose_upgrade(account_id, str(message.get("upgrade_id", ""))):
+	var upgrade_id := str(message.get("upgrade_id", ""))
+	if progression_service.choose_upgrade(account_id, upgrade_id):
+		player_stats[peer_id] = UpgradeEffectRulesScript.apply(player_stats.get(peer_id, {}), upgrade_id)
+		movement_service.set_player_speed(peer_id, _movement_speed_for(player_stats[peer_id]))
 		_send_progression_state(peer_id, account_id)
 
 func _handle_attack(peer_id: int, message: Dictionary) -> void:
@@ -117,8 +125,17 @@ func _send_progression_state(peer_id: int, account_id: String) -> void:
 	if account_id.is_empty():
 		return
 	transport.send_to_peer(peer_id, NetworkProtocol.build_progression_state(
-		account_id, progression_service.state_for(account_id)
+		account_id, progression_service.state_for(account_id), player_stats.get(peer_id, {})
 	))
+
+func _stats_for_account(account_id: String) -> Dictionary:
+	for peer_id in peer_accounts:
+		if peer_accounts[peer_id] == account_id and player_stats.has(peer_id):
+			return player_stats[peer_id].duplicate(true)
+	return {"strength": 10.0, "intelligence": 10.0, "max_hp": 100.0, "damage_percent": 0.0, "cooldown_reduction_percent": 0.0, "movement_speed_percent": 0.0}
+
+func _movement_speed_for(stats: Dictionary) -> float:
+	return MovementRules.DEFAULT_SPEED * (1.0 + float(stats.get("movement_speed_percent", 0.0)) / 100.0)
 
 func _on_peer_closed(peer_id: int) -> void:
 	# Keep the authoritative player state alive during a temporary disconnect.
@@ -132,4 +149,6 @@ func _on_peer_closed(peer_id: int) -> void:
 	if account_peers.get(account_id, -1) == peer_id:
 		if movement_service.player_positions.has(peer_id):
 			disconnected_positions[account_id] = movement_service.position_for(peer_id)
+		if player_stats.has(peer_id):
+			disconnected_stats[account_id] = player_stats[peer_id].duplicate(true)
 		account_peers.erase(account_id)

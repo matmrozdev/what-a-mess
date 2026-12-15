@@ -94,6 +94,15 @@ theme_override_colors/font_color = Color(0.55, 1, 0.65, 1)
 theme_override_font_sizes/font_size = 18
 text = "Level: 1"
 
+[node name="Stats" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 122.0
+offset_right = 900.0
+offset_bottom = 150.0
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Stats: loading"
+
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 680.0

@@ -8,6 +8,7 @@ var remote_players: Dictionary = {}
 var local_xp := 0
 var local_level := 1
 var local_offers: Array[String] = []
+var local_stats: Dictionary = {}
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -20,6 +21,7 @@ func _process(_delta: float) -> void:
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
 	$HUD/Offers.text = _offers_text()
+	$HUD/Stats.text = _stats_text()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or network_transport == null:
@@ -54,6 +56,7 @@ func _on_message_received(message: Dictionary) -> void:
 		local_offers.clear()
 		for offer in message.get("offers", []):
 			local_offers.append(str(offer))
+		local_stats = message.get("stats", {}).duplicate(true)
 		return
 	if message_type != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
 		return
@@ -97,3 +100,13 @@ func _offers_text() -> String:
 	for index in local_offers.size():
 		formatted.append("%d: %s" % [index + 1, local_offers[index]])
 	return "Level %d — choose upgrade: %s" % [local_level, " | ".join(formatted)]
+
+func _stats_text() -> String:
+	if local_stats.is_empty():
+		return "Stats: loading"
+	return "Damage +%d%% | Attack speed +%d%% | Move +%d%% | Max HP %d" % [
+		int(local_stats.get("damage_percent", 0.0)),
+		int(local_stats.get("cooldown_reduction_percent", 0.0)),
+		int(local_stats.get("movement_speed_percent", 0.0)),
+		int(local_stats.get("max_hp", 100.0))
+	]

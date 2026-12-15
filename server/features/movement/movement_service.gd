@@ -12,6 +12,12 @@ func unregister_player(player_id: int) -> void:
 	player_positions.erase(player_id)
 	player_speeds.erase(player_id)
 
+func set_player_speed(player_id: int, speed: float) -> bool:
+	if not player_speeds.has(player_id):
+		return false
+	player_speeds[player_id] = maxf(speed, 0.0)
+	return true
+
 func apply_intent(player_id: int, intent: Vector2, delta: float) -> bool:
 	if not player_positions.has(player_id):
 		return false

@@ -212,3 +212,9 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Added server-authoritative progression state messages containing shared XP, level, and deterministic upgrade offers.
 - Added validated upgrade intents and preserved progression when an account reconnects.
 - Added a minimal client offer display with `1`/`2`/`3` keyboard selection.
+
+## 0.1.32 — Applied upgrade effects
+
+- Added shared upgrade effect rules for damage, attack speed, maximum HP, and movement speed.
+- Applied selected upgrades on the authoritative server to combat cooldowns, damage, and movement speed.
+- Exposed the updated stats in the client HUD and added unit/integration coverage.

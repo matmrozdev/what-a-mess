@@ -7,6 +7,7 @@ const TESTS := [
 	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
 	preload("res://tests/unit/progression/xp_rules_test.gd"),
 	preload("res://tests/unit/progression/progression_rules_test.gd"),
+	preload("res://tests/unit/progression/upgrade_effect_rules_test.gd"),
 	preload("res://tests/unit/loot/weapon_generator_test.gd"),
 	preload("res://tests/unit/loot/inventory_rules_test.gd"),
 	preload("res://tests/unit/effects/effects_rules_test.gd"),

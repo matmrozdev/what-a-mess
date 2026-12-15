@@ -54,13 +54,14 @@ static func build_attack_result(result: Dictionary) -> Dictionary:
 	message["type"] = MESSAGE_ATTACK_RESULT
 	return message
 
-static func build_progression_state(account_id: String, state: Dictionary) -> Dictionary:
+static func build_progression_state(account_id: String, state: Dictionary, stats := {}) -> Dictionary:
 	return {
 		"type": MESSAGE_PROGRESSION_STATE,
 		"account_id": account_id,
 		"level": int(state.get("level", 1)),
 		"xp": int(state.get("xp", 0)),
-		"offers": state.get("offers", []).duplicate()
+		"offers": state.get("offers", []).duplicate(),
+		"stats": stats.duplicate(true)
 	}
 
 static func build_upgrade_intent(upgrade_id: String, client_tick: int) -> Dictionary:
