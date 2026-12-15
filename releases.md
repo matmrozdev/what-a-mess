@@ -375,6 +375,33 @@ Jeden spójny task/PR: dodanie reguł śmierci, revive drużynowego, solo revive
 - efekty wizualne revive;
 - pełny warunek końca sesji dla wielu graczy.
 
+## [0.1.14] — Director spawnu i wydarzenia — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie katalogu przeciwników, limitowanego budżetu zagrożenia i reguł wydarzeń.
+
+### Zawartość
+
+- dodano cztery rodziny przeciwników i warianty katalogowe;
+- dodano bazowe HP, obrażenia i threat dla wariantów;
+- dodano `SpawnDirector` z czasowym budżetem i limitem 120 aktywnych jednostek;
+- dodano skalowanie budżetu względem liczby graczy;
+- dodano pięć typów wydarzeń i ich cele;
+- dodano `EventDirector` z sukcesem, porażką i timeoutem;
+- dodano testy jednostkowe i integracyjne directorów.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test długiej sesji i sceny przeciwników: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- modele, animacje i AI przeciwników;
+- finalne krzywe trudności;
+- nagrody wydarzeń.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować director spawnu, rodziny potworów i wydarzenia.
+Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji.

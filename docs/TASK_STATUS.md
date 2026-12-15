@@ -14,6 +14,7 @@
 | T09 | IN_PROGRESS | Dodano reguły plecaka, prywatnego/publicznego lootu, TTL 60 s i atomowego podnoszenia w `InventoryService` wraz z testami. UI i runtime oczekują na Godot 4. |
 | T10 | IN_PROGRESS | Dodano statusy z limitami stosów, reakcje żywiołów, pojedynczą runę i relikt wraz z testami. Integracja z efektami walki oczekuje na kolejne zadania. |
 | T11 | IN_PROGRESS | Dodano stany powalenia, revive drużynowy, solo revive po 5 s i tokeny zależne od liczby graczy wraz z testami. Integracja z pełnym stanem sesji oczekuje na Godot 4. |
+| T12 | IN_PROGRESS | Dodano katalog rodzin i wariantów przeciwników, budżet zagrożenia, limit aktywnych jednostek i director wydarzeń wraz z testami. Integracja ze scenami i runtime oczekuje na Godot 4. |
 
 ## Blokery
 
