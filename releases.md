@@ -461,3 +461,10 @@ Type: `security` / `server`
 - Changed files/folders: `tests/unit/stats/`, `tests/integration/stats/`, and `tests/test_runner.gd`; existing shared stat/equipment rules remain unchanged.
 - Tests: `./scripts/test.sh` passes.
 - Limitations: this increment adds coverage only; no new stat types, balance values, or server combat behavior were introduced.
+
+## 0.1.57 — Authoritative new-session reset
+
+- Scope: added an explicit server session entry point that validates the account/profile boundary, resets progression and selected upgrades, preserves the chosen cosmetic, and starts the player alive.
+- Changed files/folders: `server/features/session/new_session_service.gd`, `tests/integration/session/new_session_reset_integration_test.gd`, `tests/test_runner.gd`, and `docs/TASK_STATUS.md`.
+- Tests: `./scripts/test.sh` completes with all assertions passing, including valid, invalid-account, invalid-profile, and authoritative snapshot coverage.
+- Limitations: runtime browser/live-network verification remains unavailable; the test runner still reports expected diagnostics from concurrent loot changes and missing `user://` log rotation in this environment.
