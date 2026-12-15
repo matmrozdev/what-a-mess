@@ -482,3 +482,10 @@ Type: `security` / `server`
 - Changed files/folders: `assets/environment/`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: `./scripts/test.sh` passes all unit and integration assertions; asset files are presentation-only and do not alter world rules or map bounds.
 - Limitations: assets remain `MVP_APPROVED_PENDING_ART_REVIEW`; the existing procedural 3D forest remains the runtime fallback until scene import and browser verification are completed.
+
+## 0.1.67 — Authored player character roster
+
+- Scope: added original fox, boar, deer, and badger SVG character silhouettes aligned with the shared species palette and documented the idle/walk/attack/hurt/downed/dead procedural fallback contract.
+- Changed files/folders: `assets/characters/`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: `./scripts/test.sh` passes all unit and integration assertions.
+- Limitations: assets remain `MVP_APPROVED_PENDING_ART_REVIEW`; procedural Godot character meshes and animations remain the active runtime implementation until authored model import and browser verification.
