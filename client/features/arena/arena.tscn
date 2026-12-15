@@ -106,6 +106,15 @@ theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
 theme_override_font_sizes/font_size = 16
 text = "HP: 100/100 | State: alive | Revive tokens: 0"
 
+[node name="Reward" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 180.0
+offset_right = 900.0
+offset_bottom = 212.0
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 680.0

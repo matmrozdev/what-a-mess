@@ -10,6 +10,7 @@ const ReviveServiceScript = preload("res://server/features/session/revive_servic
 const EnemyDamageServiceScript = preload("res://server/features/combat/enemy_damage_service.gd")
 const SpawnDirectorScript = preload("res://server/features/director/spawn_director.gd")
 const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.gd")
+const ScalingRulesScript = preload("res://shared/features/scaling/scaling_rules.gd")
 const EnemyAiServiceScript = preload("res://server/features/enemies/enemy_ai_service.gd")
 
 @export var port := 8080
@@ -157,10 +158,18 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 		enemy_ai_service.unregister_enemy(enemy_id)
 		enemy_damage_service.unregister_enemy(enemy_id)
 		combat_service.unregister_enemy(enemy_id)
-		var leveled_accounts := progression_service.grant_shared_xp(25)
-		result["xp_gained"] = 25
+		var xp_gained := ScalingRulesScript.xp_reward_for_kill(25, transport.handshaken_peer_ids.size())
+		var leveled_accounts := progression_service.grant_shared_xp(xp_gained)
+		result["xp_gained"] = xp_gained
 		result["leveled_accounts"] = leveled_accounts
+		result["reward"] = {
+			"type": "enemy_defeat",
+			"enemy_id": enemy_id,
+			"xp_gained": xp_gained,
+			"killer_id": peer_id
+		}
 		result["loot"] = LootGeneratorScript.generate_weapon(1000 + enemy_id, WeaponRules.FAMILY_SWORD, "common")
+		result["reward"]["loot"] = result["loot"]
 	var response := NetworkProtocol.build_attack_result(result)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		transport.send_to_peer(destination_peer_id, response)

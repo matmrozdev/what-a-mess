@@ -19,6 +19,8 @@ var local_hp := 100.0
 var local_max_hp := 100.0
 var local_state := "alive"
 var local_tokens := 0
+var reward_message := ""
+var reward_message_seconds := 0.0
 
 func _ready() -> void:
 	_create_enemy_view(1, "mushroom", "normal", Vector3(4.0, 0.8, 0.0), 100.0, 100.0)
@@ -36,6 +38,9 @@ func _process(_delta: float) -> void:
 	$HUD/Offers.text = _offers_text()
 	$HUD/Stats.text = _stats_text()
 	$HUD/Health.text = "HP: %d/%d | State: %s | Revive tokens: %d" % [local_hp, local_max_hp, local_state, local_tokens]
+	if reward_message_seconds > 0.0:
+		reward_message_seconds = maxf(0.0, reward_message_seconds - _delta)
+	$HUD/Reward.text = reward_message if reward_message_seconds > 0.0 else ""
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or network_transport == null:
@@ -121,6 +126,8 @@ func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 func _on_attack_result(message: Dictionary) -> void:
 	if not bool(message.get("accepted", false)):
 		return
+	if bool(message.get("defeated", false)):
+		_show_defeat_reward(message)
 	var enemy_id := int(message.get("enemy_id", 1))
 	var enemy: Node3D = enemy_views.get(enemy_id)
 	if enemy == null:
@@ -129,11 +136,19 @@ func _on_attack_result(message: Dictionary) -> void:
 	if remaining_hp <= 0.0:
 		enemy.play_death()
 		_remove_enemy_after_death(enemy_id, enemy)
-		local_xp += int(message.get("xp_gained", 0))
-		print("Enemy defeated; shared XP gained: %d" % int(message.get("xp_gained", 0)))
 	else:
 		enemy.hp = remaining_hp
 		enemy.play_hit()
+
+func _show_defeat_reward(message: Dictionary) -> void:
+	var reward: Dictionary = message.get("reward", {})
+	var xp_gained := int(reward.get("xp_gained", message.get("xp_gained", 0)))
+	var loot: Dictionary = reward.get("loot", message.get("loot", {}))
+	var loot_name := str(loot.get("name", ""))
+	reward_message = "+%d XP" % xp_gained
+	if not loot_name.is_empty():
+		reward_message += "  |  Loot: %s" % loot_name
+	reward_message_seconds = 3.0
 
 func _on_enemy_spawn(message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))

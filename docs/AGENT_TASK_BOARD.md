@@ -17,7 +17,7 @@ When claiming work, update the row in the same change that starts implementation
 | ID | Status | Task | Scope | Owner / claimed | Result / commit |
 |---|---|---|---|---|---|
 | T05-PAYLOAD | DONE | Validate skill and weapon attack payloads server-side | `shared/features/combat/`, `shared/features/network/protocol.gd`, `server/features/combat/`, `server/features/movement/`, focused tests | Codex / 2026-12-15 | `0.1.42`; full test runner passes |
-| T05-REWARD-HUD | READY | Deliver authoritative kill reward and XP state to the HUD | `client/features/arena/`, `client/features/progression/`, protocol/UI tests | Unclaimed | — |
+| T05-REWARD-HUD | DONE | Deliver authoritative kill reward and XP state to the HUD | `client/features/arena/`, `client/features/progression/`, protocol/UI tests | Codex / 2026-12-15 | Pending commit; unit runner and presentation smoke pass |
 | T06-RECONNECT | READY | Add temporary-disconnect player protection and reconnect grace behavior | `server/features/session/`, `server/features/movement/`, protocol/tests | Unclaimed | — |
 | T08-T09-LOOT | READY | Integrate inventory and loot runtime flows | `server/features/loot/`, runtime message handling, integration tests | Unclaimed | — |
 | T09-INVENTORY-UI | READY | Add client inventory panel, item slots, capacity, and pickup feedback | `client/features/inventory/`, client scene tests | Unclaimed | — |

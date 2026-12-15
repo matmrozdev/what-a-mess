@@ -313,3 +313,13 @@ Type: `security` / `feature`
 - Added unit and integration coverage for valid, invalid, incompatible, and legacy payloads.
 - Added shared agent collaboration rules and a claimable task board at `AGENTS.md` and `docs/AGENT_TASK_BOARD.md`.
 - Tests: `./scripts/test.sh` passes; the runner still reports its existing expected invalid-JSON log and ObjectDB leak warning.
+
+## 0.1.43 — Authoritative kill rewards and XP HUD
+
+Type: `feature`
+
+- Scaled kill XP from the authoritative server according to the active player count while preserving the solo reward baseline.
+- Added structured defeat reward data containing XP, killer, defeated enemy, and loot references.
+- Updated the client HUD to display the reward immediately while keeping progression state as the authoritative XP source, preventing duplicate local XP increments.
+- Added unit coverage for XP scaling and protocol coverage for reward payloads.
+- Tests: `./scripts/test.sh` and the client presentation smoke pass. The combined client scene smoke remains environment-dependent when local socket creation is blocked.

@@ -12,6 +12,7 @@ func run() -> Array[String]:
 	var enemy_spawn := NetworkProtocolScript.build_enemy_spawn(7, "wolf", "gray", Vector3(1.0, 1.0, 2.0), 40.0, 40.0)
 	var enemy_despawn := NetworkProtocolScript.build_enemy_despawn(7)
 	var enemy_state := NetworkProtocolScript.build_enemy_state(7, Vector3.ZERO, 20.0, 40.0)
+	var reward := NetworkProtocolScript.build_attack_result({"accepted": true, "defeated": true, "xp_gained": 25, "reward": {"xp_gained": 25}})
 
 	expect_equal(decoded["type"], NetworkProtocolScript.MESSAGE_HELLO, "hello message type")
 	expect_equal(decoded["protocol_version"], 1, "hello protocol version")
@@ -24,5 +25,6 @@ func run() -> Array[String]:
 	expect_equal(enemy_spawn["variant"], "gray", "enemy spawn carries catalog variant")
 	expect_equal(enemy_despawn["reason"], "defeated", "enemy despawn carries reason")
 	expect_equal(enemy_state["hp"], 20.0, "enemy state carries current HP")
+	expect_equal(reward["reward"]["xp_gained"], 25, "attack result carries authoritative reward XP")
 	expect_equal(NetworkProtocolScript.decode("not-json"), {}, "invalid JSON is rejected")
 	return failures
