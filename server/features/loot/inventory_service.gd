@@ -5,6 +5,10 @@ var capacities: Dictionary = {}
 var inventories: Dictionary = {}
 var world_items: Dictionary = {}
 var item_catalog: Dictionary = {}
+var pickup_results: Dictionary = {}
+var pickup_result_order: Array[String] = []
+var collected_items: Dictionary = {}
+const MAX_CACHED_PICKUP_RESULTS := 256
 
 func register_player(account_id: String, capacity := InventoryRules.DEFAULT_CAPACITY) -> void:
 	if inventories.has(account_id):
@@ -44,7 +48,12 @@ func drop_item(item_id: String, account_id: String, now: float) -> bool:
 	return true
 
 func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
+	var cache_key := _pickup_cache_key(item_id, account_id)
+	if pickup_results.has(cache_key):
+		return pickup_results[cache_key].duplicate(true)
 	if not world_items.has(item_id) or not inventories.has(account_id):
+		if collected_items.has(item_id) and inventories.has(account_id):
+			return {"accepted": false, "reason": "already_collected"}
 		return {"accepted": false, "reason": "unknown_item_or_player"}
 	var world_item: Dictionary = world_items[item_id]
 	if LootRules.is_expired(world_item["created_at"], now):
@@ -56,12 +65,15 @@ func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
 		return {"accepted": false, "reason": "inventory_full"}
 	inventories[account_id].append(item_id)
 	world_items.erase(item_id)
-	return {
+	var result := {
 		"accepted": true,
 		"item_id": item_id,
 		"item": world_item["item"].duplicate(true),
 		"inventory": inventory_for(account_id)
 	}
+	collected_items[item_id] = account_id
+	_remember_pickup_result(cache_key, result)
+	return result
 
 func cleanup_expired(now: float) -> Array[String]:
 	var expired: Array[String] = []
@@ -82,3 +94,13 @@ func inventory_for(account_id: String) -> Dictionary:
 		"items": inventories.get(account_id, []).duplicate(),
 		"capacity": int(capacities.get(account_id, 0))
 	}
+
+func _pickup_cache_key(item_id: String, account_id: String) -> String:
+	return "%s|%s" % [item_id, account_id]
+
+func _remember_pickup_result(cache_key: String, result: Dictionary) -> void:
+	pickup_results[cache_key] = result.duplicate(true)
+	pickup_result_order.append(cache_key)
+	while pickup_result_order.size() > MAX_CACHED_PICKUP_RESULTS:
+		var oldest := pickup_result_order.pop_front()
+		pickup_results.erase(oldest)

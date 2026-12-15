@@ -12,6 +12,10 @@ func run() -> Array[String]:
 
 	expect_true(owner_pickup["accepted"], "owner pickup is accepted")
 	expect_true(not duplicate_pickup["accepted"], "same item cannot be picked twice")
+	var owner_retry := service.try_pick_up("item-1", "friend-1", 1.1)
+	expect_true(owner_retry["accepted"], "same account retry returns cached pickup success")
+	expect_equal(owner_retry["inventory"], owner_pickup["inventory"], "pickup retry returns original inventory state")
+	expect_equal(duplicate_pickup["reason"], "already_collected", "other-account retry has a stable rejection reason")
 
 	service.spawn_item("item-2", {"name": "Kostur"}, "friend-1", 0.0)
 	var private_pickup := service.try_pick_up("item-2", "friend-2", 1.0)
@@ -21,4 +25,3 @@ func run() -> Array[String]:
 	var full_pickup := service.try_pick_up("item-3", "friend-1", 1.0)
 	expect_equal(full_pickup["reason"], "inventory_full", "full inventory rejects pickup")
 	return failures
-
