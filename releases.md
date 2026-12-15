@@ -433,3 +433,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/features/creator/` and `tests/runtime/creator_scene_smoke.gd`; updated `docs/TASK_STATUS.md`.
 - Tests: creator scene smoke passes and `./scripts/test.sh` passes.
 - Limitations: the panel is client-side presentation only; profile persistence, account wiring, server-side save/load, authored cosmetic art, and browser verification remain out of scope.
+
+## 0.1.53 — Persistent progression state
+
+- Scope: added server-authoritative persistence and restoration for account XP, level, and selected upgrades, with saves after progression changes and reconnect-safe restore ordering.
+- Changed files/folders: `server/features/progression/`, `server/features/movement/`, `tests/integration/progression/progression_service_integration_test.gd`, and `docs/TASK_STATUS.md`.
+- Tests: `./scripts/test.sh` passes, including progression snapshot round-trip and selected-upgrade restoration coverage.
+- Limitations: pending upgrade offers are intentionally regenerated/cleared on restore; inventory, creator profile, and browser/runtime verification remain separate follow-up scopes.

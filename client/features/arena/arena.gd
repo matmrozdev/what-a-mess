@@ -4,6 +4,7 @@ const RemotePlayerViewScript = preload("res://client/features/movement/remote_pl
 const EnemyViewScript = preload("res://client/features/enemies/enemy_view.gd")
 const InventoryPanelScript = preload("res://client/features/inventory/inventory_panel.gd")
 const ReconnectStatusScript = preload("res://client/features/movement/reconnect_status.gd")
+const HealthHudPresenterScript = preload("res://client/features/session/health_hud_presenter.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -28,6 +29,8 @@ var inventory_capacity := 0
 var loot_items: Dictionary = {}
 var reward_message := ""
 var reward_message_seconds := 0.0
+var health_feedback := ""
+var health_feedback_seconds := 0.0
 var upgrade_feedback := ""
 var inventory_panel: Node
 
@@ -48,10 +51,14 @@ func _process(_delta: float) -> void:
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
 	$HUD/Offers.text = _offers_text() + ("  |  " + upgrade_feedback if not upgrade_feedback.is_empty() else "")
 	$HUD/Stats.text = _stats_text()
-	$HUD/Health.text = "HP: %d/%d | State: %s | Revive tokens: %d" % [local_hp, local_max_hp, local_state, local_tokens]
+	var health_snapshot := {"hp": local_hp, "max_hp": local_max_hp, "state": local_state, "tokens": local_tokens}
+	$HUD/Health.text = HealthHudPresenterScript.format_health(health_snapshot)
+	$HUD/Health.text += ("  |  " + health_feedback if health_feedback_seconds > 0.0 else "")
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
 	if reward_message_seconds > 0.0:
 		reward_message_seconds = maxf(0.0, reward_message_seconds - _delta)
+	if health_feedback_seconds > 0.0:
+		health_feedback_seconds = maxf(0.0, health_feedback_seconds - _delta)
 	$HUD/Reward.text = reward_message if reward_message_seconds > 0.0 else ""
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -128,10 +135,14 @@ func _on_message_received(message: Dictionary) -> void:
 				inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
 		return
 	if message_type == NetworkProtocol.MESSAGE_PLAYER_STATE and str(message.get("account_id", "")) == network_transport.local_account_id:
-		local_hp = float(message.get("hp", local_hp))
-		local_max_hp = float(message.get("max_hp", local_max_hp))
-		local_state = str(message.get("state", local_state))
-		local_tokens = int(message.get("tokens", local_tokens))
+		var previous_state := local_state
+		var health_snapshot := HealthHudPresenterScript.snapshot_from_message(message, local_hp, local_max_hp, local_state, local_tokens)
+		local_hp = float(health_snapshot["hp"])
+		local_max_hp = float(health_snapshot["max_hp"])
+		local_state = str(health_snapshot["state"])
+		local_tokens = int(health_snapshot["tokens"])
+		health_feedback = HealthHudPresenterScript.transition_feedback(previous_state, local_state)
+		health_feedback_seconds = 2.5 if not health_feedback.is_empty() else 0.0
 		if local_state == "downed":
 			$Player.visual.set_animation("downed")
 		elif local_state == "dead":

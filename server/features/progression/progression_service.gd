@@ -19,6 +19,33 @@ func register_player(account_id: String) -> void:
 		"selected_upgrades": []
 	}
 
+func restore_player(account_id: String, snapshot: Dictionary) -> bool:
+	if account_id.is_empty() or not players.has(account_id) or snapshot.is_empty():
+		return false
+	var level := maxi(int(snapshot.get("level", 1)), 1)
+	var xp := maxi(int(snapshot.get("xp", 0)), 0)
+	var selected: Array[String] = []
+	for upgrade_id in snapshot.get("selected_upgrades", []):
+		var normalized := str(upgrade_id)
+		if normalized in upgrade_pool and normalized not in selected:
+			selected.append(normalized)
+	players[account_id]["level"] = level
+	players[account_id]["xp"] = xp
+	players[account_id]["selected_upgrades"] = selected
+	players[account_id]["offers"] = []
+	session_xp = maxi(session_xp, xp)
+	return true
+
+func snapshot_for(account_id: String) -> Dictionary:
+	if not players.has(account_id):
+		return {}
+	var state: Dictionary = players[account_id]
+	return {
+		"level": int(state.get("level", 1)),
+		"xp": int(state.get("xp", 0)),
+		"selected_upgrades": state.get("selected_upgrades", []).duplicate()
+	}
+
 func grant_shared_xp(amount: int) -> Array[String]:
 	var gained := maxi(amount, 0)
 	session_xp += gained

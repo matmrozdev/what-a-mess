@@ -90,6 +90,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	var account_id := str(handshake.get("account_id", "peer-%d" % peer_id))
 	var spawn_position := Vector3(0.0, 1.0, 0.0)
 	var persisted_snapshot: Dictionary = _load_persisted_snapshot(account_id)
+	var should_restore_progression := not disconnected_at.has(account_id) and not account_peers.has(account_id)
 	if not persisted_snapshot.is_empty():
 		spawn_position = _vector_from_snapshot(persisted_snapshot.get("position", {}), spawn_position)
 	if disconnected_positions.has(account_id):
@@ -106,6 +107,8 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
 	progression_service.register_player(account_id)
+	if should_restore_progression:
+		progression_service.restore_player(account_id, _dictionary_or_empty(persisted_snapshot.get("progression", {})))
 	inventory_service.register_player(account_id)
 	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
 	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
@@ -151,6 +154,7 @@ func _handle_upgrade(peer_id: int, message: Dictionary) -> void:
 	if progression_service.choose_upgrade(account_id, upgrade_id):
 		player_stats[peer_id] = UpgradeEffectRulesScript.apply(player_stats.get(peer_id, {}), upgrade_id)
 		movement_service.set_player_speed(peer_id, _movement_speed_for(player_stats[peer_id]))
+		_save_account_snapshot(peer_id, account_id)
 		transport.send_to_peer(peer_id, NetworkProtocol.build_upgrade_result(true, upgrade_id))
 		_send_progression_state(peer_id, account_id)
 		return
@@ -187,6 +191,9 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 		combat_service.unregister_enemy(enemy_id)
 		var xp_gained := ScalingRulesScript.xp_reward_for_kill(25, transport.handshaken_peer_ids.size())
 		var leveled_accounts := progression_service.grant_shared_xp(xp_gained)
+		for leveled_account in leveled_accounts:
+			if account_peers.has(leveled_account):
+				_save_account_snapshot(account_peers[leveled_account], leveled_account)
 		result["xp_gained"] = xp_gained
 		result["leveled_accounts"] = leveled_accounts
 		result["reward"] = {
@@ -349,8 +356,13 @@ func _save_persisted_snapshot(account_id: String, position: Vector3, stats: Dict
 	persistence_service.save_account_snapshot(account_id, {
 		"account_id": account_id,
 		"position": {"x": position.x, "y": position.y, "z": position.z},
-		"stats": stats.duplicate(true)
+		"stats": stats.duplicate(true),
+		"progression": progression_service.snapshot_for(account_id)
 	})
+
+func _save_account_snapshot(peer_id: int, account_id: String) -> void:
+	if movement_service.player_positions.has(peer_id):
+		_save_persisted_snapshot(account_id, movement_service.position_for(peer_id), player_stats.get(peer_id, {}))
 
 func _vector_from_snapshot(raw_position: Variant, fallback: Vector3) -> Vector3:
 	if typeof(raw_position) != TYPE_DICTIONARY:
