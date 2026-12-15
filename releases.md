@@ -245,6 +245,32 @@ Jeden spójny task/PR: przygotowanie zamkniętego lobby dla allowlisty oraz odtw
 - hashowanie haseł i panel administracyjny;
 - restart serwera i trwałe checkpointy.
 
+## [0.1.9] — Wspólne XP i indywidualne awanse — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie wspólnego doświadczenia z indywidualnymi poziomami i ofertami ulepszeń.
+
+### Zawartość
+
+- dodano wspólny licznik XP sesji;
+- każdy gracz otrzymuje własny poziom i własne oferty;
+- oferty są deterministyczne względem sesji, konta i poziomu;
+- serwer przyjmuje wyłącznie wybór znajdujący się w aktualnej ofercie;
+- ponowne otwarcie lub reconnect nie regeneruje ofert;
+- dodano testy jednostkowe i integracyjne progresji.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test runner Godota: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- UI okna awansu;
+- zapis metaprogressu;
+- trwałe konto i ekonomia.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować połączenie stanu lobby z głównym serwerem WebSocket i reconnectem klienta.
+Następny wpis powinien obejmować generator broni, affiksów i wymagań przedmiotów.
