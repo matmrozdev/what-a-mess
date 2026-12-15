@@ -5,6 +5,7 @@ const StatusRulesScript = preload("res://shared/features/effects/status_rules.gd
 const ReactionRulesScript = preload("res://shared/features/effects/reaction_rules.gd")
 const RuneRulesScript = preload("res://shared/features/effects/rune_rules.gd")
 const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
+const EquipmentRulesScript = preload("res://shared/features/loot/equipment_rules.gd")
 const MAX_RETAINED_REACTIONS := 16
 
 var enemies: Dictionary = {}
@@ -20,12 +21,32 @@ func register_enemy(enemy_id: int, hp: float, resistance := 0.0) -> void:
 func register_player(player_id: int) -> void:
 	last_attack_seconds[player_id] = -INF
 	last_attack_ticks[player_id] = -1
-	player_loadouts[player_id] = {"rune_id": "", "relic_id": ""}
+	player_loadouts[player_id] = {"weapon": {}, "skill_id": "", "rune_id": "", "relic_id": ""}
 
 func unregister_player(player_id: int) -> void:
 	last_attack_seconds.erase(player_id)
 	last_attack_ticks.erase(player_id)
 	player_loadouts.erase(player_id)
+
+func equip_weapon(player_id: int, item: Dictionary) -> Dictionary:
+	if not last_attack_seconds.has(player_id):
+		return {"accepted": false, "reason": "unknown_player"}
+	if not EquipmentRulesScript.is_valid_weapon(item):
+		return {"accepted": false, "reason": "invalid_weapon"}
+	player_loadouts[player_id]["weapon"] = item.duplicate(true)
+	return {"accepted": true, "item_id": str(item.get("id", "")), "modifiers": EquipmentRulesScript.modifiers_for(item)}
+
+func equip_skill(player_id: int, skill_id: String) -> Dictionary:
+	if not last_attack_seconds.has(player_id):
+		return {"accepted": false, "reason": "unknown_player"}
+	var family := str(player_loadouts[player_id].get("weapon", {}).get("family", ""))
+	if family.is_empty() or not WeaponRules.is_skill_compatible(family, skill_id):
+		return {"accepted": false, "reason": "incompatible_skill"}
+	player_loadouts[player_id]["skill_id"] = skill_id
+	return {"accepted": true, "skill_id": skill_id}
+
+func loadout_for(player_id: int) -> Dictionary:
+	return player_loadouts.get(player_id, {}).duplicate(true)
 
 func unregister_enemy(enemy_id: int) -> void:
 	enemies.erase(enemy_id)
@@ -68,9 +89,16 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 		return {"accepted": false, "reason": "unknown_actor_or_target"}
 	if int(client_tick) >= 0 and int(client_tick) <= int(last_attack_ticks.get(player_id, -1)):
 		return {"accepted": false, "reason": "duplicate_request"}
+	var loadout: Dictionary = player_loadouts.get(player_id, {})
+	var equipped_weapon: Dictionary = loadout.get("weapon", {})
+	if not equipped_weapon.is_empty():
+		family = str(equipped_weapon.get("family", ""))
 	if not WeaponRules.is_supported_family(family):
 		return {"accepted": false, "reason": "invalid_weapon_family"}
 	var resolved_skill := str(skill_id)
+	var equipped_skill := str(loadout.get("skill_id", ""))
+	if not equipped_skill.is_empty():
+		resolved_skill = equipped_skill
 	if not resolved_skill.is_empty():
 		if not WeaponRules.is_supported_skill(resolved_skill):
 			return {"accepted": false, "reason": "invalid_skill"}
@@ -82,15 +110,18 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 		var distance: float = attacker_position.distance_to(enemy_position)
 		if distance > WeaponRules.basic_range(family):
 			return {"accepted": false, "reason": "out_of_range", "distance": distance}
+	var attack_stats := stats.duplicate(true)
+	var equipment_modifiers := EquipmentRulesScript.modifiers_for(equipped_weapon)
+	for modifier in equipment_modifiers:
+		attack_stats[modifier] = float(attack_stats.get(modifier, 0.0)) + float(equipment_modifiers[modifier])
 	var cooldown := CooldownRules.effective_cooldown(
-		WeaponRules.basic_cooldown(family), float(stats.get("cooldown_reduction_percent", 0.0))
+		WeaponRules.basic_cooldown(family), float(attack_stats.get("cooldown_reduction_percent", 0.0))
 	)
 	if not AttackRules.can_attack(now_seconds, last_attack_seconds[player_id], cooldown):
 		return {"accepted": false, "reason": "cooldown"}
 	var enemy: Dictionary = enemies[enemy_id]
 	if float(enemy["hp"]) <= 0.0:
 		return {"accepted": false, "reason": "enemy_defeated"}
-	var attack_stats := stats.duplicate(true)
 	if str(player_loadouts.get(player_id, {}).get("relic_id", "")) == "relic-might":
 		attack_stats["damage_percent"] = float(attack_stats.get("damage_percent", 0.0)) + 10.0
 	var result := AttackRules.hit_result(
