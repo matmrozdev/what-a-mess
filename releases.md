@@ -440,3 +440,10 @@ Type: `security` / `server`
 - Changed files/folders: `server/features/progression/`, `server/features/movement/`, `tests/integration/progression/progression_service_integration_test.gd`, and `docs/TASK_STATUS.md`.
 - Tests: `./scripts/test.sh` passes, including progression snapshot round-trip and selected-upgrade restoration coverage.
 - Limitations: pending upgrade offers are intentionally regenerated/cleared on restore; inventory, creator profile, and browser/runtime verification remain separate follow-up scopes.
+
+## 0.1.54 — HTTPS/WSS deployment guidance
+
+- Scope: documented the provider-neutral HTTPS/WSS reverse-proxy boundary, production secrets/state requirements, operational checks, and matched client/server rollback guidance.
+- Changed files/folders: `docs/HTTPS_DEPLOYMENT.md`, `server/README.md`, and `scripts/https_config_check.sh`; updated `docs/TASK_STATUS.md`.
+- Tests: development and complete production-shaped configuration checks pass, invalid production configuration is rejected, `bash -n` passes, and `./scripts/ci_validate.sh --static` passes.
+- Limitations: the check is local and non-destructive; it does not provision TLS, contact a hosting provider, perform a browser handshake, or replace deployment-specific security review.
