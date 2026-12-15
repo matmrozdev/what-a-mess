@@ -297,6 +297,32 @@ Jeden spójny task/PR: dodanie deterministycznego generatora podstawowych broni 
 - wymagania przedmiotów w UI;
 - finalne modele, animacje i VFX.
 
+## [0.1.11] — Plecak i atomowy pickup — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie serwerowego plecaka oraz bezpiecznego podnoszenia prywatnego i publicznego lootu.
+
+### Zawartość
+
+- dodano limit plecaka 24–60 miejsc;
+- dodano prywatny loot dla właściciela i publiczny loot po wyrzuceniu;
+- dodano TTL 60 sekund;
+- dodano atomowe podnoszenie przez usunięcie przedmiotu ze świata dopiero po zaakceptowaniu;
+- dodano ochronę przed duplikacją, obcym podniesieniem i pełnym plecakiem;
+- dodano testy jednostkowe reguł i integracyjne serwisu ekwipunku.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test wyścigu dwóch klientów: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- UI plecaka;
+- kolorowe oznaczenia i VFX lootu;
+- trwała baza ekwipunku.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować wyposażenie, plecak i atomowe podnoszenie przedmiotów.
+Następny wpis powinien obejmować podłączenie lootu i ekwipunku do wiadomości sieciowych.

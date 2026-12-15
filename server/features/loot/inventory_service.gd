@@ -1,0 +1,55 @@
+extends RefCounted
+class_name InventoryService
+
+var capacities: Dictionary = {}
+var inventories: Dictionary = {}
+var world_items: Dictionary = {}
+var item_catalog: Dictionary = {}
+
+func register_player(account_id: String, capacity := InventoryRules.DEFAULT_CAPACITY) -> void:
+	capacities[account_id] = InventoryRules.normalized_capacity(capacity)
+	inventories[account_id] = []
+
+func spawn_item(item_id: String, item: Dictionary, owner_account_id: String, created_at: float) -> bool:
+	if world_items.has(item_id):
+		return false
+	var stored_item := item.duplicate(true)
+	stored_item["id"] = item_id
+	item_catalog[item_id] = stored_item
+	world_items[item_id] = {
+		"item": stored_item,
+		"owner_account_id": owner_account_id,
+		"created_at": created_at,
+		"public": false
+	}
+	return true
+
+func drop_item(item_id: String, account_id: String, now: float) -> bool:
+	if not inventories.has(account_id) or item_id not in inventories[account_id]:
+		return false
+	if world_items.has(item_id):
+		return false
+	var index: int = inventories[account_id].find(item_id)
+	inventories[account_id].remove_at(index)
+	world_items[item_id] = {
+		"item": item_catalog.get(item_id, {"id": item_id}).duplicate(true),
+		"owner_account_id": account_id,
+		"created_at": now,
+		"public": true
+	}
+	return true
+
+func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
+	if not world_items.has(item_id) or not inventories.has(account_id):
+		return {"accepted": false, "reason": "unknown_item_or_player"}
+	var world_item: Dictionary = world_items[item_id]
+	if LootRules.is_expired(world_item["created_at"], now):
+		world_items.erase(item_id)
+		return {"accepted": false, "reason": "expired"}
+	if not LootRules.can_pick_up(world_item["owner_account_id"], account_id, world_item["public"]):
+		return {"accepted": false, "reason": "private_item"}
+	if not InventoryRules.can_add(inventories[account_id].size(), capacities[account_id]):
+		return {"accepted": false, "reason": "inventory_full"}
+	inventories[account_id].append(item_id)
+	world_items.erase(item_id)
+	return {"accepted": true, "item_id": item_id}

@@ -11,6 +11,7 @@
 | T06 | IN_PROGRESS | Dodano allowlistę lobby, limit 4 osób, stabilne konta sesji, snapshot gracza i walidację reconnectu. Integracja z rzeczywistym połączeniem oczekuje na Godot 4. |
 | T07 | IN_PROGRESS | Dodano wspólne XP, indywidualne poziomy, deterministyczne oferty ulepszeń i walidację wyboru gracza. Integracja z UI i runtime oczekują na Godot 4. |
 | T08 | IN_PROGRESS | Dodano seedowany generator miecza/kostura, kompatybilne skille, rzadkości, affiksy i deterministyczne nazwy wraz z testami. Integracja z pełnym ekwipunkiem oczekuje na kolejne zadania. |
+| T09 | IN_PROGRESS | Dodano reguły plecaka, prywatnego/publicznego lootu, TTL 60 s i atomowego podnoszenia w `InventoryService` wraz z testami. UI i runtime oczekują na Godot 4. |
 
 ## Blokery
 
