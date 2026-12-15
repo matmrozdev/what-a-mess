@@ -34,6 +34,7 @@
 - Supported shared animations: `idle`, `walk`, `attack`, `hurt`, `downed`, `dead`.
 - Classes remain independent of species: `fighter`, `ranger`, and `mage` select the weapon silhouette and attack presentation.
 - All species use the existing shared capsule hitbox and common rig-part names. Replacing the procedural implementation with per-species `.glb` files should preserve those contracts.
+- `assets/characters/IMPORT_CONTRACT.md` defines the species mapping, shared rig/state requirements, optional equipment boundary, approval gate, and non-fatal procedural fallback for future authored imports.
 
 ## Runtime combat visuals
 
