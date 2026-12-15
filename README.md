@@ -2,7 +2,7 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.24` — cykl przeciwnika z XP i lootem. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.25` — kierunek wizualny assetów MVP. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
@@ -67,4 +67,4 @@ Smoke test ataku przez serwer:
 
 ## Następny krok
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów, prezentacja zdalnego gracza i pełny lokalny cykl przeciwnika z HP, XP i lootem przechodzą; assety wizualne są obecnie na etapie konceptu.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów, prezentacja zdalnego gracza i pełny lokalny cykl przeciwnika z HP, XP i lootem przechodzą; kierunek wizualny assetów jest zapisany jako koncept do review.

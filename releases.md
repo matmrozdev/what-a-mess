@@ -611,6 +611,32 @@ Jeden spójny task/PR: podłączenie snapshotów ruchu do sceny klienta oraz pot
 - test dwóch rzeczywistych kart po eksporcie Web;
 - hosting publiczny i WSS.
 
+## [0.1.25] — Koncept kierunku wizualnego assetów — 2026-12-15
+
+Typ wpisu: `asset`
+
+Jeden spójny task/PR: przygotowanie i zarejestrowanie oryginalnego konceptu wizualnego dla bohatera i przeciwnika MVP.
+
+### Zawartość
+
+- dodano `assets/concepts/visual-direction-v0.1.png`;
+- arkusz pokazuje oryginalnego dwunożnego bohatera z mieczem i przeciwnika w stylizowanym low-poly 3D;
+- dodano małe widoki czytelności z kamery z góry;
+- dodano [docs/ASSET_REGISTRY.md](docs/ASSET_REGISTRY.md) z narzędziem, datą, źródłem, statusem i promptem;
+- asset pozostaje konceptem i nie jest jeszcze używany jako finalny model ani sprite runtime.
+
+### Weryfikacja
+
+- obraz obejrzany i sprawdzony pod kątem czytelności sylwetek, braku tekstu i watermarku;
+- sprawdzono zgodność z polityką oryginalności projektu;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- produkcyjne modele 3D, rigging i animacje;
+- automatyczne podłączenie obrazu do sceny gry;
+- ostateczna akceptacja stylistyki przez właściciela projektu.
+
 ## [0.1.24] — Cykl przeciwnika, XP i loot — 2026-12-15
 
 Typ wpisu: `feature`
