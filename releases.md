@@ -402,6 +402,32 @@ Jeden spójny task/PR: dodanie katalogu przeciwników, limitowanego budżetu zag
 - finalne krzywe trudności;
 - nagrody wydarzeń.
 
+## [0.1.15] — Fundament oprawy zwierząt i lasu — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie wspólnego kontraktu riga i animacji oraz deterministycznych placeholderów prezentacji.
+
+### Zawartość
+
+- dodano wymagane części wspólnego riga zwierzęcia;
+- dodano wspólną listę animacji, w tym `downed` i `dead`;
+- dodano klientowy kontrakt placeholdera zwierzęcia z walidacją animacji;
+- dodano deterministyczny generator pozycji drzew dla placeholdera lasu;
+- dodano testy jednostkowe i integracyjne kontraktu oprawy;
+- nie dodano zewnętrznych assetów bez potwierdzonej licencji.
+
+### Weryfikacja
+
+- `git diff --check`: wykonane przed commitem;
+- testy Godota: oczekują na instalację Godot 4.
+
+### Poza zakresem
+
+- finalne modele, rig i animacje;
+- podpięcie placeholderów do sceny areny;
+- oświetlenie, materiały i efekty końcowej oprawy.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji.
+Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.

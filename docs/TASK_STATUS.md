@@ -15,6 +15,7 @@
 | T10 | IN_PROGRESS | Dodano statusy z limitami stosów, reakcje żywiołów, pojedynczą runę i relikt wraz z testami. Integracja z efektami walki oczekuje na kolejne zadania. |
 | T11 | IN_PROGRESS | Dodano stany powalenia, revive drużynowy, solo revive po 5 s i tokeny zależne od liczby graczy wraz z testami. Integracja z pełnym stanem sesji oczekuje na Godot 4. |
 | T12 | IN_PROGRESS | Dodano katalog rodzin i wariantów przeciwników, budżet zagrożenia, limit aktywnych jednostek i director wydarzeń wraz z testami. Integracja ze scenami i runtime oczekuje na Godot 4. |
+| T13 | IN_PROGRESS | Dodano wspólny kontrakt riga i animacji, placeholder prezentacji zwierzęcia oraz deterministyczne rozmieszczenie lasu z testami. Modele, animacje runtime i weryfikacja scen oczekują na Godot 4. |
 
 ## Blokery
 
