@@ -18,6 +18,38 @@ func run() -> Array[String]:
 	expect_equal(owner_retry["inventory"], owner_pickup["inventory"], "pickup retry returns original inventory state")
 	expect_equal(duplicate_pickup["reason"], "already_collected", "other-account retry has a stable rejection reason")
 
+	service.register_player("friend-equip", 2)
+	service.spawn_item("sword-equip", {
+		"id": "sword-equip",
+		"name": "Oak Sword",
+		"family": "sword",
+		"rarity": "common",
+		"basic_skill": "",
+		"skill_rarity": "none",
+		"affixes": []
+	}, "friend-equip", 0.0)
+	var weapon_pickup := service.try_pick_up("sword-equip", "friend-equip", 1.0)
+	var equip_result := service.equip_item("friend-equip", "sword-equip")
+	expect_true(weapon_pickup["accepted"], "weapon pickup is accepted")
+	expect_true(equip_result["accepted"], "owned valid weapon can be equipped")
+	expect_true(equip_result["inventory"]["items"][0].get("equipped", false), "equipment snapshot marks the selected weapon")
+	expect_equal(service.equip_item("friend-equip", "missing-item")["reason"], "item_not_owned", "unknown item cannot be equipped")
+	var equipped_before_rejection := service.snapshot_for("friend-equip")
+	service.spawn_item("broken-equip", {
+		"id": "broken-equip",
+		"family": "sword",
+		"rarity": "common",
+		"condition": "broken",
+		"basic_skill": "",
+		"skill_rarity": "none",
+		"affixes": []
+	}, "friend-equip", 0.0)
+	service.try_pick_up("broken-equip", "friend-equip", 1.0)
+	var rejected_broken := service.equip_item("friend-equip", "broken-equip")
+	expect_true(not rejected_broken["accepted"], "broken weapon equip is rejected")
+	expect_equal(rejected_broken["reason"], "broken_item", "broken weapon has a stable rejection reason")
+	expect_equal(service.snapshot_for("friend-equip")["items"][0].get("equipped", false), equipped_before_rejection["items"][0].get("equipped", false), "rejected equip preserves the current equipped item")
+
 	service.spawn_item("item-2", {"name": "Kostur"}, "friend-1", 0.0)
 	var private_pickup := service.try_pick_up("item-2", "friend-2", 1.0)
 	expect_equal(private_pickup["reason"], "private_item", "private loot is protected")
