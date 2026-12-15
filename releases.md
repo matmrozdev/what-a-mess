@@ -295,3 +295,10 @@ Type: `feature` / `asset`
 - Validated attacker and enemy positions on the authoritative server before applying damage.
 - Added coverage for valid attacks, out-of-range attacks, and attacks targeting despawned enemies.
 - Kept client presentation and asset files outside this change.
+
+## 0.1.41 — Enemy AI target locking and archetypes
+
+- Scope: extended server-authoritative enemy AI with stable target lock/hysteresis, deterministic tie-breaking, disconnect retargeting, arena-bound movement, and normal, jumping, giant, and archer archetype profiles sourced from `EnemyCatalog`.
+- Changed files/folders: `server/features/enemies/`, `tests/unit/enemies/`, `tests/integration/enemies/`, and `tests/test_runner.gd`.
+- Tests: full Godot test runner passes, including target lock, disconnect, bounds, cooldown, catalog, and archetype integration coverage.
+- Limitations: runtime integration remains with the main agent; no changes were made to `movement_server.gd`, the network protocol, client, assets, or existing `EnemyDamageService`.

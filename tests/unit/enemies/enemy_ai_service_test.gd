@@ -19,4 +19,18 @@ func run() -> Array[String]:
 	expect_equal(second_tick.size(), 1, "enemy emits a damage event in attack range")
 	expect_equal(second_tick[0]["player_id"], 2, "damage event targets the nearest player")
 	expect_equal(second_tick[0]["type"], "enemy_damage", "damage event has a stable type")
+
+	var lock_service := EnemyAiServiceScript.new()
+	lock_service.register_enemy(5, Vector3.ZERO, 1.0, 4.0, 0.5, 1.0)
+	var lock_players := {1: Vector3(3.0, 0.0, 0.0), 2: Vector3(3.5, 0.0, 0.0)}
+	expect_equal(lock_service.target_for(5, lock_players), 1, "initial target lock is nearest")
+	lock_players[2] = Vector3(2.5, 0.0, 0.0)
+	expect_equal(lock_service.target_for(5, lock_players), 1, "small distance changes do not break target lock")
+	lock_players.erase(1)
+	expect_equal(lock_service.target_for(5, lock_players), 2, "disconnecting the locked player retargets immediately")
+
+	var boundary_service := EnemyAiServiceScript.new()
+	boundary_service.register_enemy(6, Vector3(24.9, 0.0, 0.0), 10.0)
+	boundary_service.tick({3: Vector3(100.0, 0.0, 0.0)}, 1.0, 0.0)
+	expect_approx(boundary_service.position_for(6).x, 25.0, "enemy movement is clamped to arena bounds")
 	return failures

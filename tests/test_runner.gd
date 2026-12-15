@@ -3,6 +3,7 @@ extends SceneTree
 const TESTS := [
 	preload("res://tests/unit/session/session_rules_test.gd"),
 	preload("res://tests/unit/enemies/enemy_ai_service_test.gd"),
+	preload("res://tests/unit/enemies/enemy_archetypes_test.gd"),
 	preload("res://tests/unit/session/lobby_rules_test.gd"),
 	preload("res://tests/unit/session/death_rules_test.gd"),
 	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
@@ -35,7 +36,8 @@ const TESTS := [
 	preload("res://tests/integration/movement/movement_service_integration_test.gd"),
 	preload("res://tests/integration/combat/combat_service_integration_test.gd"),
 	preload("res://tests/integration/combat/enemy_damage_service_integration_test.gd"),
-	preload("res://tests/integration/enemies/enemy_ai_service_integration_test.gd")
+	preload("res://tests/integration/enemies/enemy_ai_service_integration_test.gd"),
+	preload("res://tests/integration/enemies/enemy_ai_archetypes_integration_test.gd")
 ]
 
 func _init() -> void:
