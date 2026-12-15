@@ -14,12 +14,16 @@ var request_id := ""
 var hello_sent := false
 var client_tick := 0
 var local_player_id := -1
+var account_id := ""
+var auth_token := ""
 
-func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION) -> Error:
+func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION, requested_account_id := "", requested_auth_token := "") -> Error:
 	if state != ConnectionState.Value.DISCONNECTED and state != ConnectionState.Value.CLOSED:
 		return ERR_ALREADY_IN_USE
 	client_version = version
 	request_id = request
+	account_id = requested_account_id
+	auth_token = requested_auth_token
 	socket = WebSocketPeer.new()
 	var result := socket.connect_to_url(url)
 	if result != OK:
@@ -60,7 +64,7 @@ func send_attack_intent(enemy_id: int, weapon_family: String) -> Error:
 func _process_open_socket() -> void:
 	state = ConnectionState.Value.OPEN
 	if not hello_sent:
-		var hello := NetworkProtocol.build_hello(client_version, request_id)
+		var hello := NetworkProtocol.build_hello(client_version, request_id, account_id, auth_token)
 		socket.send_text(NetworkProtocol.encode(hello))
 		hello_sent = true
 	while socket.get_available_packet_count() > 0:

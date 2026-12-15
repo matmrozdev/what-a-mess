@@ -11,13 +11,18 @@ const MESSAGE_POSITION_SNAPSHOT := "position_snapshot"
 const MESSAGE_ATTACK_INTENT := "attack_intent"
 const MESSAGE_ATTACK_RESULT := "attack_result"
 
-static func build_hello(client_version: String, request_id: String) -> Dictionary:
-	return {
+static func build_hello(client_version: String, request_id: String, account_id := "", auth_token := "") -> Dictionary:
+	var hello := {
 		"type": MESSAGE_HELLO,
 		"protocol_version": PROTOCOL_VERSION,
 		"client_version": client_version,
 		"request_id": request_id
 	}
+	if not account_id.is_empty():
+		hello["account_id"] = account_id
+	if not auth_token.is_empty():
+		hello["auth_token"] = auth_token
+	return hello
 
 static func build_movement_intent(intent: Vector2, client_tick: int) -> Dictionary:
 	return {

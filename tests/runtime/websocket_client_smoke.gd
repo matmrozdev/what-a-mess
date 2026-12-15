@@ -11,7 +11,13 @@ func _initialize() -> void:
 	root.add_child(client)
 	client.connected.connect(_on_connected)
 	client.connection_failed.connect(_on_connection_failed)
-	var result := client.connect_to_server("ws://127.0.0.1:8080", "runtime-smoke", "0.1.2")
+	var result := client.connect_to_server(
+		"ws://127.0.0.1:8080",
+		"runtime-smoke",
+		"0.1.2",
+		OS.get_environment("CO_ZA_SZPONT_ACCOUNT_ID"),
+		OS.get_environment("CO_ZA_SZPONT_AUTH_TOKEN")
+	)
 	if result != OK:
 		push_error("client connect call failed: %s" % result)
 		quit(1)

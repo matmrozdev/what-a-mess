@@ -15,10 +15,15 @@ var progression_service := ProgressionServiceScript.new(20261215)
 var player_stats: Dictionary = {}
 var defeated_enemies: Dictionary = {}
 var server_tick := 0
+var configured_accounts: Dictionary = {}
+
+func configure_accounts(accounts: Dictionary) -> void:
+	configured_accounts = accounts.duplicate()
 
 func _ready() -> void:
 	transport = WebSocketServerTransportScript.new()
 	add_child(transport)
+	transport.configure_accounts(configured_accounts)
 	transport.peer_ready.connect(_on_peer_ready)
 	transport.message_received.connect(_on_message_received)
 	transport.peer_closed.connect(_on_peer_closed)

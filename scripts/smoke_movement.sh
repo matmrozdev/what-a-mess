@@ -31,6 +31,8 @@ sleep 0.5
 
 CO_ZA_SZPONT_EXPECT_PLAYER_ID=2 \
 CO_ZA_SZPONT_SEND_MOVEMENT=1 \
+CO_ZA_SZPONT_MOVEMENT_X=1000 \
+CO_ZA_SZPONT_EXPECT_MAX_X=0.5 \
 CO_ZA_SZPONT_CLIENT_NAME=mover \
 "${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script res://tests/runtime/websocket_movement_client.gd >"${MOVER_LOG}" 2>&1 &
 MOVER_PID=$!

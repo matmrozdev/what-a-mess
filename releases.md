@@ -186,3 +186,17 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Kept deployment and WSS explicitly outside this local MVP workflow.
 - Verified the exported client in two local browser tabs with no browser console errors; both tabs rendered the arena and separate player placeholders.
 - Ignored Godot-generated asset import metadata so local exports do not dirty the repository.
+
+## 0.1.28 — Movement intent validation smoke
+
+- Extended the two-client movement smoke test to send an intentionally oversized movement vector.
+- Asserted that authoritative server movement remains within the expected bounded displacement.
+- Kept movement validation in the shared movement rules and reused the existing runtime client.
+
+## 0.1.29 — Transport account allowlist
+
+- Added optional account/token credentials to the WebSocket handshake.
+- Added server-side allowlist configuration through `CO_ZA_SZPONT_ACCOUNTS`.
+- Kept unauthenticated handshakes available only for explicit local development when the variable is unset.
+- Added integration coverage for accepted and rejected credentials.
+- Updated the real WebSocket handshake smoke to run with an allowlisted account/token pair.

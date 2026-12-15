@@ -7,10 +7,18 @@ var elapsed := 0.0
 var expected_player_id := -1
 var sends_movement := false
 var movement_sent := false
+var movement_vector := Vector2.RIGHT
+var expected_max_x := INF
 
 func _initialize() -> void:
 	expected_player_id = int(OS.get_environment("CO_ZA_SZPONT_EXPECT_PLAYER_ID"))
 	sends_movement = OS.get_environment("CO_ZA_SZPONT_SEND_MOVEMENT") == "1"
+	var configured_x := OS.get_environment("CO_ZA_SZPONT_MOVEMENT_X")
+	if not configured_x.is_empty():
+		movement_vector = Vector2(float(configured_x), 0.0)
+	var configured_max_x := OS.get_environment("CO_ZA_SZPONT_EXPECT_MAX_X")
+	if not configured_max_x.is_empty():
+		expected_max_x = float(configured_max_x)
 	client = WebSocketClientTransportScript.new()
 	root.add_child(client)
 	client.connected.connect(_on_connected)
@@ -32,7 +40,7 @@ func _on_connected(_handshake: Dictionary) -> void:
 	if sends_movement and not movement_sent:
 		movement_sent = true
 		for _index in 4:
-			client.send_movement_intent(Vector2.RIGHT)
+			client.send_movement_intent(movement_vector)
 
 func _on_message_received(message: Dictionary) -> void:
 	if message.get("type", "") != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
@@ -40,7 +48,8 @@ func _on_message_received(message: Dictionary) -> void:
 	if int(message.get("player_id", -1)) != expected_player_id:
 		return
 	var position: Dictionary = message.get("position", {})
-	if float(position.get("x", 0.0)) > 0.1:
+	var observed_x := float(position.get("x", 0.0))
+	if observed_x > 0.1 and observed_x <= expected_max_x:
 		print("WebSocket movement snapshot observed for peer %d" % expected_player_id)
 		quit(0)
 

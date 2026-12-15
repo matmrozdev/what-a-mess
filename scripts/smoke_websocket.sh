@@ -14,6 +14,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
+CO_ZA_SZPONT_ACCOUNTS="friend-1:local-token" \
 "${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script res://server/main.gd >"${SERVER_LOG}" 2>&1 &
 SERVER_PID=$!
 sleep 1
@@ -23,4 +24,6 @@ if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
 	exit 1
 fi
 
+CO_ZA_SZPONT_ACCOUNT_ID=friend-1 \
+CO_ZA_SZPONT_AUTH_TOKEN=local-token \
 "${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script res://tests/runtime/websocket_client_smoke.gd

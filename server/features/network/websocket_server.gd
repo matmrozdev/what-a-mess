@@ -11,6 +11,9 @@ var handshake_service := HandshakeService.new()
 var connected_peer_ids: Array[int] = []
 var handshaken_peer_ids: Array[int] = []
 
+func configure_accounts(accounts: Dictionary) -> void:
+	handshake_service = HandshakeService.new(NetworkProtocol.PROTOCOL_VERSION, accounts)
+
 func start(port: int, bind_address := "*") -> Error:
 	if listener.is_listening():
 		return ERR_ALREADY_IN_USE

@@ -16,4 +16,6 @@ func _ready() -> void:
 	var request_id := OS.get_environment("CO_ZA_SZPONT_CLIENT_NAME")
 	if request_id.is_empty():
 		request_id = "local-browser"
-	network_transport.connect_to_server(server_url, request_id)
+	var account_id := OS.get_environment("CO_ZA_SZPONT_ACCOUNT_ID")
+	var auth_token := OS.get_environment("CO_ZA_SZPONT_AUTH_TOKEN")
+	network_transport.connect_to_server(server_url, request_id, "0.1.2", account_id, auth_token)
