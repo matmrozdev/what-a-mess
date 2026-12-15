@@ -2,9 +2,12 @@ extends Node
 class_name ReviveController
 
 const NetworkProtocolScript = preload("res://shared/features/network/protocol.gd")
+const RevivePromptPresenterScript = preload("res://client/features/session/revive_prompt_presenter.gd")
 
 var network_transport: WebSocketClientTransport
 var downed_accounts: Dictionary = {}
+var local_state := "alive"
+var local_tokens := 0
 var _help_label: Label
 var _binding := false
 
@@ -43,6 +46,9 @@ func _on_message_received(message: Dictionary) -> void:
 	var account_id := str(message.get("account_id", ""))
 	if account_id.is_empty():
 		return
+	if network_transport != null and account_id == network_transport.local_account_id:
+		local_state = str(message.get("state", local_state))
+		local_tokens = int(message.get("tokens", local_tokens))
 	if str(message.get("state", "")) == "downed":
 		downed_accounts[account_id] = true
 	else:
@@ -52,7 +58,9 @@ func _on_message_received(message: Dictionary) -> void:
 func _update_help() -> void:
 	if _help_label == null:
 		return
-	if downed_accounts.is_empty():
-		_help_label.text = "WASD move  |  Space attack  |  1/2/3 choose upgrade  |  Two clients share the arena"
-		return
-	_help_label.text = "WASD move  |  Space attack  |  1/2/3 choose upgrade  |  R revive a downed teammate"
+	var downed_teammates := 0
+	if network_transport != null:
+		for account_id in downed_accounts:
+			if str(account_id) != network_transport.local_account_id:
+				downed_teammates += 1
+	_help_label.text = RevivePromptPresenterScript.prompt(local_state, local_tokens, downed_teammates)
