@@ -63,6 +63,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	server_tick += 1
 	var now_seconds := Time.get_ticks_msec() / 1000.0
+	combat_service.tick_effects(_delta)
 	_expire_disconnected_accounts(now_seconds)
 	spawn_director.set_player_count(transport.handshaken_peer_ids.size())
 	spawn_director.tick(_delta)

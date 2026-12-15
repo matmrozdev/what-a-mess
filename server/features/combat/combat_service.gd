@@ -5,6 +5,7 @@ const StatusRulesScript = preload("res://shared/features/effects/status_rules.gd
 const ReactionRulesScript = preload("res://shared/features/effects/reaction_rules.gd")
 const RuneRulesScript = preload("res://shared/features/effects/rune_rules.gd")
 const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
+const MAX_RETAINED_REACTIONS := 16
 
 var enemies: Dictionary = {}
 var last_attack_seconds: Dictionary = {}
@@ -48,6 +49,16 @@ func equip_relic(player_id: int, relic_id: String) -> Dictionary:
 
 func effect_state_for(enemy_id: int) -> Dictionary:
 	return enemy_effects.get(enemy_id, {}).duplicate(true)
+
+func tick_effects(delta: float) -> void:
+	for enemy_id in enemy_effects:
+		var effects: Dictionary = enemy_effects[enemy_id]
+		effects["statuses"] = StatusRulesScript.tick(effects.get("statuses", {}), delta)
+		var reactions: Array = effects.get("reactions", [])
+		if reactions.size() > MAX_RETAINED_REACTIONS:
+			reactions = reactions.slice(reactions.size() - MAX_RETAINED_REACTIONS)
+		effects["reactions"] = reactions
+		enemy_effects[enemy_id] = effects
 
 func state_for(enemy_id: int) -> Dictionary:
 	return enemies.get(enemy_id, {}).duplicate(true)

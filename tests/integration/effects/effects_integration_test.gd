@@ -21,6 +21,13 @@ func run() -> Array[String]:
 	var lightning_hit := combat.try_basic_attack(1, 9, "sword", {"strength": 10.0}, 1.0, null, null, "volley")
 	expect_equal(lightning_hit.get("reaction", ""), "overload", "fire and lightning resolve an overload reaction")
 	expect_equal(combat.effect_state_for(9)["reactions"].size(), 1, "reaction is retained in enemy effect state")
+	combat.tick_effects(3.0)
+	expect_true(not combat.effect_state_for(9)["statuses"].has("burning"), "combat runtime expires burning statuses")
+	for reaction_index in 20:
+		combat.enemy_effects[9]["reactions"].append("synthetic")
+	# Reactions are bounded when the combat tick processes live enemy state.
+	combat.tick_effects(0.0)
+	expect_true(combat.effect_state_for(9)["reactions"].size() <= 16, "combat runtime bounds retained reactions")
 	var rune_combat := CombatServiceScript.new()
 	rune_combat.register_player(2)
 	rune_combat.register_enemy(10, 100.0)
