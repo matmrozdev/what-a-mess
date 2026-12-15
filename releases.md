@@ -447,3 +447,10 @@ Type: `security` / `server`
 - Changed files/folders: `docs/HTTPS_DEPLOYMENT.md`, `server/README.md`, and `scripts/https_config_check.sh`; updated `docs/TASK_STATUS.md`.
 - Tests: development and complete production-shaped configuration checks pass, invalid production configuration is rejected, `bash -n` passes, and `./scripts/ci_validate.sh --static` passes.
 - Limitations: the check is local and non-destructive; it does not provision TLS, contact a hosting provider, perform a browser handshake, or replace deployment-specific security review.
+
+## 0.1.54 — Persistent creator profiles
+
+- Scope: added server-side validation and persistence for creator display name, class, and cosmetic selection while preserving existing account progression and position data.
+- Changed files/folders: `server/features/creator/`, `tests/integration/creator/creator_profile_persistence_integration_test.gd`, `tests/test_runner.gd`, and `docs/TASK_STATUS.md`.
+- Tests: `./scripts/test.sh` passes, including creator profile round-trip, invalid cosmetic rejection, and snapshot merge coverage.
+- Limitations: profile persistence is a server boundary service; client submit wiring, authored cosmetic assets, and browser verification remain follow-up work.
