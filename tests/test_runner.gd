@@ -1,0 +1,28 @@
+extends SceneTree
+
+const TESTS := [
+	preload("res://tests/unit/session/session_rules_test.gd"),
+	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
+	preload("res://tests/unit/progression/xp_rules_test.gd"),
+	preload("res://tests/integration/session/session_scaling_integration_test.gd")
+]
+
+func _init() -> void:
+	var total_failures := 0
+	for test_script in TESTS:
+		var test_case = test_script.new()
+		var failures: Array[String] = test_case.run()
+		if failures.is_empty():
+			print("PASS %s" % test_script.resource_path)
+		else:
+			for failure in failures:
+				push_error("FAIL %s: %s" % [test_script.resource_path, failure])
+			total_failures += failures.size()
+
+	if total_failures == 0:
+		print("All tests passed")
+		quit(0)
+	else:
+		push_error("%d test assertion(s) failed" % total_failures)
+		quit(1)
+

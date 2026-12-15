@@ -1,0 +1,19 @@
+.godot/
+.import/
+export/
+build/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
