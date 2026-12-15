@@ -5,6 +5,7 @@ const DamageRulesScript = preload("res://shared/features/combat/damage_rules.gd"
 const CooldownRulesScript = preload("res://shared/features/combat/cooldown_rules.gd")
 const RequirementRulesScript = preload("res://shared/features/combat/requirement_rules.gd")
 const DeterministicRngScript = preload("res://shared/features/combat/deterministic_rng.gd")
+const WeaponRulesScript = preload("res://shared/features/combat/weapon_rules.gd")
 
 func run() -> Array[String]:
 	var stats := StatResolverScript.resolve(
@@ -31,5 +32,6 @@ func run() -> Array[String]:
 	var second_roll := DeterministicRngScript.roll_int(123, 4, 1, 100)
 	expect_equal(first_roll, second_roll, "same seed produces same integer")
 	expect_true(first_roll >= 1 and first_roll <= 100, "integer stays in range")
+	expect_approx(WeaponRulesScript.basic_range(WeaponRulesScript.FAMILY_SWORD), 2.5, "sword has a short attack range")
+	expect_approx(WeaponRulesScript.basic_range(WeaponRulesScript.FAMILY_STAFF), 8.0, "staff has a longer attack range")
 	return failures
-

@@ -288,3 +288,10 @@ Type: `feature` / `asset`
 - Changed files/folders: `client/features/characters/animal_visual.gd`, `client/features/movement/player_controller.gd`, and the existing `client/features/combat/combat_visual.gd` dependency; updated `docs/TASK_STATUS.md`.
 - Tests: client presentation smoke passed with player attack, enemy hit reaction, enemy state update, and delayed despawn coverage; the full Godot runner is currently blocked by unrelated parse errors in concurrently modified server/test files.
 - Limitations: no authoritative combat, protocol, server, movement-server, or balance changes; the WebSocket scene launcher remains environment-dependent when socket creation is blocked by the sandbox.
+
+## 0.1.40 — Server-authoritative attack range
+
+- Added weapon-family attack ranges for sword and staff attacks.
+- Validated attacker and enemy positions on the authoritative server before applying damage.
+- Added coverage for valid attacks, out-of-range attacks, and attacks targeting despawned enemies.
+- Kept client presentation and asset files outside this change.

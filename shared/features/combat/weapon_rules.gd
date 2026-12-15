@@ -23,3 +23,12 @@ static func basic_cooldown(family: String) -> float:
 			return 1.0
 		_:
 			return 999.0
+
+static func basic_range(family: String) -> float:
+	match family:
+		FAMILY_SWORD:
+			return 2.5
+		FAMILY_STAFF:
+			return 8.0
+		_:
+			return 0.0

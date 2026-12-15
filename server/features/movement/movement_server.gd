@@ -144,7 +144,9 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 		enemy_id,
 		str(message.get("weapon_family", "")),
 		player_stats.get(peer_id, {}),
-		Time.get_ticks_msec() / 1000.0
+		Time.get_ticks_msec() / 1000.0,
+		movement_service.position_for(peer_id),
+		enemy_ai_service.position_for(enemy_id)
 	)
 	result["attacker_id"] = peer_id
 	if bool(result.get("defeated", false)) and not defeated_enemies.has(enemy_id):

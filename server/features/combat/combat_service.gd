@@ -19,9 +19,13 @@ func unregister_enemy(enemy_id: int) -> void:
 func state_for(enemy_id: int) -> Dictionary:
 	return enemies.get(enemy_id, {}).duplicate(true)
 
-func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float) -> Dictionary:
+func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float, attacker_position = null, enemy_position = null) -> Dictionary:
 	if not last_attack_seconds.has(player_id) or not enemies.has(enemy_id):
 		return {"accepted": false, "reason": "unknown_actor_or_target"}
+	if attacker_position != null and enemy_position != null:
+		var distance: float = attacker_position.distance_to(enemy_position)
+		if distance > WeaponRules.basic_range(family):
+			return {"accepted": false, "reason": "out_of_range", "distance": distance}
 	var cooldown := CooldownRules.effective_cooldown(
 		WeaponRules.basic_cooldown(family), float(stats.get("cooldown_reduction_percent", 0.0))
 	)
