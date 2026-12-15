@@ -60,3 +60,19 @@
 - `client/features/forest/forest_visual.gd` now builds the MVP forest environment procedurally: ground cover, cross-shaped forest paths, trees, bushes, a small cabin, and six cabin-fence segments.
 - `shared/features/world/forest_rules.gd` defines deterministic fence segment validation, HP damage, destruction, and reset data for future server-authoritative prop messages.
 - Fence visuals and collisions are removed locally when a segment reaches zero HP; networked destruction state and persistence remain outside this task.
+
+## Registry audit — 2026-12-15
+
+The current repository asset inventory is complete and classified as follows:
+
+| Path | Classification | Source/license/status | Runtime reference or fallback |
+|---|---|---|---|
+| `assets/concepts/visual-direction-v0.1.png` | Generated visual-direction concept, 1774×887 PNG | Built-in Codex/OpenAI image-generation tool; `CONCEPT_REVIEW` | No runtime reference; direction only |
+| `assets/concepts/character-roster-v0.2.png` | Generated player-roster concept, 1774×887 PNG | Built-in Codex/OpenAI image-generation tool; `CONCEPT_REVIEW` | No runtime reference; procedural character fallback remains authoritative |
+| `assets/weapons/sword.svg`, `assets/weapons/staff.svg` | Authored weapon silhouettes, SVG | In-repository project-authored; `MVP_APPROVED_PENDING_ART_REVIEW` | Referenced by `combat_asset_registry.gd`, with procedural fallback |
+| `assets/effects/melee_arc.svg`, `assets/effects/projectile.svg`, `assets/effects/burst.svg` | Authored combat effect symbols, SVG | In-repository project-authored; `MVP_APPROVED_PENDING_ART_REVIEW` | Referenced by current skill IDs, with procedural fallback |
+
+The `.import` files beside generated concept PNGs are Godot import metadata, not independently authored assets; they remain generated project state and are intentionally not listed as source media. No unlicensed or scraped files were found in the tracked `assets/` inventory.
+
+Missing authored runtime groups are intentionally left to their focused queue rows: player characters (`T13-CHARACTER-ASSETS`), enemies (`T13-ENEMY-ASSETS`), forest environment (`T13-FOREST-ASSETS`), and optional VFX/audio slots (`T13-VFX-AUDIO-PLACEHOLDERS`). The current procedural implementations are documented fallbacks and were not modified by this audit.
+
