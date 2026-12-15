@@ -57,4 +57,17 @@ func run() -> Array[String]:
 	var legacy_attack := payload_combat.try_basic_attack(1, 10, WeaponRulesScript.FAMILY_SWORD, {"strength": 10}, 0.0)
 	expect_true(legacy_attack["accepted"], "legacy attack payload remains compatible")
 	expect_equal(legacy_attack["skill_id"], "slash", "legacy attack receives the family default skill")
+	var idempotent_combat := CombatServiceScript.new()
+	idempotent_combat.register_player(1)
+	idempotent_combat.register_enemy(10, 100.0, 0.0)
+	var request := idempotent_combat.try_basic_attack(
+		1, 10, WeaponRulesScript.FAMILY_SWORD, {"strength": 10}, 0.0, null, null, "", 42
+	)
+	var duplicate_request := idempotent_combat.try_basic_attack(
+		1, 10, WeaponRulesScript.FAMILY_SWORD, {"strength": 10}, 1.0, null, null, "", 42
+	)
+	expect_true(request["accepted"], "first attack request is accepted")
+	expect_true(not duplicate_request["accepted"], "retrying an attack request is rejected")
+	expect_equal(duplicate_request["reason"], "duplicate_request", "duplicate attack has a stable reason")
+	expect_approx(idempotent_combat.state_for(10)["hp"], 75.0, "duplicate attack does not apply damage twice")
 	return failures

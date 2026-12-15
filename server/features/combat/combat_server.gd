@@ -38,7 +38,8 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		Time.get_ticks_msec() / 1000.0,
 		null,
 		null,
-		skill_id
+		skill_id,
+		int(message.get("client_tick", -1))
 	)
 	transport.send_to_peer(peer_id, NetworkProtocol.build_attack_result(result))
 

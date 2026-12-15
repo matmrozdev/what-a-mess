@@ -8,6 +8,7 @@ const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
 
 var enemies: Dictionary = {}
 var last_attack_seconds: Dictionary = {}
+var last_attack_ticks: Dictionary = {}
 var enemy_effects: Dictionary = {}
 var player_loadouts: Dictionary = {}
 
@@ -17,10 +18,12 @@ func register_enemy(enemy_id: int, hp: float, resistance := 0.0) -> void:
 
 func register_player(player_id: int) -> void:
 	last_attack_seconds[player_id] = -INF
+	last_attack_ticks[player_id] = -1
 	player_loadouts[player_id] = {"rune_id": "", "relic_id": ""}
 
 func unregister_player(player_id: int) -> void:
 	last_attack_seconds.erase(player_id)
+	last_attack_ticks.erase(player_id)
 	player_loadouts.erase(player_id)
 
 func unregister_enemy(enemy_id: int) -> void:
@@ -49,9 +52,11 @@ func effect_state_for(enemy_id: int) -> Dictionary:
 func state_for(enemy_id: int) -> Dictionary:
 	return enemies.get(enemy_id, {}).duplicate(true)
 
-func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float, attacker_position = null, enemy_position = null, skill_id := "") -> Dictionary:
+func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float, attacker_position = null, enemy_position = null, skill_id := "", client_tick := -1) -> Dictionary:
 	if not last_attack_seconds.has(player_id) or not enemies.has(enemy_id):
 		return {"accepted": false, "reason": "unknown_actor_or_target"}
+	if int(client_tick) >= 0 and int(client_tick) <= int(last_attack_ticks.get(player_id, -1)):
+		return {"accepted": false, "reason": "duplicate_request"}
 	if not WeaponRules.is_supported_family(family):
 		return {"accepted": false, "reason": "invalid_weapon_family"}
 	var resolved_skill := str(skill_id)
@@ -86,6 +91,8 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	if result["damage"] <= 0.0:
 		return {"accepted": false, "reason": "invalid_damage"}
 	last_attack_seconds[player_id] = now_seconds
+	if int(client_tick) >= 0:
+		last_attack_ticks[player_id] = int(client_tick)
 	enemy["hp"] = result["remaining_hp"]
 	enemies[enemy_id] = enemy
 	result["accepted"] = true
