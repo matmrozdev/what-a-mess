@@ -17,9 +17,25 @@ When claiming work, update the row in the same change that starts implementation
 | ID | Status | Task | Scope | Owner / claimed | Result / commit |
 |---|---|---|---|---|---|
 | T05-PAYLOAD | DONE | Validate skill and weapon attack payloads server-side | `shared/features/combat/`, `shared/features/network/protocol.gd`, `server/features/combat/`, `server/features/movement/`, focused tests | Codex / 2026-12-15 | `0.1.42`; full test runner passes |
-| T05-REWARD-HUD | READY | Deliver authoritative kill reward and XP state to the HUD | `client/features/hud/`, `client/features/progression/`, protocol/UI tests | Unclaimed | — |
+| T05-REWARD-HUD | READY | Deliver authoritative kill reward and XP state to the HUD | `client/features/arena/`, `client/features/progression/`, protocol/UI tests | Unclaimed | — |
 | T06-RECONNECT | READY | Add temporary-disconnect player protection and reconnect grace behavior | `server/features/session/`, `server/features/movement/`, protocol/tests | Unclaimed | — |
-| T08-T09-LOOT | READY | Integrate inventory and loot runtime flows | `server/features/inventory/`, `server/features/loot/`, runtime message handling, integration tests | Unclaimed | — |
+| T08-T09-LOOT | READY | Integrate inventory and loot runtime flows | `server/features/loot/`, runtime message handling, integration tests | Unclaimed | — |
+| T09-INVENTORY-UI | READY | Add client inventory panel, item slots, capacity, and pickup feedback | `client/features/inventory/`, client scene tests | Unclaimed | — |
+| T07-UPGRADE-FLOW | READY | Complete level-up offer selection feedback and rejected-choice UX | `client/features/arena/`, `client/features/progression/`, protocol/UI tests | Unclaimed | — |
+| T06-ACCOUNT-PROVISIONING | READY | Define secure invite-account provisioning and local seed data workflow | `server/features/session/`, `server/README.md`, docs/tests | Unclaimed | — |
+| T06-PERSISTENCE | READY | Add restart-safe account/session persistence boundary | `server/features/persistence/`, session integration tests | Unclaimed | — |
+| T02-BROWSER-SMOKE | READY | Automate two-browser handshake, movement, attack, and disconnect smoke coverage | `scripts/`, `tests/runtime/`, CI documentation | Unclaimed | — |
+| T03-MOVEMENT-RECONCILIATION | READY | Add client snapshot smoothing and reconnect position reconciliation | `client/features/movement/`, movement tests | Unclaimed | — |
+| T10-COMBAT-EFFECTS | READY | Connect status, rune, relic, and elemental reaction rules to combat runtime | `server/features/combat/`, `server/features/effects/`, effect integration tests | Unclaimed | — |
+| T12-BOSS-SCALING | READY | Add player-count boss scaling and director event rewards | `shared/features/scaling/`, `server/features/director/`, scaling tests | Unclaimed | — |
+| T13-PRESENTATION | READY | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/`, client scene tests | Unclaimed | — |
+| T13-AUTHORED-ASSETS | READY | Replace procedural placeholders with approved authored assets | `assets/`, client visual resources, asset registry | Unclaimed | — |
+| T14-CREATOR-UI | READY | Add character creator UI and cosmetic selection flow | `client/features/creator/`, creator scene tests | Unclaimed | — |
+| T01-CI-QUALITY | READY | Add CI checks for formatting, tests, export, and accidental generated files | `.github/workflows/`, `scripts/`, docs | Unclaimed | — |
+| T01-OBSERVABILITY | READY | Add structured server event logging for joins, combat, rewards, and disconnects | `server/features/observability/`, server tests/docs | Unclaimed | — |
+| T05-BALANCE | READY | Establish documented MVP combat/reward balance fixtures for a two-hour run | `docs/`, `shared/features/scaling/`, balance tests | Unclaimed | — |
+| T12-PERFORMANCE | READY | Profile enemy update cadence and enforce runtime entity budgets | `server/features/enemies/`, performance tests/docs | Unclaimed | — |
+| T15-RELEASE-CHECKLIST | READY | Prepare local MVP release checklist and manual test matrix | `docs/`, `scripts/`, release documentation | Unclaimed | — |
 | T12-PRESENTATION | READY | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/`, client scene tests | Unclaimed | — |
 | T13-AUTHORED-ASSETS | READY | Replace procedural placeholders with approved authored assets | `assets/`, client visual resources, asset registry | Unclaimed | — |
 
