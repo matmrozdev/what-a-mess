@@ -102,5 +102,5 @@ func _remember_pickup_result(cache_key: String, result: Dictionary) -> void:
 	pickup_results[cache_key] = result.duplicate(true)
 	pickup_result_order.append(cache_key)
 	while pickup_result_order.size() > MAX_CACHED_PICKUP_RESULTS:
-		var oldest := pickup_result_order.pop_front()
+		var oldest: String = str(pickup_result_order.pop_front())
 		pickup_results.erase(oldest)

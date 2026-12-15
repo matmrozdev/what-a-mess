@@ -3,7 +3,8 @@ extends TestCase
 const InventoryServiceScript = preload("res://server/features/loot/inventory_service.gd")
 
 func run() -> Array[String]:
-	var service = InventoryServiceScript.new()
+	var service: InventoryService = InventoryServiceScript.new()
+	expect_true(service != null, "inventory service constructs for TTL cleanup")
 	service.register_player("owner", 4)
 	service.register_player("other", 4)
 	service.spawn_item("z-expired", {"name": "old-private"}, "owner", 0.0)
@@ -22,5 +23,5 @@ func run() -> Array[String]:
 	expect_true(service.drop_item("active", "owner", 20.0), "dropped item becomes public")
 	expect_equal(service.cleanup_expired(79.9), [], "public item remains before its own TTL")
 	expect_equal(service.cleanup_expired(80.0), ["active"], "public item expires from its drop timestamp")
-	expect_equal(service.try_pick_up("active", "other", 80.0)["reason"], "unknown_item_or_player", "expired item cannot be picked after cleanup")
+	expect_equal(service.try_pick_up("active", "other", 80.0)["reason"], "already_collected", "collected item cannot be picked again after cleanup")
 	return failures

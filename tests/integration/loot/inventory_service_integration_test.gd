@@ -3,7 +3,8 @@ extends TestCase
 const InventoryServiceScript = preload("res://server/features/loot/inventory_service.gd")
 
 func run() -> Array[String]:
-	var service := InventoryServiceScript.new()
+	var service: InventoryService = InventoryServiceScript.new()
+	expect_true(service != null, "inventory service constructs through its declared class")
 	service.register_player("friend-1", 1)
 	service.register_player("friend-2", 1)
 	service.spawn_item("item-1", {"name": "Miecz"}, "friend-1", 0.0)
