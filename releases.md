@@ -566,3 +566,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/features/progression/character_stats_presenter.gd`, `tests/unit/progression/character_stats_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no stat formulas, progression authority, or protocol behavior changed.
 - Tests: `git diff --check` and `./scripts/test.sh` pass, including missing-field fallback and contribution-separation coverage.
 - Limitations: this increment is an isolated presenter; live character-sheet wiring, update highlighting, and browser visual QA remain follow-up work.
+
+## 0.1.81 — Creator presentation polish
+
+- Scope: added a presentation-only creator polish contract for deterministic preview copy, selected/available choice states, actionable validation, confirmation labels, and keyboard focus order.
+- Changed files/folders: client/features/creator/creator_polish_presenter.gd, tests/unit/creator/creator_polish_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; creator rules, profile persistence, and server confirmation remain unchanged.
+- Tests: git diff --check passes; the focused test is registered in the full Godot runner but could not be executed because the local Godot binary is unavailable.
+- Limitations: the presenter is not yet wired into the live creator scene, authored cosmetic art and browser visual QA remain follow-up work, and no server/client authority was changed.
