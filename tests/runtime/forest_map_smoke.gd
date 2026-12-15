@@ -20,6 +20,11 @@ func _init() -> void:
 	if not bool(destroyed.get("destroyed", false)):
 		_fail("fence damage hides and disables a destroyed segment")
 		return
+	await process_frame
+	var collision: StaticBody3D = forest.fence_segments["cabin-fence-00"]["body"]
+	if collision.collision_layer != 0 or collision.collision_mask != 0:
+		_fail("destroyed fence no longer participates in movement collision")
+		return
 	print("Forest map presentation accepted")
 	quit()
 
