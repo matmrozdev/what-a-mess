@@ -489,3 +489,10 @@ Type: `security` / `server`
 - Changed files/folders: `assets/characters/`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: `./scripts/test.sh` passes all unit and integration assertions.
 - Limitations: assets remain `MVP_APPROVED_PENDING_ART_REVIEW`; procedural Godot character meshes and animations remain the active runtime implementation until authored model import and browser verification.
+
+## 0.1.68 — Max-HP and damage stat integration coverage
+
+- Scope: expanded integration coverage for class and equipment max HP resolution, resistance-mitigated damage, and authoritative revive-state HP updates.
+- Changed files/folders: `tests/integration/stats/stat_resolution_integration_test.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: `./scripts/test.sh` passes all unit and integration assertions.
+- Limitations: this increment adds coverage only; balance rules, damage formulas, and runtime server behavior remain unchanged.
