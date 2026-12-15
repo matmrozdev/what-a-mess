@@ -4,8 +4,8 @@
 |---|---|---|
 | T00 | IN_REVIEW | Scope decisions are recorded in `docs/DECISIONS.md`; owner confirmation is pending. |
 | T01 | IN_PROGRESS | Godot 4 project, client/server/shared directories, README, CI, `.gitignore`, coding conventions, and unit/integration tests exist. Import, test runner, and local Web export pass on Godot 4.8; automated publication is out of scope. |
-| T02 | IN_PROGRESS | Web preset, test/export scripts, headless server, and manual `TCPServer + WebSocketPeer` adapter exist. Local client-server handshake passes; two-browser testing, WSS, and hosting remain. |
-| T03 | IN_PROGRESS | Movement rules, authoritative position service, 3D arena, camera, player placeholder, WASD controls, and WebSocket intent/snapshot exchange exist. Remote players interpolate in the client and runtime floor collision passes; prediction, full authoritative obstacle physics, and two-browser testing remain. |
+| T02 | IN_PROGRESS | Web preset, `scripts/dev_web.sh`, headless server, and manual `TCPServer + WebSocketPeer` adapter exist. Local client-server handshake and a two-browser Web load pass; WSS and hosting remain. |
+| T03 | IN_PROGRESS | Movement rules, authoritative position service, 3D arena, camera, player placeholder, WASD controls, and WebSocket intent/snapshot exchange exist. Two local browser tabs render separate players and runtime floor collision passes; prediction, full authoritative obstacle physics, and browser movement assertions remain. |
 | T04 | IN_PROGRESS | Stat resolver, damage, cooldowns, requirements, and deterministic RNG exist with unit tests. Combat and item integration continues in later tasks. |
 | T05 | IN_PROGRESS | Basic sword/staff attack rules, `CombatService`, intent/result messages, and main-session WebSocket integration exist. The client has Space attack, an enemy placeholder, enemy defeat, and a shared XP/loot smoke test; range, animations, and full reward HUD remain. |
 | T06 | IN_PROGRESS | Lobby allowlist, four-player cap, stable session accounts, player snapshots, and reconnect validation exist. Integration with real authenticated connections remains. |

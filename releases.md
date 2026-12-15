@@ -179,3 +179,9 @@ Added the original [visual direction concept](assets/concepts/visual-direction-v
 ## [Unreleased]
 
 Next entry should cover multi-enemy spawning through the director, enemy AI, and the first real Web-export browser test.
+## 0.1.27 — Local Web development launcher
+
+- Added `scripts/dev_web.sh` to export the Web client and start the local authoritative WebSocket server plus a static HTTP server together.
+- Documented the two-browser local verification flow in the repository README.
+- Kept deployment and WSS explicitly outside this local MVP workflow.
+- Verified the exported client in two local browser tabs with no browser console errors; both tabs rendered the arena and separate player placeholders.

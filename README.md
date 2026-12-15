@@ -2,11 +2,11 @@
 
 Cooperative arena-survival roguelite for 1–4 players, primarily targeting desktop browsers.
 
-Implementation version: `0.1.26` — repository language standardization. See [releases.md](releases.md) for the release history.
+Implementation version: `0.1.27` — local two-browser Web workflow. See [releases.md](releases.md) for the release history.
 
 ## Project status
 
-The project is at T14: character creator, classes, and HUD contract. Godot 4.8 and export templates are installed locally in `.tools/`; the Web export passes and the local client scene renders remote players.
+The project is at T14: character creator, classes, and HUD contract. Godot 4.8 and export templates are installed locally in `.tools/`; the Web export has been verified in two local browser tabs and the client renders remote players.
 
 ## Initial scope
 
@@ -41,6 +41,14 @@ Local Web export:
 
 Requires Godot 4.8 and export templates for the same version.
 
+Run the local Web client and authoritative WebSocket server together:
+
+```text
+./scripts/dev_web.sh
+```
+
+Open `http://127.0.0.1:8000/` in two desktop browser tabs. The default WebSocket endpoint is `ws://127.0.0.1:8080`.
+
 Run the headless server:
 
 ```text
@@ -67,4 +75,4 @@ Server-authoritative combat smoke test:
 
 ## Next step
 
-Handshake, two-client movement synchronization, remote-player presentation, and the local enemy cycle with HP, XP, and loot pass. Visual assets are currently concepts pending review.
+The next acceptance check is a real two-browser run of the Web export. Visual assets are currently concepts pending review.
