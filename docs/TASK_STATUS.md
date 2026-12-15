@@ -26,6 +26,7 @@
 | V15-ACCESSIBILITY-READABILITY | DONE | Added an isolated accessibility presenter for contrast ratios, minimum text scaling, explicit state cues, and rarity symbols, plus a manual desktop/browser readability checklist. Live panel wiring, reduced-motion settings, and browser capture remain follow-up work. |
 | V21-PAUSE-SETTINGS | DONE | Added a local-only settings presenter for audio volume, effects intensity, text scale, high contrast, and reduced motion with clamped defaults and readable summary labels. Pause-scene wiring and persistence across reload remain follow-up work. |
 | V22-KEYBINDS-CONTROLS | DONE | Added a presentation-only keyboard/mouse controls contract with deterministic desktop defaults, duplicate-binding rejection, unknown-action feedback, and readable control rows. Actual input-map mutation and persistence remain follow-up work. |
+| V26-AUDIO-FEEDBACK | DONE | Added an optional audio cue registry for combat, loot, revive, rewards, events, and ambience with authoritative-trigger metadata and silent/HUD fallbacks. No audio files, gameplay timing, or protocol behavior changed. |
 
 ## Blockers
 

@@ -594,3 +594,10 @@ Type: `security` / `server`
 - Changed files/folders: client/features/settings/keybinds_presenter.gd, tests/unit/settings/keybinds_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; no actual input-map, gameplay, server, or account state changed.
 - Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
 - Limitations: live rebind UI, input-map mutation, persistence across reload, and browser visual QA remain follow-up work.
+
+## 0.1.87 — Audio feedback cue contract
+
+- Scope: added a presentation-only registry for combat, loot, revive, reward/event, and forest ambience cue slots with authoritative-trigger metadata and safe silent or HUD fallbacks.
+- Changed files/folders: client/features/audio/audio_feedback_presenter.gd, tests/unit/audio/audio_feedback_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; no audio files, gameplay timing, protocol, or server authority changed.
+- Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
+- Limitations: approved audio sourcing/import, live playback wiring, volume integration, and browser QA remain follow-up work.
