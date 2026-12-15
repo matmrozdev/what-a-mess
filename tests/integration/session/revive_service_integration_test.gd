@@ -39,4 +39,6 @@ func run() -> Array[String]:
 	expect_approx(damage_target.players["target"]["hp"], 60.0, "enemy damage reduces HP")
 	damage_target.apply_damage("target", 60.0, 2.0)
 	expect_equal(damage_target.players["target"]["state"], "downed", "lethal enemy damage enters downed state")
+	damage_target.unregister_player("target")
+	expect_true(not damage_target.players.has("target"), "expired disconnected player can leave active revive state")
 	return failures

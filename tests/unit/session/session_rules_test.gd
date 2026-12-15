@@ -10,4 +10,5 @@ func run() -> Array[String]:
 	expect_equal(SessionRulesScript.solo_revive_delay_seconds(), 5.0, "solo revive delay")
 	expect_approx(SessionRulesScript.team_revive_hp_fraction(), 0.5, "team revive restores half HP")
 	expect_equal(SessionRulesScript.token_regeneration_interval_seconds(), 180.0, "token regenerates every three minutes")
+	expect_equal(SessionRulesScript.reconnect_protection_seconds(), 15.0, "temporary disconnect has a grace period")
 	return failures

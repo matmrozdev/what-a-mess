@@ -19,6 +19,9 @@ func register_player(account_id: String, player_count: int, hp: float) -> void:
 	max_tokens = maxi(max_tokens, SessionRules.token_capacity(player_count))
 	tokens = maxi(tokens, max_tokens)
 
+func unregister_player(account_id: String) -> void:
+	players.erase(account_id)
+
 func down_player(account_id: String, now: float) -> bool:
 	if not players.has(account_id) or players[account_id]["state"] != DeathRules.STATE_ALIVE:
 		return false

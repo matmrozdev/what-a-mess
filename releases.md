@@ -323,3 +323,13 @@ Type: `feature`
 - Updated the client HUD to display the reward immediately while keeping progression state as the authoritative XP source, preventing duplicate local XP increments.
 - Added unit coverage for XP scaling and protocol coverage for reward payloads.
 - Tests: `./scripts/test.sh` and the client presentation smoke pass. The combined client scene smoke remains environment-dependent when local socket creation is blocked.
+
+## 0.1.44 — Temporary disconnect player protection
+
+Type: `fix` / `feature`
+
+- Removed disconnected peers from active movement and combat simulation immediately, preventing enemy AI from damaging an offline player.
+- Preserved the player's authoritative position, stats, progression, and revive state during a 15-second reconnect grace period.
+- Restored the account on reconnect without resetting the character; expired disconnected accounts are removed from active revive state.
+- Added session-rule and revive-service coverage for the protection contract.
+- Tests: `./scripts/test.sh` passes; the runner retains its existing expected invalid-JSON log and ObjectDB leak warning.

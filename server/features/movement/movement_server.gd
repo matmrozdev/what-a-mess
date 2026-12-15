@@ -27,6 +27,7 @@ var peer_accounts: Dictionary = {}
 var account_peers: Dictionary = {}
 var disconnected_positions: Dictionary = {}
 var disconnected_stats: Dictionary = {}
+var disconnected_at: Dictionary = {}
 var revive_service := ReviveServiceScript.new()
 var enemy_damage_service := EnemyDamageServiceScript.new()
 var spawn_director := SpawnDirectorScript.new(1)
@@ -52,6 +53,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	server_tick += 1
 	var now_seconds := Time.get_ticks_msec() / 1000.0
+	_expire_disconnected_accounts(now_seconds)
 	spawn_director.set_player_count(transport.handshaken_peer_ids.size())
 	spawn_director.tick(_delta)
 	if server_tick % 60 == 0:
@@ -97,6 +99,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	account_peers[account_id] = peer_id
 	disconnected_positions.erase(account_id)
 	disconnected_stats.erase(account_id)
+	disconnected_at.erase(account_id)
 	_send_progression_state(peer_id, account_id)
 	_send_enemy_spawns(peer_id)
 
@@ -279,4 +282,21 @@ func _on_peer_closed(peer_id: int) -> void:
 			disconnected_positions[account_id] = movement_service.position_for(peer_id)
 		if player_stats.has(peer_id):
 			disconnected_stats[account_id] = player_stats[peer_id].duplicate(true)
+		disconnected_at[account_id] = Time.get_ticks_msec() / 1000.0
+		# Remove the peer from active simulation immediately. The account's revive
+		# state and progression remain preserved during the reconnect grace period.
+		movement_service.unregister_player(peer_id)
+		combat_service.unregister_player(peer_id)
+		player_stats.erase(peer_id)
 		account_peers.erase(account_id)
+	peer_accounts.erase(peer_id)
+
+func _expire_disconnected_accounts(now_seconds: float) -> void:
+	var disconnected_accounts := disconnected_at.keys()
+	for account_id in disconnected_accounts:
+		if now_seconds < float(disconnected_at[account_id]) + SessionRules.reconnect_protection_seconds():
+			continue
+		disconnected_at.erase(account_id)
+		disconnected_positions.erase(account_id)
+		disconnected_stats.erase(account_id)
+		revive_service.unregister_player(str(account_id))
