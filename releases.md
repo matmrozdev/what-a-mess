@@ -475,3 +475,10 @@ Type: `security` / `server`
 - Changed files/folders: `server/features/persistence/persistence_service.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: the persistence integration test passes and valid account/session round-trips remain intact; the full runner reaches persistence successfully.
 - Limitations: the full runner remains blocked by an unrelated concurrent loot TTL assertion, while expected network JSON and Godot user-log diagnostics are handled by separate queued tasks.
+
+## 0.1.64 — Authored forest environment sources
+
+- Scope: added a cohesive original SVG source pack for the MVP forest floor, trees, bushes, rocks, destructible fence visuals, and shrine/portal props, with import and collision/readability guidance.
+- Changed files/folders: `assets/environment/`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: `./scripts/test.sh` passes all unit and integration assertions; asset files are presentation-only and do not alter world rules or map bounds.
+- Limitations: assets remain `MVP_APPROVED_PENDING_ART_REVIEW`; the existing procedural 3D forest remains the runtime fallback until scene import and browser verification are completed.
