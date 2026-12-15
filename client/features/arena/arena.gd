@@ -11,6 +11,7 @@ const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
 const MESSAGE_ENEMY_STATE := "enemy_state"
 const MESSAGE_INVENTORY_STATE := "inventory_state"
 const MESSAGE_PICKUP_RESULT := "pickup_result"
+const MESSAGE_EVENT_STATE := "event_state"
 
 var network_transport: WebSocketClientTransport
 var local_player_id := -1
@@ -32,6 +33,9 @@ var reward_message_seconds := 0.0
 var health_feedback := ""
 var health_feedback_seconds := 0.0
 var upgrade_feedback := ""
+var event_status := ""
+var event_objective := ""
+var event_reward := ""
 var inventory_panel: Node
 
 func _ready() -> void:
@@ -55,6 +59,7 @@ func _process(_delta: float) -> void:
 	$HUD/Health.text = HealthHudPresenterScript.format_health(health_snapshot)
 	$HUD/Health.text += ("  |  " + health_feedback if health_feedback_seconds > 0.0 else "")
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
+	$HUD/Event.text = _event_text()
 	if reward_message_seconds > 0.0:
 		reward_message_seconds = maxf(0.0, reward_message_seconds - _delta)
 	if health_feedback_seconds > 0.0:
@@ -96,6 +101,9 @@ func _on_message_received(message: Dictionary) -> void:
 	if message_type == MESSAGE_PICKUP_RESULT:
 		if inventory_panel != null:
 			inventory_panel.handle_message(message)
+		return
+	if message_type == MESSAGE_EVENT_STATE:
+		_on_event_state(message)
 		return
 	if message_type == MESSAGE_ENEMY_SPAWN:
 		_on_enemy_spawn(message)
@@ -201,6 +209,25 @@ func _show_defeat_reward(message: Dictionary) -> void:
 	if not loot_name.is_empty():
 		reward_message += "  |  Loot: %s" % loot_name
 	reward_message_seconds = 3.0
+
+func _on_event_state(message: Dictionary) -> void:
+	event_status = str(message.get("status", ""))
+	event_objective = str(message.get("objective", ""))
+	event_reward = ""
+	if message.has("reward"):
+		var reward: Dictionary = message.get("reward", {})
+		event_reward = "Reward: %d XP" % int(reward.get("xp", reward.get("xp_gained", 0)))
+	$HUD/Event.text = _event_text()
+
+func _event_text() -> String:
+	if event_status.is_empty():
+		return "Event: waiting for director"
+	var text := "Event [%s]" % event_status.capitalize()
+	if not event_objective.is_empty():
+		text += " — " + event_objective
+	if not event_reward.is_empty():
+		text += "  |  " + event_reward
+	return text
 
 func _send_nearest_loot_pickup() -> void:
 	if network_transport == null or loot_items.is_empty():

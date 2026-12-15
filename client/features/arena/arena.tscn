@@ -128,6 +128,15 @@ theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "Inventory: 0/0  |  E: pick up"
 
+[node name="Event" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 246.0
+offset_right = 900.0
+offset_bottom = 276.0
+theme_override_colors/font_color = Color(1, 0.7, 0.35, 1)
+theme_override_font_sizes/font_size = 16
+text = "Event: waiting for director"
+
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 680.0

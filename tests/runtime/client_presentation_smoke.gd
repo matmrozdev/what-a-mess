@@ -40,6 +40,16 @@ func _process(delta: float) -> bool:
 			push_error("presentation smoke did not create enemy threat markers")
 			quit(1)
 			return true
+		arena._on_message_received({
+			"type": "event_state",
+			"status": "active",
+			"event_type": "shrine_defense",
+			"objective": "Defend the shrine"
+		})
+		if arena.get_node("HUD/Event").text != "Event [Active] — Defend the shrine":
+			push_error("presentation smoke did not render director event state")
+			quit(1)
+			return true
 		phase = 1
 	if phase == 1 and arena.enemy_views.has(9):
 		arena._on_message_received({
