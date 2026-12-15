@@ -9,6 +9,7 @@ const HealthHudPresenterScript = preload("res://client/features/session/health_h
 const EffectHudPresenterScript = preload("res://client/features/effects/effect_hud_presenter.gd")
 const PlayerStatsHudPresenterScript = preload("res://client/features/session/player_stats_hud_presenter.gd")
 const HealthBarPresenterScript = preload("res://client/features/session/health_bar_presenter.gd")
+const LevelUpChoicePresenterScript = preload("res://client/features/progression/level_up_choice_presenter.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -64,7 +65,7 @@ func _process(_delta: float) -> void:
 	state_name = str(connection_status.get("text", state_name))
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
-	$HUD/Offers.text = _offers_text() + ("  |  " + upgrade_feedback if not upgrade_feedback.is_empty() else "")
+	$HUD/Offers.text = LevelUpChoicePresenterScript.format_offers(local_level, local_offers, upgrade_feedback)
 	var health_snapshot := {"hp": local_hp, "max_hp": local_max_hp, "state": local_state, "tokens": local_tokens}
 	$HUD/Stats.text = PlayerStatsHudPresenterScript.format_snapshot(
 		{"level": local_level, "xp": local_xp, "class_id": str(local_stats.get("class_id", ""))},
@@ -146,10 +147,7 @@ func _on_message_received(message: Dictionary) -> void:
 		local_stats = message.get("stats", {}).duplicate(true)
 		return
 	if message_type == NetworkProtocol.MESSAGE_UPGRADE_RESULT:
-		if bool(message.get("accepted", false)):
-			upgrade_feedback = "Upgrade applied: %s" % str(message.get("upgrade_id", ""))
-		else:
-			upgrade_feedback = "Upgrade unavailable"
+		upgrade_feedback = LevelUpChoicePresenterScript.feedback_for_result(message)
 		return
 	if message_type == NetworkProtocol.MESSAGE_LOOT_SPAWN:
 		loot_items[str(message.get("item_id", ""))] = message
