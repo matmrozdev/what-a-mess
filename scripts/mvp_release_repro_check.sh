@@ -26,6 +26,9 @@ if [[ ! -x "${GODOT_BIN}" ]]; then
 	echo "Godot executable not found: ${GODOT_BIN}" >&2
 	exit 1
 fi
+# The project snapshot intentionally excludes `.tools`; keep the pinned
+# executable outside the snapshot even when callers pass a relative path.
+GODOT_BIN="$(cd "$(dirname "${GODOT_BIN}")" && pwd)/$(basename "${GODOT_BIN}")"
 
 TEMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/mvp-release-repro.XXXXXX")"
 cleanup() {
