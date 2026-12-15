@@ -17,6 +17,7 @@ var local_player_id := -1
 var local_account_id := ""
 var account_id := ""
 var auth_token := ""
+var last_failure_reason := ""
 
 func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION, requested_account_id := "", requested_auth_token := "") -> Error:
 	if state != ConnectionState.Value.DISCONNECTED and state != ConnectionState.Value.CLOSED:
@@ -25,11 +26,13 @@ func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_V
 	request_id = request
 	account_id = requested_account_id
 	auth_token = requested_auth_token
+	last_failure_reason = ""
 	socket = WebSocketPeer.new()
 	var result := socket.connect_to_url(url)
 	if result != OK:
 		state = ConnectionState.Value.CLOSED
-		connection_failed.emit("connect_error:%s" % result)
+		last_failure_reason = "connect_error:%s" % result
+		connection_failed.emit(last_failure_reason)
 		return result
 	state = ConnectionState.Value.CONNECTING
 	return OK
@@ -102,11 +105,13 @@ func _process_open_socket() -> void:
 			connection_failed.emit("invalid_message")
 			continue
 		if message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_ACCEPTED:
+			last_failure_reason = ""
 			local_player_id = int(message.get("peer_id", -1))
 			local_account_id = str(message.get("account_id", ""))
 			connected.emit(message)
 		elif message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_REJECTED:
 			state = ConnectionState.Value.CLOSED
-			connection_failed.emit("handshake_rejected:%s" % message.get("reason", "unknown"))
+			last_failure_reason = "handshake_rejected:%s" % message.get("reason", "unknown")
+			connection_failed.emit(last_failure_reason)
 		else:
 			message_received.emit(message)

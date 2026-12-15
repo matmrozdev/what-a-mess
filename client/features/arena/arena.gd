@@ -3,6 +3,7 @@ extends Node3D
 const RemotePlayerViewScript = preload("res://client/features/movement/remote_player_view.gd")
 const EnemyViewScript = preload("res://client/features/enemies/enemy_view.gd")
 const InventoryPanelScript = preload("res://client/features/inventory/inventory_panel.gd")
+const ReconnectStatusScript = preload("res://client/features/movement/reconnect_status.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -41,10 +42,8 @@ func _process(_delta: float) -> void:
 	if network_transport == null:
 		return
 	var state_name := "connecting"
-	if network_transport.state == ConnectionState.Value.OPEN:
-		state_name = "connected"
-	elif network_transport.state == ConnectionState.Value.CLOSED:
-		state_name = "disconnected"
+	var connection_status := ReconnectStatusScript.describe(network_transport.state, network_transport.last_failure_reason)
+	state_name = str(connection_status.get("text", state_name))
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
 	$HUD/Offers.text = _offers_text() + ("  |  " + upgrade_feedback if not upgrade_feedback.is_empty() else "")
