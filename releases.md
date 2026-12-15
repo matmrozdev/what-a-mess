@@ -524,3 +524,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/features/effects/effect_hud_presenter.gd`, `tests/unit/effects/effect_hud_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: `./scripts/test.sh` passes all unit and integration assertions.
 - Limitations: this increment is an isolated presenter; wiring into the shared arena HUD and live browser verification remain outside this task because that HUD is concurrently owned.
+
+## 0.1.73 — Authored asset art review
+
+- Scope: added a repository asset policy and reviewed authored SVG sources and generated concept sheets with explicit approval, review-needed, and fallback-only states.
+- Changed files/folders: `docs/ASSET_POLICY.md`, `docs/ASSET_REGISTRY.md`, `docs/TASK_STATUS.md`, and `releases.md`; no runtime or gameplay files changed.
+- Tests: `git diff --check` and `./scripts/test.sh` pass; the review also checked SVG dimensions/viewBoxes and visually inspected both concept sheets.
+- Limitations: SVG approval covers source retention only; Godot import, top-down readability, animation/hitbox alignment, browser verification, and generated-concept publication-rights review remain required before runtime or commercial use.

@@ -77,3 +77,18 @@ The `.import` files beside generated concept PNGs are Godot import metadata, not
 
 Missing authored runtime groups are intentionally left to their focused queue rows: player characters (`T13-CHARACTER-ASSETS`), enemies (`T13-ENEMY-ASSETS`), forest environment (`T13-FOREST-ASSETS`), and optional VFX/audio slots (`T13-VFX-AUDIO-PLACEHOLDERS`). The current procedural implementations are documented fallbacks and were not modified by this audit.
 
+
+## Art review — 2026-12-15
+
+The review follows [`docs/ASSET_POLICY.md`](ASSET_POLICY.md). The decision is about source retention and provenance, not runtime replacement; existing procedural fallbacks remain active.
+
+| Asset group | Review decision | Evidence and follow-up |
+|---|---|---|
+| `assets/characters/*.svg` | `APPROVED_SOURCE` | Project-authored SVGs have bounded `128×192` viewBoxes and no external media. Preserve the shared species/animation contract in `assets/characters/IMPORT_CONTRACT.md`; Godot import, animation coverage, hitbox alignment, and browser presentation remain required before runtime replacement. |
+| `assets/enemies/*.svg` | `APPROVED_SOURCE` | Project-authored `128×128` family silhouettes cover mushroom, wolf, goblin, and slime. Keep normal/elite/boss variant presentation and procedural `EnemyView` fallback until import and top-down readability are verified. |
+| `assets/environment/*.svg` | `APPROVED_SOURCE` | Project-authored bounded SVG sources cover ground, tree, bush, rock, fence, and shrine/portal. Keep procedural forest visuals and rule-owned fence collision; verify destruction readability and event-marker visibility before replacement. |
+| `assets/weapons/*.svg`, `assets/effects/*.svg` | `APPROVED_SOURCE` | Project-authored bounded SVG silhouettes/symbols match the registered weapon and skill families. Keep procedural combat visuals until texture/material import and presentation smoke verification pass. |
+| `assets/concepts/*.png` | `REVIEW_NEEDED` | Generated concept sheets are readable direction references, not runtime assets. Confirm tool terms, similarity, publication rights, and final model suitability before commercial publication or deriving final runtime media. |
+| `*.import` metadata | `FALLBACK_ONLY` | Generated Godot import metadata is not authored media or independent provenance. It must not be approved separately; source review and runtime fallback rules apply to the corresponding source file. |
+
+No source was deleted, relicensed, or made runtime-authoritative by this review.
