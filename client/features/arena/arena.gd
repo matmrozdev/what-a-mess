@@ -8,6 +8,7 @@ const ReconnectStatusScript = preload("res://client/features/movement/reconnect_
 const HealthHudPresenterScript = preload("res://client/features/session/health_hud_presenter.gd")
 const EffectHudPresenterScript = preload("res://client/features/effects/effect_hud_presenter.gd")
 const PlayerStatsHudPresenterScript = preload("res://client/features/session/player_stats_hud_presenter.gd")
+const HealthBarPresenterScript = preload("res://client/features/session/health_bar_presenter.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -71,6 +72,9 @@ func _process(_delta: float) -> void:
 	)
 	$HUD/Health.text = HealthHudPresenterScript.format_health(health_snapshot)
 	$HUD/Health.text += ("  |  " + health_feedback if health_feedback_seconds > 0.0 else "")
+	$HUD/HealthBar.value = HealthBarPresenterScript.ratio(health_snapshot) * 100.0
+	$HUD/HealthBar.tooltip_text = HealthBarPresenterScript.accessible_label(health_snapshot)
+	$HUD/HealthBar.modulate = Color("E76F51") if local_state in ["downed", "dead"] else Color("8FBF72")
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
 	$HUD/Event.text = _event_text()
 	$HUD/Effects.text = EffectHudPresenterScript.format_snapshot(effect_state, effect_loadout)
