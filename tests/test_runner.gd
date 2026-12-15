@@ -35,6 +35,7 @@ const TESTS := [
 	preload("res://tests/unit/movement/reconnect_status_test.gd"),
 	preload("res://tests/unit/combat/combat_rules_test.gd"),
 	preload("res://tests/unit/combat/attack_rules_test.gd"),
+	preload("res://tests/unit/combat/combat_floating_text_presenter_test.gd"),
 	preload("res://tests/integration/session/session_scaling_integration_test.gd"),
 	preload("res://tests/integration/session/invite_account_provisioning_integration_test.gd"),
 	preload("res://tests/integration/session/session_reconnect_integration_test.gd"),

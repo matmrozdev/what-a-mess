@@ -19,6 +19,7 @@
 | T14 | IN_PROGRESS | Creator rules, three classes, new-session progression reset, cosmetic preservation, and HUD data contract exist with tests. A standalone client creator panel supports validated display-name entry, class/cosmetic selection, preview, and profile confirmation, and the server now persists validated creator profiles without overwriting progression snapshots. The server now exposes an explicit authoritative new-session service that binds an account, resets progression/upgrades, preserves cosmetics, and starts the player alive. Authored cosmetic art and browser verification remain. |
 | V01 | IN_PROGRESS | Added the desktop-first MVP visual direction bible covering semantic palette tokens, silhouettes, typography, UI hierarchy, feedback cues, fallback rules, and readability review questions. Generated concept sheets remain direction references only; no runtime art or gameplay authority changed. |
 | V02 | IN_PROGRESS | Added reusable desktop-first UI tokens for the approved visual direction: semantic colors, spacing, typography roles, panel geometry, rarity colors, and safe unknown-value fallbacks. |
+| V05 | IN_PROGRESS | Added a bounded client formatter for authoritative combat results, including damage, healing, critical, blocked, miss, reaction, rejection, and empty-result states; no combat event is invented locally. |
 
 ## Blockers
 

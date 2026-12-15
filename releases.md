@@ -545,3 +545,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/ui/ui_tokens.gd`, `tests/unit/ui/ui_tokens_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no server, protocol, combat, or gameplay authority changed.
 - Tests: `git diff --check` and `./scripts/test.sh` pass, including shared-token and fallback coverage.
 - Limitations: tokens are not yet wired into existing HUD scenes; panel migration and browser visual QA remain follow-up tasks.
+
+## 0.1.77 — Authoritative combat floating-text formatter
+
+- Scope: added a bounded client formatter for server-provided damage, healing, critical, blocked, miss, reaction, rejection, and empty-result feedback.
+- Changed files/folders: `client/features/combat/combat_floating_text_presenter.gd`, `tests/unit/combat/combat_floating_text_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no combat formulas, protocol messages, or server authority changed.
+- Tests: `git diff --check` and `./scripts/test.sh` pass, including missing-field and rejected-result coverage.
+- Limitations: this increment provides formatting only; arena wiring, pooled scene nodes, and browser visual QA remain outside this task and the concurrent impact-feedback task.
