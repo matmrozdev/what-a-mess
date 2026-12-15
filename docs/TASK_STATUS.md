@@ -23,6 +23,7 @@
 | V09-ITEM-INVENTORY-UI | IN_PROGRESS | Added a presentation-only inventory grid presenter with rarity/name filtering, deterministic rarity/name sorting, item detail formatting, equipped/new/affix states, and empty-slot fallback; server inventory identity and equip authority remain unchanged. |
 | V04-CHARACTER-STATS | IN_PROGRESS | Added a read-only character stats presenter that formats authoritative progression, identity, resolved stats, active effects, and separate base/upgrade/item contributions with safe optional fallbacks; no client-side stat calculation was added. |
 | V11-CREATOR-POLISH | DONE | Added a presentation-only creator polish contract for deterministic preview copy, selected/available states, actionable validation, confirmation labels, and keyboard focus order. The existing creator rules, profile persistence, and server confirmation remain unchanged; Godot runtime and browser verification are unavailable because the local binary is not installed. |
+| V15-ACCESSIBILITY-READABILITY | DONE | Added an isolated accessibility presenter for contrast ratios, minimum text scaling, explicit state cues, and rarity symbols, plus a manual desktop/browser readability checklist. Live panel wiring, reduced-motion settings, and browser capture remain follow-up work. |
 
 ## Blockers
 

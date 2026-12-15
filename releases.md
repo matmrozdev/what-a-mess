@@ -573,3 +573,10 @@ Type: `security` / `server`
 - Changed files/folders: client/features/creator/creator_polish_presenter.gd, tests/unit/creator/creator_polish_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; creator rules, profile persistence, and server confirmation remain unchanged.
 - Tests: git diff --check passes; the focused test is registered in the full Godot runner but could not be executed because the local Godot binary is unavailable.
 - Limitations: the presenter is not yet wired into the live creator scene, authored cosmetic art and browser visual QA remain follow-up work, and no server/client authority was changed.
+
+## 0.1.84 — Accessibility readability contract
+
+- Scope: added a presentation-only accessibility contract for WCAG-style contrast checks, minimum text scaling, explicit state symbols/patterns, rarity labels, and a manual desktop/browser readability checklist.
+- Changed files/folders: client/ui/accessibility_presenter.gd, tests/unit/ui/accessibility_presenter_test.gd, tests/test_runner.gd, docs/ACCESSIBILITY_CHECKLIST.md, docs/TASK_STATUS.md, and releases.md; no gameplay, protocol, or server authority changed.
+- Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
+- Limitations: live panel wiring, reduced-motion settings, color-vision simulation, and browser visual evidence remain follow-up work.

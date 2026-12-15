@@ -25,6 +25,7 @@ const TESTS := [
 	preload("res://tests/unit/tooling/release_reproducibility_test.gd"),
 	preload("res://tests/unit/creator/creator_rules_test.gd"),
 	preload("res://tests/unit/creator/creator_polish_presenter_test.gd"),
+	preload("res://tests/unit/ui/accessibility_presenter_test.gd"),
 	preload("res://tests/unit/stats/stat_resolution_coverage_test.gd"),
 	preload("res://tests/unit/persistence/persistence_service_test.gd"),
 	preload("res://tests/unit/observability/observability_service_test.gd"),
