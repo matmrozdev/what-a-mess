@@ -32,4 +32,11 @@ func run() -> Array[String]:
 	exhausted.down_player("solo", 0.0)
 	exhausted.update(5.0)
 	expect_true(exhausted.session_ended, "solo session ends without a revive token")
+
+	var damage_target := ReviveServiceScript.new()
+	damage_target.register_player("target", 1, 100.0)
+	expect_true(damage_target.apply_damage("target", 40.0, 1.0), "alive player accepts enemy damage")
+	expect_approx(damage_target.players["target"]["hp"], 60.0, "enemy damage reduces HP")
+	damage_target.apply_damage("target", 60.0, 2.0)
+	expect_equal(damage_target.players["target"]["state"], "downed", "lethal enemy damage enters downed state")
 	return failures

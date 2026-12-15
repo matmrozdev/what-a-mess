@@ -7,6 +7,7 @@ const ProgressionServiceScript = preload("res://server/features/progression/prog
 const LootGeneratorScript = preload("res://server/features/loot/loot_generator.gd")
 const UpgradeEffectRulesScript = preload("res://shared/features/progression/upgrade_effect_rules.gd")
 const ReviveServiceScript = preload("res://server/features/session/revive_service.gd")
+const EnemyDamageServiceScript = preload("res://server/features/combat/enemy_damage_service.gd")
 
 @export var port := 8080
 
@@ -23,6 +24,7 @@ var account_peers: Dictionary = {}
 var disconnected_positions: Dictionary = {}
 var disconnected_stats: Dictionary = {}
 var revive_service := ReviveServiceScript.new()
+var enemy_damage_service := EnemyDamageServiceScript.new()
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -35,13 +37,20 @@ func _ready() -> void:
 	transport.message_received.connect(_on_message_received)
 	transport.peer_closed.connect(_on_peer_closed)
 	combat_service.register_enemy(1, 100.0, 0.0)
+	enemy_damage_service.register_enemy(1, Vector3(4.0, 1.0, 0.0), 12.0)
 	var result := transport.start(port)
 	if result != OK:
 		push_error("Unable to start movement server: %s" % result)
 
 func _process(_delta: float) -> void:
 	server_tick += 1
-	revive_service.update(Time.get_ticks_msec() / 1000.0)
+	var now_seconds := Time.get_ticks_msec() / 1000.0
+	revive_service.update(now_seconds)
+	for damage_event in enemy_damage_service.tick(movement_service.player_positions, now_seconds):
+		var peer_id := int(damage_event["player_id"])
+		var account_id := str(peer_accounts.get(peer_id, ""))
+		if not account_id.is_empty():
+			revive_service.apply_damage(account_id, float(damage_event["damage"]), now_seconds)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		for player_id in movement_service.player_ids():
 			var snapshot := NetworkProtocol.build_position_snapshot(
@@ -69,8 +78,8 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
 	progression_service.register_player(account_id)
-	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
 	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
+	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
 	peer_accounts[peer_id] = account_id
 	account_peers[account_id] = peer_id
 	disconnected_positions.erase(account_id)

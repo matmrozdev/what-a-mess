@@ -232,3 +232,10 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Added a contextual HUD hint for the revive interaction without coupling session logic to character presentation or asset code.
 - Included a stable `peer-*` account identifier in accepted local-development handshakes so health and revive state work without configured accounts.
 - Added scene smoke coverage and kept T11 in progress until enemy damage is connected to the runtime player-state service.
+
+## 0.1.35 — Enemy damage and downed state integration
+
+- Added a server-side enemy damage service with range checks and attack intervals.
+- Connected enemy contact damage to authoritative player HP and downed-state transitions.
+- Added unit/integration coverage for proximity attacks, cooldown timing, HP reduction, and lethal damage.
+- Marked T11 complete; T12 remains focused on director-driven enemy spawning, AI, and runtime enemy presentation.

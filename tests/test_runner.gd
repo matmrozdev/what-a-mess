@@ -32,7 +32,8 @@ const TESTS := [
 	preload("res://tests/integration/creator/creator_session_integration_test.gd"),
 	preload("res://tests/integration/network/handshake_integration_test.gd"),
 	preload("res://tests/integration/movement/movement_service_integration_test.gd"),
-	preload("res://tests/integration/combat/combat_service_integration_test.gd")
+	preload("res://tests/integration/combat/combat_service_integration_test.gd"),
+	preload("res://tests/integration/combat/enemy_damage_service_integration_test.gd")
 ]
 
 func _init() -> void:

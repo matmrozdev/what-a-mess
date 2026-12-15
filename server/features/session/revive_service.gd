@@ -26,6 +26,14 @@ func down_player(account_id: String, now: float) -> bool:
 	players[account_id]["downed_at"] = now
 	return true
 
+func apply_damage(account_id: String, damage: float, now: float) -> bool:
+	if not players.has(account_id) or players[account_id]["state"] != DeathRules.STATE_ALIVE:
+		return false
+	players[account_id]["hp"] = maxf(float(players[account_id]["hp"]) - maxf(damage, 0.0), 0.0)
+	if players[account_id]["hp"] <= 0.0:
+		down_player(account_id, now)
+	return true
+
 func revive_by_teammate(reviver_id: String, target_id: String) -> bool:
 	if reviver_id == target_id or tokens <= 0 or not players.has(target_id):
 		return false
