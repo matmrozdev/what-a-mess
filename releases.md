@@ -66,6 +66,31 @@ Jeden spójny task/PR: przygotowanie wersjonowanego kontraktu klient–serwer pr
 - autoryzacja kont;
 - reconnect i snapshot sesji.
 
+## [0.1.2] — Adapter transportu WebSocket — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: podłączenie kontraktu handshake’u do transportu WebSocket po stronie klienta i serwera.
+
+### Zawartość
+
+- dodano stan połączenia jako osobny, prosty kontrakt domenowy;
+- dodano klienta WebSocket wysyłającego handshake po otwarciu połączenia;
+- dodano serwer WebSocket oparty o `WebSocketMultiplayerPeer`;
+- dodano headless entrypoint serwera z portem konfigurowanym przez `CO_ZA_SZPONT_PORT`;
+- odrzucone i niepoprawne wiadomości nie są przekazywane do logiki gry.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: wykonana;
+- uruchomienie Godot headless i test WebSocket dwóch klientów: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- TLS/WSS w środowisku hostingowym;
+- autoryzacja kont i allowlist;
+- synchronizacja stanu gry.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować podłączenie transportu WebSocket/WSS i uruchamialny test dwóch klientów.
+Następny wpis powinien obejmować test uruchomieniowy handshake’u oraz pierwszą synchronizację ruchu.

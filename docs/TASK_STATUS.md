@@ -4,7 +4,7 @@
 |---|---|---|
 | T00 | IN_REVIEW | Decyzje zakresowe zapisane w `docs/DECISIONS.md`; oczekuje na potwierdzenie właściciela. |
 | T01 | IN_PROGRESS | Utworzono projekt Godot 4, katalogi klient/serwer/shared, README, CI, `.gitignore`, konwencję kodu oraz testy jednostkowe/integracyjne. Godot nie jest dostępny w środowisku, więc import i uruchomienie test runnera nie zostały jeszcze wykonane. |
-| T02 | IN_PROGRESS | Dodano wersjonowany kontrakt wiadomości, walidację handshake’u oraz test jednostkowy i integracyjny. Transport WebSocket, eksport web i test dwóch przeglądarek oczekują na Godot 4. |
+| T02 | IN_PROGRESS | Dodano wersjonowany kontrakt wiadomości, walidację handshake’u oraz adaptery transportu WebSocket dla klienta i serwera. Eksport web i test dwóch przeglądarek oczekują na Godot 4. |
 
 ## Blokery
 

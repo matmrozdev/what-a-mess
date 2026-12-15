@@ -33,6 +33,12 @@ Konwencja kodu jest opisana w `docs/CODE_STYLE.md`. Testy uruchamia się po zain
 godot --headless --path . --script res://tests/test_runner.gd
 ```
 
+Tryb serwera po zainstalowaniu Godot 4 uruchamia się poleceniem:
+
+```text
+godot --headless --path . --script res://server/main.gd
+```
+
 ## Następny krok
 
 Po zatwierdzeniu T00 należy wybrać konkretną wersję Godot 4, zainstalować ją poza repozytorium i zweryfikować import projektu, eksport web oraz uruchomienie headless.

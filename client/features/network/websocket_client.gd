@@ -1,0 +1,55 @@
+extends Node
+class_name WebSocketClientTransport
+
+signal connected(handshake: Dictionary)
+signal message_received(message: Dictionary)
+signal connection_failed(reason: String)
+
+const DEFAULT_CLIENT_VERSION := "0.1.2"
+
+var socket: WebSocketPeer
+var state: int = ConnectionState.Value.DISCONNECTED
+var client_version := DEFAULT_CLIENT_VERSION
+var request_id := ""
+var hello_sent := false
+
+func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION) -> Error:
+	if state != ConnectionState.Value.DISCONNECTED and state != ConnectionState.Value.CLOSED:
+		return ERR_ALREADY_IN_USE
+	client_version = version
+	request_id = request
+	socket = WebSocketPeer.new()
+	var result := socket.connect_to_url(url)
+	if result != OK:
+		state = ConnectionState.Value.CLOSED
+		connection_failed.emit("connect_error:%s" % result)
+		return result
+	state = ConnectionState.Value.CONNECTING
+	return OK
+
+func _process(_delta: float) -> void:
+	if socket == null:
+		return
+	socket.poll()
+	match socket.get_ready_state():
+		WebSocketPeer.STATE_OPEN:
+			_process_open_socket()
+		WebSocketPeer.STATE_CLOSED:
+			state = ConnectionState.Value.CLOSED
+
+func _process_open_socket() -> void:
+	state = ConnectionState.Value.OPEN
+	if not hello_sent:
+		var hello := NetworkProtocol.build_hello(client_version, request_id)
+		socket.send_text(NetworkProtocol.encode(hello))
+		hello_sent = true
+	while socket.get_available_packet_count() > 0:
+		var payload := socket.get_packet().get_string_from_utf8()
+		var message := NetworkProtocol.decode(payload)
+		if message.is_empty():
+			connection_failed.emit("invalid_message")
+			continue
+		if message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_ACCEPTED:
+			connected.emit(message)
+		else:
+			message_received.emit(message)
