@@ -2,12 +2,27 @@ extends CharacterBody3D
 class_name PlayerController
 
 @export var speed := MovementRules.DEFAULT_SPEED
+@export var gravity := 20.0
+
+var network_transport: WebSocketClientTransport
+
+func enable_network(transport: WebSocketClientTransport) -> void:
+	network_transport = transport
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2(
 		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
 		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 	)
-	velocity = MovementRules.velocity_from_intent(input_vector, speed)
+	if network_transport != null:
+		network_transport.send_movement_intent(input_vector)
+		return
+	var horizontal_velocity := MovementRules.velocity_from_intent(input_vector, speed)
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
 	move_and_slide()
 	global_position = MovementRules.clamp_to_arena(global_position)

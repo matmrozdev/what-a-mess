@@ -3,9 +3,9 @@
 | ID | Status | Dowód |
 |---|---|---|
 | T00 | IN_REVIEW | Decyzje zakresowe zapisane w `docs/DECISIONS.md`; oczekuje na potwierdzenie właściciela. |
-| T01 | IN_PROGRESS | Utworzono projekt Godot 4, katalogi klient/serwer/shared, README, CI, `.gitignore`, konwencję kodu oraz testy jednostkowe/integracyjne. Import projektu, test runner i lokalny eksport web przechodzą na Godot 4.8. |
+| T01 | IN_PROGRESS | Utworzono projekt Godot 4, katalogi klient/serwer/shared, README, CI, `.gitignore`, konwencję kodu oraz testy jednostkowe/integracyjne. Import projektu, test runner i lokalny eksport web przechodzą na Godot 4.8; automatyczna publikacja pozostaje poza zakresem. |
 | T02 | IN_PROGRESS | Dodano preset Web, skrypty eksportu/testów, headless server i ręczny adapter `TCPServer + WebSocketPeer`. Lokalny smoke test klient–serwer handshake przechodzi; dwa klienty, WSS i hosting pozostają do wykonania. |
-| T03 | IN_PROGRESS | Dodano reguły ruchu, autorytatywny serwis pozycji, scenę areny 3D, kamerę, placeholder gracza, sterowanie WASD oraz wymianę intencji/snapshotów przez WebSocket. Smoke test dwóch klientów przechodzi; prezentacja sieciowych graczy, predykcja/interpolacja i kolizje runtime pozostają do wykonania. |
+| T03 | IN_PROGRESS | Dodano reguły ruchu, autorytatywny serwis pozycji, scenę areny 3D, kamerę, placeholder gracza, sterowanie WASD oraz wymianę intencji/snapshotów przez WebSocket. Klient renderuje zdalnych graczy z interpolacją, a test runtime potwierdza kolizję z podłogą; predykcja, pełna autorytatywna fizyka i test dwóch przeglądarek pozostają do wykonania. |
 | T04 | IN_PROGRESS | Dodano resolver statystyk, obrażenia, cooldowny, wymagania i deterministyczne RNG wraz z testami jednostkowymi. Integracja z walką i przedmiotami oczekuje na kolejne zadania. |
 | T05 | IN_PROGRESS | Dodano reguły podstawowego ataku miecza/kostura, serwerowy `CombatService`, wiadomości intencji/rezultatu i `CombatServer`. Integracja z klientem i runtime oczekują na Godot 4. |
 | T06 | IN_PROGRESS | Dodano allowlistę lobby, limit 4 osób, stabilne konta sesji, snapshot gracza i walidację reconnectu. Integracja z rzeczywistym połączeniem oczekuje na Godot 4. |
@@ -20,6 +20,5 @@
 
 ## Blokery
 
-- Trzeba doinstalować lub pobrać export templates Godot 4.8 i zweryfikować eksport web.
 - Trzeba zatwierdzić sposób bezpiecznego tworzenia kont zaproszeniowych.
-- Trzeba uruchomić handshake i transport na rzeczywistym Godot 4/Web export.
+- Trzeba uruchomić transport przez rzeczywisty eksport Web w dwóch przeglądarkach.

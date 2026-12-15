@@ -13,6 +13,7 @@ var client_version := DEFAULT_CLIENT_VERSION
 var request_id := ""
 var hello_sent := false
 var client_tick := 0
+var local_player_id := -1
 
 func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION) -> Error:
 	if state != ConnectionState.Value.DISCONNECTED and state != ConnectionState.Value.CLOSED:
@@ -73,6 +74,7 @@ func _process_open_socket() -> void:
 			connection_failed.emit("invalid_message")
 			continue
 		if message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_ACCEPTED:
+			local_player_id = int(message.get("peer_id", -1))
 			connected.emit(message)
 		elif message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_REJECTED:
 			state = ConnectionState.Value.CLOSED

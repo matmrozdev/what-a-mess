@@ -2,11 +2,11 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.21` — synchronizacja ruchu dwóch klientów. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.22` — prezentacja zdalnych graczy i runtime kolizji. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
-Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4.8 i export templates są zainstalowane lokalnie w `.tools/`; eksport web przechodzi, a test rzeczywistego transportu nadal oczekuje weryfikacji.
+Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4.8 i export templates są zainstalowane lokalnie w `.tools/`; eksport web przechodzi, a lokalna scena klienta renderuje zdalnego gracza.
 
 ## Założenia startowe
 
@@ -53,6 +53,12 @@ Smoke test lokalnego handshake'u WebSocket:
 ./scripts/smoke_websocket.sh
 ```
 
+Smoke test prezentacji dwóch klientów w scenie:
+
+```text
+./scripts/smoke_client_scene.sh
+```
+
 ## Następny krok
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake oraz smoke test synchronizacji ruchu dwóch klientów przechodzą; następny krok to podpięcie snapshotów do sceny klienta.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów i prezentacja zdalnego gracza przechodzą lokalnie; następny krok to test eksportu Web w dwóch przeglądarkach.

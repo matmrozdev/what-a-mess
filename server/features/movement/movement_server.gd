@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 			transport.send_to_peer(destination_peer_id, snapshot)
 
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
-	movement_service.register_player(peer_id)
+	movement_service.register_player(peer_id, Vector3(0.0, 1.0, 0.0))
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	if message.get("type", "") != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:

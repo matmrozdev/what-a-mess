@@ -581,6 +581,36 @@ Jeden spójny task/PR: dodanie powtarzalnego testu dwóch klientów WebSocket z 
 - interpolacja i predykcja;
 - pełny test kolizji w dwóch przeglądarkach.
 
+## [0.1.22] — Prezentacja zdalnych graczy i kolizje runtime — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: podłączenie snapshotów ruchu do sceny klienta oraz potwierdzenie podstawowej fizyki areny.
+
+### Zawartość
+
+- klient łączy się lokalnie z serwerem przez `CO_ZA_SZPONT_SERVER_URL` lub domyślny `ws://127.0.0.1:8080`;
+- handshake przekazuje klientowi jego `peer_id`;
+- scena tworzy zdalne widoki graczy i interpoluje ich pozycję między snapshotami;
+- lokalny gracz wysyła intencje ruchu do serwera, a jego pozycja jest aktualizowana z snapshotów;
+- dodano grawitację i test runtime kolizji gracza z podłogą;
+- dodano `scripts/smoke_client_scene.sh` i test dwóch instancji sceny klienta.
+
+### Weryfikacja
+
+- `./scripts/test.sh`: wszystkie testy jednostkowe i integracyjne przechodzą;
+- `tests/runtime/arena_physics_smoke.gd`: `Arena runtime collision accepted`;
+- `./scripts/smoke_movement.sh`: `WebSocket movement synchronization accepted`;
+- `./scripts/smoke_client_scene.sh`: `WebSocket client scene presentation accepted`;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- predykcja klienta i korekcja opóźnień;
+- pełna autorytatywna fizyka przeszkód na serwerze;
+- test dwóch rzeczywistych kart po eksporcie Web;
+- hosting publiczny i WSS.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.
+Następny wpis powinien obejmować test eksportu Web w dwóch przeglądarkach oraz integrację pierwszej walki z przeciwnikiem.

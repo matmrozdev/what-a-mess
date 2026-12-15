@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource path="res://client/features/arena/arena.gd" type="Script" id="1_arena"]
 [ext_resource path="res://client/features/movement/player_controller.gd" type="Script" id="2_player"]
@@ -17,6 +17,10 @@ height = 1.8
 radius = 0.5
 height = 1.8
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_remote"]
+radius = 0.5
+height = 1.8
+
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_arena")
 
@@ -30,12 +34,15 @@ shape = SubResource("BoxShape_floor")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 script = ExtResource("2_player")
+position = Vector3(0, 1, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Player"]
 mesh = SubResource("CapsuleMesh_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape_player")
+
+[node name="Players" type="Node3D" parent="."]
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 18, 18)
@@ -45,4 +52,3 @@ current = true
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -25, 0)
 shadow_enabled = true
-

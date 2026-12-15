@@ -57,6 +57,8 @@ func _process_peer(peer_id: int) -> void:
 
 func _handle_hello(peer_id: int, socket: WebSocketPeer, message: Dictionary) -> void:
 	var response := handshake_service.handle_hello(message)
+	if response.get("accepted", false):
+		response["peer_id"] = peer_id
 	socket.send_text(NetworkProtocol.encode(response))
 	if response.get("accepted", false):
 		handshaken_peer_ids.append(peer_id)
@@ -76,6 +78,8 @@ func send_to_peer(peer_id: int, message: Dictionary) -> Error:
 		return ERR_UNAVAILABLE
 	var socket: WebSocketPeer = sockets[peer_id]
 	if socket == null:
+		return ERR_UNAVAILABLE
+	if socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		return ERR_UNAVAILABLE
 	return socket.send_text(NetworkProtocol.encode(message))
 
