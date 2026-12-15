@@ -417,3 +417,12 @@ Type: `docs` / `test`
 - Changed files/folders: `client/features/enemies/enemy_view.gd`, `tests/runtime/client_presentation_smoke.gd`, `docs/TASK_STATUS.md`, and task documentation.
 - Tests: `./scripts/test.sh` and `client_presentation_smoke.gd` pass; existing Godot invalid-JSON, persistence parse, log-file, socket, and ObjectDB warnings remain non-fatal.
 - Limitations: presentation remains procedural and client-owned; server authority, network message shapes, AI behavior, authored models, and browser verification are unchanged.
+
+## 0.1.51 — Invite-account provisioning workflow
+
+Type: `security` / `server`
+
+- Added server-side parsing for pre-provisioned invite accounts from environment entries or a local seed file, with strict account ID validation, minimum token length, duplicate detection, and fail-closed startup behavior.
+- Documented a local seed-file workflow that keeps invite credentials outside the public repository and avoids logging token values.
+- Tests: `./scripts/test.sh` passes, including provisioning and authenticated-handshake integration coverage.
+- Limitations: seed files are a local/deployment input, not a password database; production still requires secret-managed tokens and WSS.
