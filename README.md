@@ -2,11 +2,11 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.5` — reguły statystyk i walki. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.10` — generator broni i affiksów. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
-Projekt jest na etapie T04: reguły statystyk i walki. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
+Projekt jest na etapie T08: generator broni i affiksów. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
 
 ## Założenia startowe
 

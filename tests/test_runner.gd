@@ -6,6 +6,7 @@ const TESTS := [
 	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
 	preload("res://tests/unit/progression/xp_rules_test.gd"),
 	preload("res://tests/unit/progression/progression_rules_test.gd"),
+	preload("res://tests/unit/loot/weapon_generator_test.gd"),
 	preload("res://tests/unit/network/protocol_test.gd"),
 	preload("res://tests/unit/network/movement_protocol_test.gd"),
 	preload("res://tests/unit/network/attack_protocol_test.gd"),
@@ -15,6 +16,7 @@ const TESTS := [
 	preload("res://tests/integration/session/session_scaling_integration_test.gd"),
 	preload("res://tests/integration/session/session_reconnect_integration_test.gd"),
 	preload("res://tests/integration/progression/progression_service_integration_test.gd"),
+	preload("res://tests/integration/loot/loot_generator_integration_test.gd"),
 	preload("res://tests/integration/network/handshake_integration_test.gd"),
 	preload("res://tests/integration/movement/movement_service_integration_test.gd"),
 	preload("res://tests/integration/combat/combat_service_integration_test.gd")

@@ -10,6 +10,7 @@
 | T05 | IN_PROGRESS | Dodano reguły podstawowego ataku miecza/kostura, serwerowy `CombatService`, wiadomości intencji/rezultatu i `CombatServer`. Integracja z klientem i runtime oczekują na Godot 4. |
 | T06 | IN_PROGRESS | Dodano allowlistę lobby, limit 4 osób, stabilne konta sesji, snapshot gracza i walidację reconnectu. Integracja z rzeczywistym połączeniem oczekuje na Godot 4. |
 | T07 | IN_PROGRESS | Dodano wspólne XP, indywidualne poziomy, deterministyczne oferty ulepszeń i walidację wyboru gracza. Integracja z UI i runtime oczekują na Godot 4. |
+| T08 | IN_PROGRESS | Dodano seedowany generator miecza/kostura, kompatybilne skille, rzadkości, affiksy i deterministyczne nazwy wraz z testami. Integracja z pełnym ekwipunkiem oczekuje na kolejne zadania. |
 
 ## Blokery
 

@@ -271,6 +271,32 @@ Jeden spójny task/PR: dodanie wspólnego doświadczenia z indywidualnymi poziom
 - zapis metaprogressu;
 - trwałe konto i ekonomia.
 
+## [0.1.10] — Generator broni i affiksów — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie deterministycznego generatora podstawowych broni z kompatybilnymi skillami i affiksami.
+
+### Zawartość
+
+- dodano generator mieczy i kosturów;
+- dodano kompatybilne pule podstawowych skilli;
+- dodano liczbę affiksów zależną od rzadkości;
+- dodano deterministyczne ID i seed instancji;
+- dodano statyczne nazwy zależne od rodziny i podstawowego skilla;
+- dodano testy jednostkowe i integracyjne generatora.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test wielu seedów przez Godot: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- pełny plecak i pickup;
+- wymagania przedmiotów w UI;
+- finalne modele, animacje i VFX.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować generator broni, affiksów i wymagań przedmiotów.
+Następny wpis powinien obejmować wyposażenie, plecak i atomowe podnoszenie przedmiotów.
