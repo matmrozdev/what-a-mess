@@ -14,6 +14,7 @@ var request_id := ""
 var hello_sent := false
 var client_tick := 0
 var local_player_id := -1
+var local_account_id := ""
 var account_id := ""
 var auth_token := ""
 
@@ -69,6 +70,14 @@ func send_upgrade_intent(upgrade_id: String) -> Error:
 		NetworkProtocol.build_upgrade_intent(upgrade_id, client_tick)
 	))
 
+func send_revive_intent(target_account_id: String) -> Error:
+	if socket == null or state != ConnectionState.Value.OPEN:
+		return ERR_UNAVAILABLE
+	client_tick += 1
+	return socket.send_text(NetworkProtocol.encode(
+		NetworkProtocol.build_revive_intent(target_account_id, client_tick)
+	))
+
 func _process_open_socket() -> void:
 	state = ConnectionState.Value.OPEN
 	if not hello_sent:
@@ -87,6 +96,7 @@ func _process_open_socket() -> void:
 			continue
 		if message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_ACCEPTED:
 			local_player_id = int(message.get("peer_id", -1))
+			local_account_id = str(message.get("account_id", ""))
 			connected.emit(message)
 		elif message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_REJECTED:
 			state = ConnectionState.Value.CLOSED

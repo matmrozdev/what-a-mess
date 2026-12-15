@@ -218,3 +218,10 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Added shared upgrade effect rules for damage, attack speed, maximum HP, and movement speed.
 - Applied selected upgrades on the authoritative server to combat cooldowns, damage, and movement speed.
 - Exposed the updated stats in the client HUD and added unit/integration coverage.
+
+## 0.1.33 — Runtime health state
+
+- Added authoritative player-state messages for HP, max HP, alive/downed state, revive tokens, and session end.
+- Connected the existing revive service to the live server lifecycle, including solo auto-revive and teammate revive intents.
+- Added a client health/downed HUD and protocol/integration coverage.
+- Kept T11 in progress until enemy damage and complete revive interaction UI are integrated.

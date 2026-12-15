@@ -12,6 +12,8 @@ const MESSAGE_ATTACK_INTENT := "attack_intent"
 const MESSAGE_ATTACK_RESULT := "attack_result"
 const MESSAGE_PROGRESSION_STATE := "progression_state"
 const MESSAGE_UPGRADE_INTENT := "upgrade_intent"
+const MESSAGE_PLAYER_STATE := "player_state"
+const MESSAGE_REVIVE_INTENT := "revive_intent"
 
 static func build_hello(client_version: String, request_id: String, account_id := "", auth_token := "") -> Dictionary:
 	var hello := {
@@ -68,6 +70,25 @@ static func build_upgrade_intent(upgrade_id: String, client_tick: int) -> Dictio
 	return {
 		"type": MESSAGE_UPGRADE_INTENT,
 		"upgrade_id": upgrade_id,
+		"client_tick": client_tick
+	}
+
+static func build_player_state(account_id: String, state: Dictionary, tokens: int, session_ended: bool) -> Dictionary:
+	return {
+		"type": MESSAGE_PLAYER_STATE,
+		"account_id": account_id,
+		"state": state.get("state", DeathRules.STATE_ALIVE),
+		"hp": float(state.get("hp", 0.0)),
+		"max_hp": float(state.get("max_hp", 0.0)),
+		"downed_at": float(state.get("downed_at", -1.0)),
+		"tokens": tokens,
+		"session_ended": session_ended
+	}
+
+static func build_revive_intent(target_account_id: String, client_tick: int) -> Dictionary:
+	return {
+		"type": MESSAGE_REVIVE_INTENT,
+		"target_account_id": target_account_id,
 		"client_tick": client_tick
 	}
 

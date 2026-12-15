@@ -6,6 +6,7 @@ const CombatServiceScript = preload("res://server/features/combat/combat_service
 const ProgressionServiceScript = preload("res://server/features/progression/progression_service.gd")
 const LootGeneratorScript = preload("res://server/features/loot/loot_generator.gd")
 const UpgradeEffectRulesScript = preload("res://shared/features/progression/upgrade_effect_rules.gd")
+const ReviveServiceScript = preload("res://server/features/session/revive_service.gd")
 
 @export var port := 8080
 
@@ -21,6 +22,7 @@ var peer_accounts: Dictionary = {}
 var account_peers: Dictionary = {}
 var disconnected_positions: Dictionary = {}
 var disconnected_stats: Dictionary = {}
+var revive_service := ReviveServiceScript.new()
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -39,12 +41,15 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	server_tick += 1
+	revive_service.update(Time.get_ticks_msec() / 1000.0)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		for player_id in movement_service.player_ids():
 			var snapshot := NetworkProtocol.build_position_snapshot(
 				player_id, movement_service.position_for(player_id), server_tick
 			)
 			transport.send_to_peer(destination_peer_id, snapshot)
+	if server_tick % 30 == 0:
+		_broadcast_player_states()
 
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	var handshake: Dictionary = _handshake
@@ -64,6 +69,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
 	progression_service.register_player(account_id)
+	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
 	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
 	peer_accounts[peer_id] = account_id
 	account_peers[account_id] = peer_id
@@ -78,6 +84,9 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		return
 	if message_type == NetworkProtocol.MESSAGE_UPGRADE_INTENT:
 		_handle_upgrade(peer_id, message)
+		return
+	if message_type == NetworkProtocol.MESSAGE_REVIVE_INTENT:
+		_handle_revive(peer_id, message)
 		return
 	if message_type != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
 		return
@@ -99,6 +108,12 @@ func _handle_upgrade(peer_id: int, message: Dictionary) -> void:
 		player_stats[peer_id] = UpgradeEffectRulesScript.apply(player_stats.get(peer_id, {}), upgrade_id)
 		movement_service.set_player_speed(peer_id, _movement_speed_for(player_stats[peer_id]))
 		_send_progression_state(peer_id, account_id)
+
+func _handle_revive(peer_id: int, message: Dictionary) -> void:
+	var reviver_id := str(peer_accounts.get(peer_id, ""))
+	var target_id := str(message.get("target_account_id", ""))
+	if not reviver_id.is_empty() and revive_service.revive_by_teammate(reviver_id, target_id):
+		_broadcast_player_states()
 
 func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))
@@ -136,6 +151,16 @@ func _stats_for_account(account_id: String) -> Dictionary:
 
 func _movement_speed_for(stats: Dictionary) -> float:
 	return MovementRules.DEFAULT_SPEED * (1.0 + float(stats.get("movement_speed_percent", 0.0)) / 100.0)
+
+func _broadcast_player_states() -> void:
+	for destination_peer_id in transport.handshaken_peer_ids:
+		for account_id in revive_service.players:
+			transport.send_to_peer(destination_peer_id, NetworkProtocol.build_player_state(
+				account_id,
+				revive_service.players[account_id],
+				revive_service.tokens,
+				revive_service.session_ended
+			))
 
 func _on_peer_closed(peer_id: int) -> void:
 	# Keep the authoritative player state alive during a temporary disconnect.

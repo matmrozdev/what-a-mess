@@ -9,6 +9,10 @@ var local_xp := 0
 var local_level := 1
 var local_offers: Array[String] = []
 var local_stats: Dictionary = {}
+var local_hp := 100.0
+var local_max_hp := 100.0
+var local_state := "alive"
+var local_tokens := 0
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -22,6 +26,7 @@ func _process(_delta: float) -> void:
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
 	$HUD/Offers.text = _offers_text()
 	$HUD/Stats.text = _stats_text()
+	$HUD/Health.text = "HP: %d/%d | State: %s | Revive tokens: %d" % [local_hp, local_max_hp, local_state, local_tokens]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or network_transport == null:
@@ -57,6 +62,12 @@ func _on_message_received(message: Dictionary) -> void:
 		for offer in message.get("offers", []):
 			local_offers.append(str(offer))
 		local_stats = message.get("stats", {}).duplicate(true)
+		return
+	if message_type == NetworkProtocol.MESSAGE_PLAYER_STATE and str(message.get("account_id", "")) == network_transport.local_account_id:
+		local_hp = float(message.get("hp", local_hp))
+		local_max_hp = float(message.get("max_hp", local_max_hp))
+		local_state = str(message.get("state", local_state))
+		local_tokens = int(message.get("tokens", local_tokens))
 		return
 	if message_type != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
 		return

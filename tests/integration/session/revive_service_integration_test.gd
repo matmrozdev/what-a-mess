@@ -7,9 +7,11 @@ func run() -> Array[String]:
 	team.register_player("friend-1", 2, 100.0)
 	team.register_player("friend-2", 2, 100.0)
 	team.down_player("friend-2", 0.0)
+	var downed_state: Dictionary = team.players["friend-2"].duplicate(true)
 	var revived := team.revive_by_teammate("friend-1", "friend-2")
 
 	expect_true(revived, "teammate can revive downed player")
+	expect_equal(downed_state["state"], "downed", "downed state is observable before revive")
 	expect_equal(team.tokens, 1, "revive consumes shared token")
 	expect_approx(team.players["friend-2"]["hp"], 50.0, "team revive restores half HP")
 	team.update(180.0)
