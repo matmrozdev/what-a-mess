@@ -16,6 +16,9 @@ var player_stats: Dictionary = {}
 var defeated_enemies: Dictionary = {}
 var server_tick := 0
 var configured_accounts: Dictionary = {}
+var peer_accounts: Dictionary = {}
+var account_peers: Dictionary = {}
+var disconnected_positions: Dictionary = {}
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -42,10 +45,25 @@ func _process(_delta: float) -> void:
 			transport.send_to_peer(destination_peer_id, snapshot)
 
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
-	movement_service.register_player(peer_id, Vector3(0.0, 1.0, 0.0))
+	var handshake: Dictionary = _handshake
+	var account_id := str(handshake.get("account_id", "peer-%d" % peer_id))
+	var spawn_position := Vector3(0.0, 1.0, 0.0)
+	if disconnected_positions.has(account_id):
+		spawn_position = disconnected_positions[account_id]
+	if account_peers.has(account_id):
+		var previous_peer_id: int = account_peers[account_id]
+		if movement_service.player_positions.has(previous_peer_id):
+			spawn_position = movement_service.position_for(previous_peer_id)
+		movement_service.unregister_player(previous_peer_id)
+		combat_service.unregister_player(previous_peer_id)
+		player_stats.erase(previous_peer_id)
+	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
-	progression_service.register_player(str(peer_id))
+	progression_service.register_player(account_id)
 	player_stats[peer_id] = {"strength": 10.0, "intelligence": 10.0}
+	peer_accounts[peer_id] = account_id
+	account_peers[account_id] = peer_id
+	disconnected_positions.erase(account_id)
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
@@ -84,7 +102,15 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 		transport.send_to_peer(destination_peer_id, response)
 
 func _on_peer_closed(peer_id: int) -> void:
-	movement_service.unregister_player(peer_id)
-	combat_service.unregister_player(peer_id)
-	progression_service.players.erase(str(peer_id))
-	player_stats.erase(peer_id)
+	# Keep the authoritative player state alive during a temporary disconnect.
+	# A later handshake for the same account replaces this peer without resetting progression.
+	var account_id := str(peer_accounts.get(peer_id, ""))
+	if account_id.is_empty():
+		movement_service.unregister_player(peer_id)
+		combat_service.unregister_player(peer_id)
+		player_stats.erase(peer_id)
+		return
+	if account_peers.get(account_id, -1) == peer_id:
+		if movement_service.player_positions.has(peer_id):
+			disconnected_positions[account_id] = movement_service.position_for(peer_id)
+		account_peers.erase(account_id)

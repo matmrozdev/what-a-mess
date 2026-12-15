@@ -24,12 +24,15 @@ static func validate_hello(message: Dictionary, server_protocol_version: int, al
 		var auth_token: String = raw_auth_token
 		if not allowed_accounts.has(account_id) or allowed_accounts[account_id] != auth_token:
 			return _rejected(REASON_INVALID_CREDENTIALS)
-	return {
+	var accepted := {
 		"accepted": true,
 		"type": NetworkProtocol.MESSAGE_HELLO_ACCEPTED,
 		"protocol_version": server_protocol_version,
 		"request_id": message["request_id"]
 	}
+	if message.has("account_id"):
+		accepted["account_id"] = message["account_id"]
+	return accepted
 
 static func _rejected(reason: String) -> Dictionary:
 	return {

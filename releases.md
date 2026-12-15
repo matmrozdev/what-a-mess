@@ -200,3 +200,4 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Kept unauthenticated handshakes available only for explicit local development when the variable is unset.
 - Added integration coverage for accepted and rejected credentials.
 - Updated the real WebSocket handshake smoke to run with an allowlisted account/token pair.
+- Preserved authenticated player state and progression across a temporary transport disconnect; a later connection for the same account replaces the old peer state.
