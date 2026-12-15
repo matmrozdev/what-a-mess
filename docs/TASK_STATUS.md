@@ -1,24 +1,24 @@
-# Status implementacji
+# Implementation status
 
-| ID | Status | Dowód |
+| ID | Status | Evidence |
 |---|---|---|
-| T00 | IN_REVIEW | Decyzje zakresowe zapisane w `docs/DECISIONS.md`; oczekuje na potwierdzenie właściciela. |
-| T01 | IN_PROGRESS | Utworzono projekt Godot 4, katalogi klient/serwer/shared, README, CI, `.gitignore`, konwencję kodu oraz testy jednostkowe/integracyjne. Import projektu, test runner i lokalny eksport web przechodzą na Godot 4.8; automatyczna publikacja pozostaje poza zakresem. |
-| T02 | IN_PROGRESS | Dodano preset Web, skrypty eksportu/testów, headless server i ręczny adapter `TCPServer + WebSocketPeer`. Lokalny smoke test klient–serwer handshake przechodzi; dwa klienty, WSS i hosting pozostają do wykonania. |
-| T03 | IN_PROGRESS | Dodano reguły ruchu, autorytatywny serwis pozycji, scenę areny 3D, kamerę, placeholder gracza, sterowanie WASD oraz wymianę intencji/snapshotów przez WebSocket. Klient renderuje zdalnych graczy z interpolacją, a test runtime potwierdza kolizję z podłogą; predykcja, pełna autorytatywna fizyka i test dwóch przeglądarek pozostają do wykonania. |
-| T04 | IN_PROGRESS | Dodano resolver statystyk, obrażenia, cooldowny, wymagania i deterministyczne RNG wraz z testami jednostkowymi. Integracja z walką i przedmiotami oczekuje na kolejne zadania. |
-| T05 | IN_PROGRESS | Dodano reguły podstawowego ataku miecza/kostura, serwerowy `CombatService`, wiadomości intencji/rezultatu i integrację walki z główną sesją WebSocket. Klient ma atak Space, placeholder przeciwnika, śmierć po redukcji HP oraz smoke test wspólnego XP i lootu; zasięg, animacje i pełny HUD nagród pozostają do wykonania. |
-| T06 | IN_PROGRESS | Dodano allowlistę lobby, limit 4 osób, stabilne konta sesji, snapshot gracza i walidację reconnectu. Integracja z rzeczywistym połączeniem oczekuje na Godot 4. |
-| T07 | IN_PROGRESS | Dodano wspólne XP, indywidualne poziomy, deterministyczne oferty ulepszeń i walidację wyboru gracza. Integracja z UI i runtime oczekują na Godot 4. |
-| T08 | IN_PROGRESS | Dodano seedowany generator miecza/kostura, kompatybilne skille, rzadkości, affiksy i deterministyczne nazwy wraz z testami. Integracja z pełnym ekwipunkiem oczekuje na kolejne zadania. |
-| T09 | IN_PROGRESS | Dodano reguły plecaka, prywatnego/publicznego lootu, TTL 60 s i atomowego podnoszenia w `InventoryService` wraz z testami. UI i runtime oczekują na Godot 4. |
-| T10 | IN_PROGRESS | Dodano statusy z limitami stosów, reakcje żywiołów, pojedynczą runę i relikt wraz z testami. Integracja z efektami walki oczekuje na kolejne zadania. |
-| T11 | DONE | Dodano stany powalenia, revive drużynowy, solo revive po 5 s, tokeny zależne od liczby graczy, regenerację tokena co 3 minuty, koniec sesji bez tokena i test reconnectu bez resetu stanu. Runtime UI pozostaje poza zakresem T11. |
-| T12 | IN_PROGRESS | Dodano katalog rodzin i wariantów przeciwników, budżet zagrożenia, limit aktywnych jednostek i director wydarzeń wraz z testami. Integracja ze scenami i runtime oczekuje na Godot 4. |
-| T13 | IN_PROGRESS | Dodano wspólny kontrakt riga i animacji, placeholder prezentacji zwierzęcia oraz deterministyczne rozmieszczenie lasu z testami. Modele, animacje runtime i weryfikacja scen oczekują na Godot 4. |
-| T14 | IN_PROGRESS | Dodano reguły kreatora, trzy klasy, reset progresji nowej sesji, zachowanie kosmetyki i kontrakt danych HUD wraz z testami. UI i zapis trwały oczekują na Godot 4 oraz backend kont. |
+| T00 | IN_REVIEW | Scope decisions are recorded in `docs/DECISIONS.md`; owner confirmation is pending. |
+| T01 | IN_PROGRESS | Godot 4 project, client/server/shared directories, README, CI, `.gitignore`, coding conventions, and unit/integration tests exist. Import, test runner, and local Web export pass on Godot 4.8; automated publication is out of scope. |
+| T02 | IN_PROGRESS | Web preset, test/export scripts, headless server, and manual `TCPServer + WebSocketPeer` adapter exist. Local client-server handshake passes; two-browser testing, WSS, and hosting remain. |
+| T03 | IN_PROGRESS | Movement rules, authoritative position service, 3D arena, camera, player placeholder, WASD controls, and WebSocket intent/snapshot exchange exist. Remote players interpolate in the client and runtime floor collision passes; prediction, full authoritative obstacle physics, and two-browser testing remain. |
+| T04 | IN_PROGRESS | Stat resolver, damage, cooldowns, requirements, and deterministic RNG exist with unit tests. Combat and item integration continues in later tasks. |
+| T05 | IN_PROGRESS | Basic sword/staff attack rules, `CombatService`, intent/result messages, and main-session WebSocket integration exist. The client has Space attack, an enemy placeholder, enemy defeat, and a shared XP/loot smoke test; range, animations, and full reward HUD remain. |
+| T06 | IN_PROGRESS | Lobby allowlist, four-player cap, stable session accounts, player snapshots, and reconnect validation exist. Integration with real authenticated connections remains. |
+| T07 | IN_PROGRESS | Shared XP, individual levels, deterministic upgrade offers, and player-choice validation exist. UI and runtime integration remain. |
+| T08 | IN_PROGRESS | Seeded sword/staff generator, compatible skills, rarities, affixes, and deterministic names exist with tests. Full inventory integration remains. |
+| T09 | IN_PROGRESS | Backpack rules, private/public loot, 60-second TTL, and atomic pickup exist in `InventoryService` with tests. UI and runtime integration remain. |
+| T10 | IN_PROGRESS | Stack-limited statuses, elemental reactions, one rune, and one relic exist with tests. Combat-effect integration remains. |
+| T11 | DONE | Downed states, team revive, solo five-second revive, player-count token capacity, three-minute token regeneration, no-token session end, and reconnect preservation are implemented and tested. Runtime UI remains out of scope. |
+| T12 | IN_PROGRESS | Enemy families/variants, threat budget, active-unit cap, and event director exist with tests. Scene and runtime integration remains. |
+| T13 | IN_PROGRESS | Shared rig/animation contract, animal presentation placeholder, and deterministic forest placement exist with tests. Models, runtime animation, and scene verification remain. |
+| T14 | IN_PROGRESS | Creator rules, three classes, new-session progression reset, cosmetic preservation, and HUD data contract exist with tests. UI, persistence, and account backend remain. |
 
-## Blokery
+## Blockers
 
-- Trzeba zatwierdzić sposób bezpiecznego tworzenia kont zaproszeniowych.
-- Trzeba uruchomić transport przez rzeczywisty eksport Web w dwóch przeglądarkach.
+- Approve the secure invitation-account provisioning approach.
+- Run transport through a real Web export in two browsers.

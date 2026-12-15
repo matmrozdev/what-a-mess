@@ -44,12 +44,11 @@ static func generate(seed_value: int, family: String, rarity: String) -> Diction
 static func _name_for(family: String, skill: String) -> String:
 	var family_name: String = FAMILY_NAMES.get(family, "Przedmiot")
 	var skill_names := {
-		"slash": "Cięcia",
-		"spin": "Wiru",
-		"thrust": "Pchnięcia",
-		"fire_bolt": "Pożogi",
-		"ice_bolt": "Lodu",
-		"nova": "Novy"
+		"slash": "Slashes",
+		"spin": "Spins",
+		"thrust": "Thrusts",
+		"fire_bolt": "Fire",
+		"ice_bolt": "Ice",
+		"nova": "Nova"
 	}
 	return "%s %s" % [family_name, skill_names.get(skill, "Mocy")]
-

@@ -1,4 +1,4 @@
-; Minimalny projekt Godot 4. Lokalnie zweryfikowano Godot 4.8 stable.
+; Minimal Godot 4 project. Godot 4.8 stable has been verified locally.
 config_version=5
 
 [application]

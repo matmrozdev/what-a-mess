@@ -1,70 +1,70 @@
 # Co za szpont
 
-Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
+Cooperative arena-survival roguelite for 1–4 players, primarily targeting desktop browsers.
 
-Wersja implementacyjna: `0.1.25` — kierunek wizualny assetów MVP. Historia wydań znajduje się w [releases.md](releases.md).
+Implementation version: `0.1.26` — repository language standardization. See [releases.md](releases.md) for the release history.
 
-## Stan projektu
+## Project status
 
-Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4.8 i export templates są zainstalowane lokalnie w `.tools/`; eksport web przechodzi, a lokalna scena klienta renderuje zdalnego gracza.
+The project is at T14: character creator, classes, and HUD contract. Godot 4.8 and export templates are installed locally in `.tools/`; the Web export passes and the local client scene renders remote players.
 
-## Założenia startowe
+## Initial scope
 
-- desktop, klawiatura i mysz;
-- przeglądarka jako główna platforma;
-- Steam jest opcją na przyszłość, poza MVP;
-- brak Discord OAuth na start;
-- konta są tworzone przez właściciela dla zamkniętej grupy znajomych;
-- serwer, a nie klient, kontroluje dostęp, pokoje, RNG, walkę i loot;
-- publiczne repozytorium nie oznacza publicznego dostępu do serwera.
+- desktop keyboard and mouse;
+- browser as the primary platform;
+- Steam is a future option and outside the MVP;
+- no Discord OAuth at launch;
+- accounts are created by the owner for a closed group of friends;
+- the server, not the client, controls access, rooms, RNG, combat, and loot;
+- a public repository does not mean public access to the game server.
 
-## Struktura
+## Structure
 
-- `client/` — klient webowy i prezentacja;
-- `server/` — tryb headless i autorytatywna symulacja;
-- `shared/` — wersjonowane dane i kontrakty współdzielone przez klienta i serwer;
-- `docs/` — decyzje i rejestr zależności.
-- `tests/unit/` — szybkie testy pojedynczych reguł domenowych;
-- `tests/integration/` — testy współpracy kilku reguł bez usług zewnętrznych.
+- `client/` — web client and presentation;
+- `server/` — headless mode and authoritative simulation;
+- `shared/` — versioned data and contracts shared by client and server;
+- `docs/` — decisions and dependency records;
+- `tests/unit/` — fast tests for individual domain rules;
+- `tests/integration/` — tests covering cooperation between rules without external services.
 
-Konwencja kodu jest opisana w `docs/CODE_STYLE.md`. Testy uruchamia się lokalnym Godotem 4.8 poleceniem:
+Coding conventions are described in `docs/CODE_STYLE.md`. Run tests with the local Godot 4.8 binary:
 
 ```text
 godot --headless --path . --script res://tests/test_runner.gd
 ```
 
-Lokalny eksport klienta webowego:
+Local Web export:
 
 ```text
 ./scripts/export_web.sh
 ```
 
-Wymaga Godot 4.8 oraz export templates dla tej samej wersji.
+Requires Godot 4.8 and export templates for the same version.
 
-Tryb serwera po zainstalowaniu Godot 4 uruchamia się poleceniem:
+Run the headless server:
 
 ```text
 godot --headless --path . --script res://server/main.gd
 ```
 
-Smoke test lokalnego handshake'u WebSocket:
+Local WebSocket handshake smoke test:
 
 ```text
 ./scripts/smoke_websocket.sh
 ```
 
-Smoke test prezentacji dwóch klientów w scenie:
+Two-client scene presentation smoke test:
 
 ```text
 ./scripts/smoke_client_scene.sh
 ```
 
-Smoke test ataku przez serwer:
+Server-authoritative combat smoke test:
 
 ```text
 ./scripts/smoke_combat.sh
 ```
 
-## Następny krok
+## Next step
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów, prezentacja zdalnego gracza i pełny lokalny cykl przeciwnika z HP, XP i lootem przechodzą; kierunek wizualny assetów jest zapisany jako koncept do review.
+Handshake, two-client movement synchronization, remote-player presentation, and the local enemy cycle with HP, XP, and loot pass. Visual assets are currently concepts pending review.

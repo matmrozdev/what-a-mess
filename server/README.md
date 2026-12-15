@@ -1,4 +1,3 @@
 # Server
 
-Docelowo headless, autorytatywny serwer Godot. Na tym etapie katalog jest placeholderem T01; nie ma jeszcze transportu, logowania ani symulacji.
-
+The target is a headless, authoritative Godot server. At this stage the directory is the T01 placeholder; transport, authentication, and simulation are still being built.

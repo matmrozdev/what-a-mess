@@ -1,8 +1,8 @@
-# Konwencja kodu i struktury
+# Code and structure conventions
 
-## Struktura feature-based
+## Feature-based structure
 
-Kod grupujemy według odpowiedzialności funkcjonalnej, nie według przypadkowego typu pliku:
+Group code by functional responsibility rather than arbitrary file type:
 
 ```text
 client/features/<feature>/
@@ -12,25 +12,24 @@ tests/unit/<feature>/
 tests/integration/<feature>/
 ```
 
-Przykłady feature'ów: `session`, `combat`, `progression`, `loot`, `identity`.
+Example features: `session`, `combat`, `progression`, `loot`, `identity`.
 
-Kod wspólny trafia do `shared/` tylko wtedy, gdy klient i serwer rzeczywiście korzystają z tej samej reguły lub kontraktu. Kod prezentacji pozostaje w `client/`, a kod autorytatywnej symulacji w `server/`.
+Shared code belongs in `shared/` only when client and server genuinely use the same rule or contract. Presentation stays in `client/`; authoritative simulation stays in `server/`.
 
-## Odpowiedzialność
+## Responsibility
 
-- Jedna klasa lub moduł ma jedną główną odpowiedzialność.
-- Reguły domenowe nie zależą od scen, UI, transportu ani bazy danych.
-- Serwer jest źródłem prawdy dla stanu sesji, RNG, walki, XP, lootu i uprawnień.
-- Nie tworzymy „utils” jako worka na niezwiązane funkcje.
-- Reużywamy kod, gdy eliminuje realną duplikację i zachowuje czytelny interfejs. Mała lokalna funkcja jest lepsza od przedwczesnej abstrakcji.
-- Nazwy opisują domenę i efekt działania; unikamy skrótów oraz funkcji wykonujących kilka niepowiązanych operacji.
+- Each class or module has one primary responsibility.
+- Domain rules do not depend on scenes, UI, transport, or databases.
+- The server is the source of truth for session state, RNG, combat, XP, loot, and permissions.
+- Do not create a `utils` dumping ground for unrelated functions.
+- Reuse code when it removes real duplication and preserves a readable interface. A small local function is better than premature abstraction.
+- Names describe the domain and effect; avoid abbreviations and functions that perform unrelated operations.
 
-## Testy
+## Tests
 
-- Test jednostkowy sprawdza jedną regułę bez sceny, sieci, czasu rzeczywistego i zewnętrznych usług.
-- Test integracyjny sprawdza współpracę kilku modułów na deterministycznych danych.
-- Każdy znaleziony bug powinien dostać test regresyjny, jeśli można go odtworzyć bez środowiska zewnętrznego.
-- Testy uruchamiamy headless przez `tests/test_runner.gd`.
-- Test nie może zależeć od kolejności uruchomienia ani od bieżącego czasu.
-- Brak zainstalowanego Godota oznacza test niewykonany, a nie zaliczony.
-
+- A unit test checks one rule without scenes, networking, real time, or external services.
+- An integration test checks cooperation between several modules using deterministic data.
+- Every reproducible bug should receive a regression test when it can be reproduced without an external environment.
+- Run tests headlessly through `tests/test_runner.gd`.
+- Tests must not depend on execution order or current wall-clock time.
+- A missing Godot installation means the test is not run, not that it passed.

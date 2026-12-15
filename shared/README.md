@@ -1,4 +1,3 @@
 # Shared
 
-Miejsce na wersjonowane definicje danych, kontrakty wiadomości i walidację wspólną dla klienta oraz serwera. Losowanie nagród i rozstrzyganie walki pozostają po stronie serwera.
-
+This directory contains versioned data definitions, message contracts, and validation shared by the client and server. Reward rolls and combat resolution remain server-side.

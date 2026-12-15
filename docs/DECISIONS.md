@@ -1,63 +1,62 @@
-# Decyzje projektowe przed T01
+# Project decisions before T01
 
-Status: propozycje przyjęte do pierwszego prototypu, wymagają potwierdzenia właściciela po uruchomieniu projektu.
+Status: initial prototype proposals accepted; owner confirmation remains required after the project is running.
 
-## Zakres platformy
+## Platform scope
 
-- Główna platforma: desktopowa przeglądarka.
-- Sterowanie MVP: klawiatura i mysz.
-- Mobile, gamepad i Steam: poza MVP.
-- Sesja docelowo trwa około dwóch godzin.
-- Maksymalny poziom: 100. Poziom 100 powinien być trudny do osiągnięcia w typowej sesji.
+- Primary platform: desktop browser.
+- MVP controls: keyboard and mouse.
+- Mobile, gamepad, and Steam are outside the MVP.
+- Target session length is approximately two hours.
+- Maximum level is 100; reaching level 100 should be difficult during a typical session.
 
-## Dostęp i konta
+## Access and accounts
 
-- Brak Discord OAuth na początku.
-- Konta są wcześniej zakładane przez właściciela dla zaproszonych osób.
-- Do bazy trafiają wyłącznie hashe haseł lub jednorazowe tokeny zaproszeń; hasła jawne nie są przechowywane.
-- Publiczne repozytorium GitHub nie daje dostępu do serwera.
-- Serwer odrzuca konta spoza allowlisty, nieaktywne konta i klientów bez poprawnego uwierzytelnienia.
-- Pokoje mogą być widoczne dla uwierzytelnionych użytkowników bez kodu, ale dołączenie nadal kontroluje serwer: maksymalnie 4 osoby, poprawna wersja klienta i aktywna sesja.
-- Właściciel pokoju może rozpocząć sesję i odrzucić nowe dołączenie. Publiczny internet nie dostaje anonimowego wejścia.
+- No Discord OAuth at launch.
+- Accounts are provisioned in advance by the owner for invited players.
+- Store only password hashes or one-time invitation tokens; never store plaintext passwords.
+- A public GitHub repository does not grant access to the server.
+- The server rejects accounts outside the allowlist, inactive accounts, and clients without valid authentication.
+- Rooms may be visible to authenticated users without a code, but joining remains server-controlled: up to 4 players, matching client version, and an active session.
+- The room owner may start a session and reject new joins. The public internet does not receive anonymous access.
 
-## Rozłączenie i reconnect
+## Disconnect and reconnect
 
-- Postać pozostaje w świecie podczas chwilowego rozłączenia.
-- Symulacja trwa dalej; zdobyte doświadczenie i poziomy nie są anulowane.
-- Po rozłączeniu postać dostaje czasową ochronę przed obrażeniami, początkowo 15 sekund, do strojenia testami.
-- Reconnect przywraca ten sam snapshot bez resetu HP, cooldownów, ofert, ekwipunku ani tokenów.
-- Serwer nie tworzy drugiej postaci i nie pozwala dołączyć do cudzej postaci.
+- A character remains in the world during a temporary disconnect.
+- Simulation continues; earned XP and levels are not rolled back.
+- A disconnected character receives temporary damage protection, initially 15 seconds and subject to testing.
+- Reconnect restores the same snapshot without resetting HP, cooldowns, offers, inventory, or tokens.
+- The server does not create a duplicate character or allow joining another player's character.
 
-## Powalenie, śmierć i tokeny
+## Downed state, death, and tokens
 
-- Wspólny token jest przyznawany zależnie od liczby graczy: 1/2/3/4 graczy daje odpowiednio 1/2/3/4 tokeny bazowe, maksymalnie 4 na sesję przed dodatkowymi nagrodami.
-- Token regeneruje się co 3 minuty aktywnej sesji, z limitem zależnym od liczby graczy.
-- Wskrzeszający gracz zużywa token podczas interakcji. Operacja jest atomowa po stronie serwera.
-- Wskrzeszenie gracza drużynowego przywraca 50% HP.
-- W trybie solo śmierć zużywa token i po 5 sekundach następuje automatyczne wskrzeszenie. Bez tokena sesja się kończy.
-- Liczba tokenów i skala zagrożenia zależą od liczby graczy, ale nigdy nie przekraczają limitów wydajności.
+- Shared token capacity depends on player count: 1/2/3/4 players provide 1/2/3/4 base tokens, capped at 4 before additional rewards.
+- A token regenerates every 3 minutes of active session time, subject to the player-count limit.
+- The reviving player consumes a token during the interaction. The operation is atomic on the server.
+- A team revive restores 50% HP.
+- In solo mode, death consumes a token and triggers automatic revival after 5 seconds. Without a token, the session ends.
+- Token count and threat scale depend on player count but never exceed performance limits.
 
-## Skalowanie drużyny
+## Team scaling
 
-Poniższe wartości są parametrami startowymi, a nie balansem końcowym:
+The following values are starting parameters, not final balance:
 
-- budżet spawnu: `1 + 0,75 × (liczba_graczy - 1)`;
-- HP zwykłych wrogów: `1 + 0,15 × (liczba_graczy - 1)`;
-- HP bossów: `1 + 0,35 × (liczba_graczy - 1)`;
-- doświadczenie za pojedynczego zwykłego wroga: dzielone przez mnożnik budżetu spawnu;
-- wydarzenia otrzymują większą liczbę jednostek i/lub mocniejsze warianty, zamiast wyłącznie większych obrażeń;
-- aktywne jednostki mają twardy limit; po jego osiągnięciu rośnie jakość zagrożenia, nie liczba obiektów.
+- spawn budget: `1 + 0.75 × (player_count - 1)`;
+- regular enemy HP: `1 + 0.15 × (player_count - 1)`;
+- boss HP: `1 + 0.35 × (player_count - 1)`;
+- XP from one regular enemy is divided by the spawn-budget multiplier;
+- events receive more units and/or stronger variants rather than only higher damage;
+- active units have a hard cap; after the cap, threat quality increases instead of object count.
 
-## Zakres pierwszej walki
+## First combat scope
 
-Pierwszy prototyp używa ograniczonego zestawu statystyk: STR, DEX, INT, VIT, HP, obrażenia fizyczne/magiczne, pancerz, szybkość ataku, cooldown, ruch, zasięg, liczba pocisków i krytyk. Pozostałe statystyki wchodzą dopiero po potwierdzeniu podstawowej pętli walki.
+The first prototype uses a limited stat set: STR, DEX, INT, VIT, HP, physical/magical damage, armor, attack speed, cooldown, movement, range, projectile count, and critical chance. Additional stats enter only after the core combat loop is confirmed.
 
-## Decyzje odłożone
+## Deferred decisions
 
-- dokładna implementacja bazy i panelu tworzenia kont;
-- hashowanie haseł i mechanizm resetu dostępu;
-- wybór hostingu i domeny;
-- końcowe krzywe XP, spawnu i bossów;
-- formalna polityka prywatności oraz retencja danych;
-- publiczna nazwa i weryfikacja znaków towarowych.
-
+- Exact database and account-provisioning panel implementation;
+- password hashing and access-reset mechanism;
+- hosting and domain choice;
+- final XP, spawn, and boss curves;
+- formal privacy policy and data retention;
+- public name and trademark verification.
