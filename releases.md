@@ -394,3 +394,19 @@ Type: `feature`
 - Updated the runtime HUD to show whether the selected upgrade was applied or unavailable.
 - Added protocol coverage for both successful and rejected upgrade results.
 - Tests: `./scripts/test.sh` and the client presentation smoke pass.
+
+## 0.1.48 — CI quality validation
+
+- Scope: expanded repository CI with static hygiene checks, shell-script syntax validation, Godot 4.8 test execution, and Web export validation.
+- Changed files/folders: `.github/workflows/validate.yml`, `scripts/ci_validate.sh`, `docs/CI.md`, `docs/TASK_STATUS.md`, and task documentation.
+- Tests: `./scripts/ci_validate.sh --static` and `./scripts/ci_validate.sh --godot` pass locally; Godot retains the existing expected invalid-JSON log, unavailable `user://` log warning, socket warning, and ObjectDB leak warning.
+- Limitations: browser/WebSocket smoke tests remain separate because CI and sandbox environments may not provide local sockets or a browser; the workflow downloads Godot and export templates from the pinned official release URL.
+
+## 0.1.49 — MVP balance fixtures
+
+Type: `docs` / `test`
+
+- Scope: documented deterministic two-hour combat and reward planning fixtures for one-to-four players.
+- Changed files/folders: `docs/MVP_BALANCE_FIXTURES.md`, `shared/features/scaling/balance_fixtures.gd`, `tests/unit/scaling/balance_fixture_test.gd`, and `tests/runtime/balance_fixture_smoke.gd`; updated `docs/TASK_STATUS.md` and the task board.
+- Tests: full Godot test runner and the standalone balance fixture smoke test pass.
+- Limitations: fixtures are planning/regression references only; existing combat, enemy, spawn, XP, and reward values were not changed, and runtime tuning still requires product playtest approval.
