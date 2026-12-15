@@ -219,6 +219,32 @@ Jeden spójny task/PR: podłączenie podstawowego ataku do wiadomości klient–
 - pociski, animacje i efekty;
 - trwałe statystyki konta.
 
+## [0.1.8] — Lobby i reconnect — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie zamkniętego lobby dla allowlisty oraz odtwarzania stanu gracza po reconnectcie.
+
+### Zawartość
+
+- dodano limit lobby do 4 graczy;
+- dodano kontrolę allowlisty kont bez wymagania kodu pokoju;
+- dodano stan sesji z trwałym `account_id` gracza;
+- dodano snapshot z sesją, kontem i stanem gracza;
+- dodano walidację zgodności sesji i konta przy reconnectcie;
+- dodano testy jednostkowe lobby i integracyjny test snapshot/reconnect.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test reconnectu przez rzeczywisty WebSocket: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- trwała baza kont;
+- hashowanie haseł i panel administracyjny;
+- restart serwera i trwałe checkpointy.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować lokalne uruchomienie walki i połączenie CombatServer z głównym serwerem sesji.
+Następny wpis powinien obejmować połączenie stanu lobby z głównym serwerem WebSocket i reconnectem klienta.
