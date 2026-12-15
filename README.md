@@ -2,7 +2,7 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.19` — eksport web i workflow Godot. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.20` — realny handshake klient–serwer. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
@@ -47,6 +47,12 @@ Tryb serwera po zainstalowaniu Godot 4 uruchamia się poleceniem:
 godot --headless --path . --script res://server/main.gd
 ```
 
+Smoke test lokalnego handshake'u WebSocket:
+
+```text
+./scripts/smoke_websocket.sh
+```
+
 ## Następny krok
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Następny krok techniczny to test realnego połączenia dwóch klientów z headless serverem.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake jednego klienta z headless serverem przechodzi; następnym krokiem jest synchronizacja dwóch klientów.

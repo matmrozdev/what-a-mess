@@ -32,6 +32,8 @@ func _process(_delta: float) -> void:
 	if socket == null:
 		return
 	socket.poll()
+	if socket.get_ready_state() == WebSocketPeer.STATE_CONNECTING:
+		return
 	match socket.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
 			_process_open_socket()
@@ -61,12 +63,19 @@ func _process_open_socket() -> void:
 		socket.send_text(NetworkProtocol.encode(hello))
 		hello_sent = true
 	while socket.get_available_packet_count() > 0:
-		var payload := socket.get_packet().get_string_from_utf8()
+		var packet := socket.get_packet()
+		if not socket.was_string_packet():
+			connection_failed.emit("binary_message")
+			continue
+		var payload := packet.get_string_from_utf8()
 		var message := NetworkProtocol.decode(payload)
 		if message.is_empty():
 			connection_failed.emit("invalid_message")
 			continue
 		if message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_ACCEPTED:
 			connected.emit(message)
+		elif message.get("type", "") == NetworkProtocol.MESSAGE_HELLO_REJECTED:
+			state = ConnectionState.Value.CLOSED
+			connection_failed.emit("handshake_rejected:%s" % message.get("reason", "unknown"))
 		else:
 			message_received.emit(message)

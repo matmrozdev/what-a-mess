@@ -530,6 +530,32 @@ Jeden spójny task/PR: przygotowanie powtarzalnego lokalnego eksportu klienta we
 - połączenie eksportu web z serwerem WSS;
 - test dwóch przeglądarek.
 
+## [0.1.20] — Realny handshake klient–serwer — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: uruchomienie rzeczywistego lokalnego połączenia WebSocket klient–headless server.
+
+### Zawartość
+
+- zastąpiono `WebSocketMultiplayerPeer` ręcznym adapterem `TCPServer + WebSocketPeer`;
+- serwer przyjmuje połączenia i obsługuje tekstowe ramki JSON;
+- klient rozróżnia tekstowe i binarne ramki oraz raportuje odrzucenie handshake’u;
+- dodano runtime smoke test uruchamiający osobno server i client;
+- smoke test potwierdza `hello_accepted` z poprawnym request ID.
+
+### Weryfikacja
+
+- `./scripts/smoke_websocket.sh`: `WebSocket smoke handshake accepted`;
+- testy domenowe Godot 4.8: przechodzą;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- autoryzacja kont i lobby;
+- WSS/TLS;
+- synchronizacja ruchu dwóch klientów.
+
 ## [Unreleased]
 
 Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.
