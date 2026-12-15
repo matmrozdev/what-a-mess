@@ -279,3 +279,12 @@ Type: `feature` / `asset`
 - Added attack-result-driven enemy hit/death presentation coverage without changing authoritative combat.
 - Included the presentation smoke test in the client scene smoke launcher.
 - Kept authoritative combat, protocol, and movement server implementation unchanged in this change.
+
+## 0.1.39 — Player skill presentation wiring
+
+Type: `feature` / `asset`
+
+- Scope: client-only presentation for the existing player attack path and skill IDs.
+- Changed files/folders: `client/features/characters/animal_visual.gd`, `client/features/movement/player_controller.gd`, and the existing `client/features/combat/combat_visual.gd` dependency; updated `docs/TASK_STATUS.md`.
+- Tests: client presentation smoke passed with player attack, enemy hit reaction, enemy state update, and delayed despawn coverage; the full Godot runner is currently blocked by unrelated parse errors in concurrently modified server/test files.
+- Limitations: no authoritative combat, protocol, server, movement-server, or balance changes; the WebSocket scene launcher remains environment-dependent when socket creation is blocked by the sandbox.
