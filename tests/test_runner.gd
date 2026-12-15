@@ -12,6 +12,7 @@ const TESTS := [
 	preload("res://tests/unit/effects/effects_rules_test.gd"),
 	preload("res://tests/unit/director/director_rules_test.gd"),
 	preload("res://tests/unit/characters/character_visual_rules_test.gd"),
+	preload("res://tests/unit/creator/creator_rules_test.gd"),
 	preload("res://tests/unit/network/protocol_test.gd"),
 	preload("res://tests/unit/network/movement_protocol_test.gd"),
 	preload("res://tests/unit/network/attack_protocol_test.gd"),
@@ -27,6 +28,7 @@ const TESTS := [
 	preload("res://tests/integration/effects/effects_integration_test.gd"),
 	preload("res://tests/integration/director/director_integration_test.gd"),
 	preload("res://tests/integration/characters/visual_contract_integration_test.gd"),
+	preload("res://tests/integration/creator/creator_session_integration_test.gd"),
 	preload("res://tests/integration/network/handshake_integration_test.gd"),
 	preload("res://tests/integration/movement/movement_service_integration_test.gd"),
 	preload("res://tests/integration/combat/combat_service_integration_test.gd")

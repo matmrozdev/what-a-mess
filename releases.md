@@ -402,6 +402,31 @@ Jeden spójny task/PR: dodanie katalogu przeciwników, limitowanego budżetu zag
 - finalne krzywe trudności;
 - nagrody wydarzeń.
 
+## [0.1.16] — Kreator, klasy i kontrakt HUD — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie reguł wyboru postaci, klas i stanu sesji klienta.
+
+### Zawartość
+
+- dodano trzy klasy: fighter, ranger i mage;
+- dodano walidację nazwy oraz tworzenie profilu kosmetycznego;
+- nowa sesja resetuje poziom i XP, ale zachowuje kosmetykę;
+- dodano deterministyczny snapshot danych potrzebnych HUD-owi;
+- dodano testy jednostkowe i integracyjne kreatora.
+
+### Weryfikacja
+
+- `git diff --check`: wykonane przed commitem;
+- testy Godota: oczekują na instalację Godot 4.
+
+### Poza zakresem
+
+- finalny formularz kreatora i HUD;
+- trwały zapis kosmetyki w bazie;
+- balans klas i kompletne skille runtime.
+
 ## [0.1.15] — Fundament oprawy zwierząt i lasu — 2026-12-15
 
 Typ wpisu: `feature`

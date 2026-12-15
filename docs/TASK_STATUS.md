@@ -16,6 +16,7 @@
 | T11 | IN_PROGRESS | Dodano stany powalenia, revive drużynowy, solo revive po 5 s i tokeny zależne od liczby graczy wraz z testami. Integracja z pełnym stanem sesji oczekuje na Godot 4. |
 | T12 | IN_PROGRESS | Dodano katalog rodzin i wariantów przeciwników, budżet zagrożenia, limit aktywnych jednostek i director wydarzeń wraz z testami. Integracja ze scenami i runtime oczekuje na Godot 4. |
 | T13 | IN_PROGRESS | Dodano wspólny kontrakt riga i animacji, placeholder prezentacji zwierzęcia oraz deterministyczne rozmieszczenie lasu z testami. Modele, animacje runtime i weryfikacja scen oczekują na Godot 4. |
+| T14 | IN_PROGRESS | Dodano reguły kreatora, trzy klasy, reset progresji nowej sesji, zachowanie kosmetyki i kontrakt danych HUD wraz z testami. UI i zapis trwały oczekują na Godot 4 oraz backend kont. |
 
 ## Blokery
 

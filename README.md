@@ -2,11 +2,11 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.15` — fundament oprawy zwierząt i lasu. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.16` — kreator, klasy i kontrakt HUD. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
-Projekt jest na etapie T13: fundament oprawy zwierząt i lasu. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
+Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4 nie jest jeszcze zainstalowany w środowisku, dlatego uruchomienie edytora i eksport nie zostały jeszcze zweryfikowane.
 
 ## Założenia startowe
 
