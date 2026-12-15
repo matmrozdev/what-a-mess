@@ -38,3 +38,11 @@ Acceptance:
 - The runner no longer prints `Failed to open user://logs/godot.log` when invoked through the repository scripts.
 - The solution uses an isolated, writable project-local or temporary user-data path and cleans it safely.
 - Direct Godot invocation behavior is documented as separate from the wrapper behavior.
+
+## T01-OBJECTDB-LEAK
+
+Ensure standalone Node3D-based presentation tests free their temporary nodes before the test runner exits.
+
+Scope: visual contract and other focused tests that instantiate scene nodes without attaching them to a tree. Do not mask leaks by disabling verbose diagnostics.
+
+Acceptance: the full runner reports zero leaked ObjectDB instances and no `get_path` errors, while presentation assertions remain unchanged.

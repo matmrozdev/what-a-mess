@@ -11,4 +11,6 @@ func run() -> Array[String]:
 	expect_equal(animal.current_animation, "walk", "animal stores current animation")
 	expect_true(not animal.set_animation("unknown"), "animal rejects unknown animation")
 	expect_equal(forest.tree_positions().size(), forest.tree_count, "forest produces deterministic tree placements")
+	animal.free()
+	forest.free()
 	return failures
