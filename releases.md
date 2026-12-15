@@ -206,3 +206,9 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 
 - Added a lightweight in-game HUD for connection state, player id, shared XP, and keyboard controls.
 - Kept presentation limited to the current MVP loop and reused the existing arena scene.
+
+## 0.1.31 — Runtime progression offers
+
+- Added server-authoritative progression state messages containing shared XP, level, and deterministic upgrade offers.
+- Added validated upgrade intents and preserved progression when an account reconnects.
+- Added a minimal client offer display with `1`/`2`/`3` keyboard selection.

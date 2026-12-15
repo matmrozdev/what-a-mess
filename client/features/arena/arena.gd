@@ -6,6 +6,8 @@ var network_transport: WebSocketClientTransport
 var local_player_id := -1
 var remote_players: Dictionary = {}
 var local_xp := 0
+var local_level := 1
+var local_offers: Array[String] = []
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -17,6 +19,20 @@ func _process(_delta: float) -> void:
 		state_name = "disconnected"
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
+	$HUD/Offers.text = _offers_text()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or network_transport == null:
+		return
+	var index := -1
+	if event.keycode == KEY_1:
+		index = 0
+	elif event.keycode == KEY_2:
+		index = 1
+	elif event.keycode == KEY_3:
+		index = 2
+	if index >= 0 and index < local_offers.size():
+		network_transport.send_upgrade_intent(local_offers[index])
 
 func configure_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
@@ -31,6 +47,13 @@ func _on_message_received(message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
 	if message_type == NetworkProtocol.MESSAGE_ATTACK_RESULT:
 		_on_attack_result(message)
+		return
+	if message_type == NetworkProtocol.MESSAGE_PROGRESSION_STATE:
+		local_level = int(message.get("level", 1))
+		local_xp = int(message.get("xp", 0))
+		local_offers.clear()
+		for offer in message.get("offers", []):
+			local_offers.append(str(offer))
 		return
 	if message_type != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
 		return
@@ -66,3 +89,11 @@ func _on_attack_result(message: Dictionary) -> void:
 		enemy.visible = false
 		local_xp += int(message.get("xp_gained", 0))
 		print("Enemy defeated; shared XP gained: %d" % int(message.get("xp_gained", 0)))
+
+func _offers_text() -> String:
+	if local_offers.is_empty():
+		return "Level: %d" % local_level
+	var formatted: Array[String] = []
+	for index in local_offers.size():
+		formatted.append("%d: %s" % [index + 1, local_offers[index]])
+	return "Level %d — choose upgrade: %s" % [local_level, " | ".join(formatted)]

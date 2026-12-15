@@ -10,6 +10,8 @@ func _init(seed_value: int) -> void:
 	session_seed = seed_value
 
 func register_player(account_id: String) -> void:
+	if players.has(account_id):
+		return
 	players[account_id] = {
 		"level": 1,
 		"xp": 0,
@@ -44,4 +46,3 @@ func choose_upgrade(account_id: String, upgrade_id: String) -> bool:
 
 func state_for(account_id: String) -> Dictionary:
 	return players.get(account_id, {}).duplicate(true)
-

@@ -64,11 +64,15 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	peer_accounts[peer_id] = account_id
 	account_peers[account_id] = peer_id
 	disconnected_positions.erase(account_id)
+	_send_progression_state(peer_id, account_id)
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
 	if message_type == NetworkProtocol.MESSAGE_ATTACK_INTENT:
 		_handle_attack(peer_id, message)
+		return
+	if message_type == NetworkProtocol.MESSAGE_UPGRADE_INTENT:
+		_handle_upgrade(peer_id, message)
 		return
 	if message_type != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
 		return
@@ -80,6 +84,13 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		float(input_value.get("y", 0.0))
 	)
 	movement_service.apply_intent(peer_id, intent, 1.0 / 60.0)
+
+func _handle_upgrade(peer_id: int, message: Dictionary) -> void:
+	var account_id := str(peer_accounts.get(peer_id, ""))
+	if account_id.is_empty():
+		return
+	if progression_service.choose_upgrade(account_id, str(message.get("upgrade_id", ""))):
+		_send_progression_state(peer_id, account_id)
 
 func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))
@@ -100,6 +111,14 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	var response := NetworkProtocol.build_attack_result(result)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		transport.send_to_peer(destination_peer_id, response)
+		_send_progression_state(destination_peer_id, str(peer_accounts.get(destination_peer_id, "")))
+
+func _send_progression_state(peer_id: int, account_id: String) -> void:
+	if account_id.is_empty():
+		return
+	transport.send_to_peer(peer_id, NetworkProtocol.build_progression_state(
+		account_id, progression_service.state_for(account_id)
+	))
 
 func _on_peer_closed(peer_id: int) -> void:
 	# Keep the authoritative player state alive during a temporary disconnect.

@@ -61,6 +61,14 @@ func send_attack_intent(enemy_id: int, weapon_family: String) -> Error:
 		NetworkProtocol.build_attack_intent(enemy_id, weapon_family, client_tick)
 	))
 
+func send_upgrade_intent(upgrade_id: String) -> Error:
+	if socket == null or state != ConnectionState.Value.OPEN:
+		return ERR_UNAVAILABLE
+	client_tick += 1
+	return socket.send_text(NetworkProtocol.encode(
+		NetworkProtocol.build_upgrade_intent(upgrade_id, client_tick)
+	))
+
 func _process_open_socket() -> void:
 	state = ConnectionState.Value.OPEN
 	if not hello_sent:
