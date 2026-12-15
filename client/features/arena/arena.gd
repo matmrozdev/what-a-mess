@@ -7,6 +7,17 @@ var local_player_id := -1
 var remote_players: Dictionary = {}
 var local_xp := 0
 
+func _process(_delta: float) -> void:
+	if network_transport == null:
+		return
+	var state_name := "connecting"
+	if network_transport.state == ConnectionState.Value.OPEN:
+		state_name = "connected"
+	elif network_transport.state == ConnectionState.Value.CLOSED:
+		state_name = "disconnected"
+	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
+	$HUD/Progress.text = "Shared XP: %d" % local_xp
+
 func configure_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
 	network_transport.connected.connect(_on_connected)

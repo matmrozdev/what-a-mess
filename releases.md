@@ -201,3 +201,8 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Added integration coverage for accepted and rejected credentials.
 - Updated the real WebSocket handshake smoke to run with an allowlisted account/token pair.
 - Preserved authenticated player state and progression across a temporary transport disconnect; a later connection for the same account replaces the old peer state.
+
+## 0.1.30 — Minimal gameplay HUD
+
+- Added a lightweight in-game HUD for connection state, player id, shared XP, and keyboard controls.
+- Kept presentation limited to the current MVP loop and reused the existing arena scene.
