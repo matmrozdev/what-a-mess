@@ -2,10 +2,16 @@ extends RefCounted
 class_name EnemyAiService
 
 const DEFAULT_MOVE_SPEED := 2.0
+const MAX_ACTIVE_ENEMIES := 120
+const DEFAULT_UPDATE_BUDGET := 64
 const TARGET_SWITCH_HYSTERESIS := 1.0
 const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.gd")
 
 var enemies: Dictionary = {}
+var update_budget := DEFAULT_UPDATE_BUDGET
+var update_cursor := 0
+var tick_count := 0
+var last_update_count := 0
 
 const ARCHETYPE_PROFILES := {
 	"normal": {
@@ -35,7 +41,13 @@ const ARCHETYPE_PROFILES := {
 	}
 }
 
-func register_enemy(enemy_id: int, position: Vector3, move_speed := DEFAULT_MOVE_SPEED, damage := 0.0, attack_range := 2.5, attack_interval := 1.0) -> void:
+
+func set_update_budget(max_updates: int) -> void:
+	update_budget = clampi(max_updates, 1, MAX_ACTIVE_ENEMIES)
+
+func register_enemy(enemy_id: int, position: Vector3, move_speed := DEFAULT_MOVE_SPEED, damage := 0.0, attack_range := 2.5, attack_interval := 1.0) -> bool:
+	if not enemies.has(enemy_id) and enemies.size() >= MAX_ACTIVE_ENEMIES:
+		return false
 	enemies[enemy_id] = {
 		"position": MovementRules.clamp_to_arena(position),
 		"move_speed": maxf(move_speed, 0.0),
@@ -48,6 +60,7 @@ func register_enemy(enemy_id: int, position: Vector3, move_speed := DEFAULT_MOVE
 		"preferred_range": 0.0,
 		"archetype": "normal"
 	}
+	return true
 
 func register_enemy_archetype(
 		enemy_id: int,
@@ -66,14 +79,15 @@ func register_enemy_archetype(
 	profile["archetype"] = variant
 	for key in overrides:
 		profile[key] = overrides[key]
-	_register_profile(enemy_id, position, profile)
-	return true
+	return _register_profile(enemy_id, position, profile)
 
 func profile_for_archetype(variant: String) -> Dictionary:
 	return ARCHETYPE_PROFILES.get(variant, {}).duplicate(true)
 
 func unregister_enemy(enemy_id: int) -> void:
 	enemies.erase(enemy_id)
+	if enemies.is_empty():
+		update_cursor = 0
 
 func position_for(enemy_id: int) -> Vector3:
 	return enemies.get(enemy_id, {}).get("position", Vector3.ZERO)
@@ -91,7 +105,10 @@ func tick(player_positions: Dictionary, delta: float, now_seconds: float = 0.0, 
 	var events: Array[Dictionary] = []
 	var enemy_ids := enemies.keys()
 	enemy_ids.sort()
-	for enemy_id in enemy_ids:
+	var scheduled_ids := _scheduled_enemy_ids(enemy_ids)
+	last_update_count = scheduled_ids.size()
+	tick_count += 1
+	for enemy_id in scheduled_ids:
 		var target_id = target_for(enemy_id, player_positions)
 		if target_id == null:
 			continue
@@ -138,6 +155,16 @@ func tick(player_positions: Dictionary, delta: float, now_seconds: float = 0.0, 
 			events.append(attack)
 	return events
 
+func performance_stats() -> Dictionary:
+	return {
+		"active_enemies": enemies.size(),
+		"max_active_enemies": MAX_ACTIVE_ENEMIES,
+		"update_budget": update_budget,
+		"updates_last_tick": last_update_count,
+		"skipped_last_tick": maxi(enemies.size() - last_update_count, 0),
+		"tick_count": tick_count
+	}
+
 func _nearest_player(enemy_id: int, player_positions: Dictionary):
 	if player_positions.is_empty() or not enemies.has(enemy_id):
 		return null
@@ -176,7 +203,9 @@ func _nearest_player_from_position(origin: Vector3, player_positions: Dictionary
 			nearest_id = player_id
 	return nearest_id
 
-func _register_profile(enemy_id: int, position: Vector3, profile: Dictionary) -> void:
+func _register_profile(enemy_id: int, position: Vector3, profile: Dictionary) -> bool:
+	if not enemies.has(enemy_id) and enemies.size() >= MAX_ACTIVE_ENEMIES:
+		return false
 	enemies[enemy_id] = {
 		"position": MovementRules.clamp_to_arena(position),
 		"move_speed": maxf(float(profile.get("move_speed", DEFAULT_MOVE_SPEED)), 0.0),
@@ -191,6 +220,18 @@ func _register_profile(enemy_id: int, position: Vector3, profile: Dictionary) ->
 		"family": str(profile.get("family", "")),
 		"variant": str(profile.get("variant", ""))
 	}
+	return true
+
+func _scheduled_enemy_ids(enemy_ids: Array) -> Array:
+	if enemy_ids.is_empty():
+		return []
+	update_cursor %= enemy_ids.size()
+	var count := mini(update_budget, enemy_ids.size())
+	var scheduled: Array = []
+	for offset in count:
+		scheduled.append(enemy_ids[(update_cursor + offset) % enemy_ids.size()])
+	update_cursor = (update_cursor + count) % enemy_ids.size()
+	return scheduled
 
 func _sort_key(value: Variant) -> String:
 	return "" if value == null else str(value)

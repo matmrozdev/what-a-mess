@@ -303,6 +303,14 @@ Type: `feature` / `asset`
 - Tests: full Godot test runner passes, including target lock, disconnect, bounds, cooldown, catalog, and archetype integration coverage.
 - Limitations: runtime integration remains with the main agent; no changes were made to `movement_server.gd`, the network protocol, client, assets, or existing `EnemyDamageService`.
 
+## 0.1.42 — Enemy AI performance budget
+
+- Added a server-side cap of 120 active AI enemies and a deterministic per-tick update budget of 64 entities with rotating cadence.
+- Added performance statistics for active entities, processed/skipped updates, configured budget, and tick count.
+- Changed files/folders: `server/features/enemies/`, `tests/unit/enemies/`, `tests/test_runner.gd`, `docs/AGENT_TASK_BOARD.md`, and `docs/TASK_STATUS.md`.
+- Tests: full Godot test runner passes, including entity-cap and update-cadence coverage.
+- Limitations: no runtime benchmark harness or changes to `MovementServer`, network protocol, client, assets, or shared contracts.
+
 ## 0.1.42 — Authoritative skill and weapon payload validation
 
 Type: `security` / `feature`

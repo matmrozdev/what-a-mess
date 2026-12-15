@@ -30,11 +30,12 @@ When claiming work, update the row in the same change that starts implementation
 | T12-BOSS-SCALING | READY | Add player-count boss scaling and director event rewards | `shared/features/scaling/`, `server/features/director/`, scaling tests | Unclaimed | — |
 | T13-PRESENTATION | READY | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/`, client scene tests | Unclaimed | — |
 | T13-AUTHORED-ASSETS | READY | Replace procedural placeholders with approved authored assets | `assets/`, client visual resources, asset registry | Unclaimed | — |
+| T13-FOREST-MAP | CLAIMED -> IN_PROGRESS | Add a playable forest environment slice with destructible-fence rules | `client/features/forest/`, `client/features/arena/arena.tscn`, `shared/features/world/`, `tests/unit/world/`, asset/docs entries | Codex / current thread / 2026-12-15 | — |
 | T14-CREATOR-UI | READY | Add character creator UI and cosmetic selection flow | `client/features/creator/`, creator scene tests | Unclaimed | — |
 | T01-CI-QUALITY | READY | Add CI checks for formatting, tests, export, and accidental generated files | `.github/workflows/`, `scripts/`, docs | Unclaimed | — |
 | T01-OBSERVABILITY | READY | Add structured server event logging for joins, combat, rewards, and disconnects | `server/features/observability/`, server tests/docs | Unclaimed | — |
 | T05-BALANCE | READY | Establish documented MVP combat/reward balance fixtures for a two-hour run | `docs/`, `shared/features/scaling/`, balance tests | Unclaimed | — |
-| T12-PERFORMANCE | IN_PROGRESS | Profile enemy update cadence and enforce runtime entity budgets | `server/features/enemies/`, performance tests/docs | Codex / current thread / 2026-12-15 | Claimed; implementation in progress |
+| T12-PERFORMANCE | DONE | Profile enemy update cadence and enforce runtime entity budgets | `server/features/enemies/`, performance tests/docs | Codex / current thread / 2026-12-15 | Local commit created; full test runner passes; 120 active-enemy cap and deterministic 64-update cadence budget |
 | T15-RELEASE-CHECKLIST | READY | Prepare local MVP release checklist and manual test matrix | `docs/`, `scripts/`, release documentation | Unclaimed | — |
 | T12-PRESENTATION | READY | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/`, client scene tests | Unclaimed | — |
 | T13-AUTHORED-ASSETS | READY | Replace procedural placeholders with approved authored assets | `assets/`, client visual resources, asset registry | Unclaimed | — |
