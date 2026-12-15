@@ -2,6 +2,7 @@ extends SceneTree
 
 const TESTS := [
 	preload("res://tests/unit/session/session_rules_test.gd"),
+	preload("res://tests/unit/session/invite_account_provisioner_test.gd"),
 	preload("res://tests/unit/enemies/enemy_ai_service_test.gd"),
 	preload("res://tests/unit/enemies/enemy_archetypes_test.gd"),
 	preload("res://tests/unit/enemies/enemy_ai_performance_test.gd"),
@@ -27,6 +28,7 @@ const TESTS := [
 	preload("res://tests/unit/combat/combat_rules_test.gd"),
 	preload("res://tests/unit/combat/attack_rules_test.gd"),
 	preload("res://tests/integration/session/session_scaling_integration_test.gd"),
+	preload("res://tests/integration/session/invite_account_provisioning_integration_test.gd"),
 	preload("res://tests/integration/session/session_reconnect_integration_test.gd"),
 	preload("res://tests/integration/session/revive_service_integration_test.gd"),
 	preload("res://tests/integration/progression/progression_service_integration_test.gd"),

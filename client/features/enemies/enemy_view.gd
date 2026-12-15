@@ -18,7 +18,12 @@ var reaction := "none"
 var reaction_time := 0.0
 var reaction_duration := 0.0
 var _mesh_instance: MeshInstance3D
+var _accent_mesh: MeshInstance3D
+var _health_bar: MeshInstance3D
+var _health_fill: MeshInstance3D
 var _material: StandardMaterial3D
+var _accent_material: StandardMaterial3D
+var _health_material: StandardMaterial3D
 var _base_position := Vector3.ZERO
 
 func _ready() -> void:
@@ -34,6 +39,8 @@ func configure(id: int, enemy_family: String, enemy_variant: String, current_hp:
 		_build_model()
 	if _material != null:
 		_material.albedo_color = FAMILY_COLORS.get(family, Color("#bd5961"))
+	_apply_family_visual()
+	_update_health_bar()
 
 func set_snapshot(snapshot_position: Vector3, current_hp: float, maximum_hp: float, state := "alive") -> void:
 	global_position = snapshot_position
@@ -41,6 +48,7 @@ func set_snapshot(snapshot_position: Vector3, current_hp: float, maximum_hp: flo
 	hp = maxf(current_hp, 0.0)
 	max_hp = maxf(maximum_hp, 1.0)
 	visual_state = state
+	_update_health_bar()
 	if state == "dead" or state == "despawned":
 		play_death()
 	elif visible:
@@ -64,6 +72,9 @@ func play_death() -> void:
 func is_reaction_finished() -> bool:
 	return reaction == "death" and reaction_time >= reaction_duration
 
+func displayed_health_ratio() -> float:
+	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
+
 func _process(delta: float) -> void:
 	if _mesh_instance == null or reaction == "none":
 		return
@@ -74,6 +85,7 @@ func _process(delta: float) -> void:
 		_mesh_instance.scale = Vector3.ONE * (1.0 + sin(phase * PI) * 0.08)
 		if _material != null:
 			_material.albedo_color = Color.WHITE.lerp(FAMILY_COLORS.get(family, Color("#bd5961")), phase)
+		_update_health_bar()
 		if phase >= 1.0:
 			reaction = "none"
 			_mesh_instance.position = Vector3.ZERO
@@ -87,18 +99,112 @@ func _process(delta: float) -> void:
 			var color: Color = FAMILY_COLORS.get(family, Color("#bd5961"))
 			color.a = 1.0 - phase
 			_material.albedo_color = color
+			_health_material.albedo_color = color
 
 func _build_model() -> void:
 	if _mesh_instance != null:
 		return
 	_mesh_instance = MeshInstance3D.new()
 	_mesh_instance.name = "EnemyMesh"
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.8
-	mesh.height = 1.6
-	_mesh_instance.mesh = mesh
+	_mesh_instance.mesh = SphereMesh.new()
+	var body_mesh: SphereMesh = _mesh_instance.mesh
+	body_mesh.radius = 0.8
+	body_mesh.height = 1.6
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = FAMILY_COLORS.get(family, Color("#bd5961"))
 	_material.roughness = 0.85
 	_mesh_instance.material_override = _material
 	add_child(_mesh_instance)
+	_accent_mesh = MeshInstance3D.new()
+	_accent_mesh.name = "EnemyAccent"
+	_accent_material = StandardMaterial3D.new()
+	_accent_material.albedo_color = Color("#f4d35e")
+	_accent_material.roughness = 0.8
+	_accent_mesh.material_override = _accent_material
+	add_child(_accent_mesh)
+	_build_health_bar()
+	_apply_family_visual()
+
+func _apply_family_visual() -> void:
+	if _mesh_instance == null:
+		return
+	var body_scale := _variant_scale()
+	_mesh_instance.scale = body_scale
+	_accent_mesh.scale = body_scale
+	if family == "wolf":
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.65
+		capsule.height = 1.8
+		_mesh_instance.mesh = capsule
+		var ear := BoxMesh.new()
+		ear.size = Vector3(0.35, 0.45, 0.35)
+		_accent_mesh.mesh = ear
+		_accent_mesh.position = Vector3(0.0, 0.75, 0.35)
+	elif family == "goblin":
+		var goblin := BoxMesh.new()
+		goblin.size = Vector3(1.25, 1.5, 1.0)
+		_mesh_instance.mesh = goblin
+		var nose := SphereMesh.new()
+		nose.radius = 0.24
+		nose.height = 0.45
+		_accent_mesh.mesh = nose
+		_accent_mesh.position = Vector3(0.0, 0.1, -0.58)
+	elif family == "slime":
+		var slime := SphereMesh.new()
+		slime.radius = 0.9
+		slime.height = 1.4
+		_mesh_instance.mesh = slime
+		var core := SphereMesh.new()
+		core.radius = 0.28
+		core.height = 0.56
+		_accent_mesh.mesh = core
+		_accent_mesh.position = Vector3(0.0, 0.15, -0.65)
+	else:
+		var cap := SphereMesh.new()
+		cap.radius = 0.9
+		cap.height = 0.55
+		_accent_mesh.mesh = cap
+		_accent_mesh.position = Vector3(0.0, 0.68, 0.0)
+	_accent_material.albedo_color = Color("#f4d35e") if variant == "giant" else Color("#f08a5d")
+
+func _variant_scale() -> Vector3:
+	match variant:
+		"giant":
+			return Vector3(1.45, 1.6, 1.45)
+		"jumping":
+			return Vector3(0.9, 1.15, 0.9)
+		"archer":
+			return Vector3(0.85, 1.0, 0.85)
+		_:
+			return Vector3.ONE
+
+func _build_health_bar() -> void:
+	_health_bar = MeshInstance3D.new()
+	_health_bar.name = "HealthBar"
+	var bar := BoxMesh.new()
+	bar.size = Vector3(1.5, 0.12, 0.08)
+	_health_bar.mesh = bar
+	_health_bar.position = Vector3(0.0, 1.55, 0.0)
+	_health_material = StandardMaterial3D.new()
+	_health_material.albedo_color = Color("#42d66b")
+	_health_material.roughness = 0.7
+	_health_bar.material_override = _health_material
+	add_child(_health_bar)
+	_health_fill = MeshInstance3D.new()
+	_health_fill.name = "HealthFill"
+	var fill := BoxMesh.new()
+	fill.size = Vector3(1.5, 0.08, 0.1)
+	_health_fill.mesh = fill
+	_health_fill.position = Vector3(0.0, 1.55, -0.05)
+	var fill_material := StandardMaterial3D.new()
+	fill_material.albedo_color = Color("#42d66b")
+	fill_material.roughness = 0.7
+	_health_fill.material_override = fill_material
+	add_child(_health_fill)
+
+func _update_health_bar() -> void:
+	if _health_fill == null:
+		return
+	var ratio := displayed_health_ratio()
+	_health_fill.scale.x = ratio
+	_health_fill.position.x = -0.75 * (1.0 - ratio)

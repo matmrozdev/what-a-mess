@@ -2,10 +2,24 @@
 
 The target is a headless, authoritative Godot server. The local transport supports an optional allowlist of pre-provisioned account credentials.
 
-Configure credentials as `account_id:invitation_token` pairs separated by commas:
+Configure credentials as `account_id:invitation_token` pairs separated by commas. Account IDs may contain letters, numbers, `_`, and `-`; invitation tokens must be at least eight characters. Invalid or duplicate entries fail server startup without logging token values:
 
 ```text
 CO_ZA_SZPONT_ACCOUNTS=friend-1:local-token,friend-2:local-token ./scripts/smoke_websocket.sh
 ```
+
+For local development, keep a seed file outside the public repository and point to it with `CO_ZA_SZPONT_ACCOUNT_FILE`. Use one `account_id:invitation_token` entry per line; blank lines and `#` comments are ignored. The environment and file are merged, and duplicate IDs are rejected:
+
+```text
+# ~/.config/co-za-szpont/accounts.seed
+friend-1:local-token
+friend-2:another-local-token
+```
+
+```text
+CO_ZA_SZPONT_ACCOUNT_FILE="$HOME/.config/co-za-szpont/accounts.seed" ./scripts/smoke_websocket.sh
+```
+
+The seed file is an invite allowlist, not a password database. Do not commit it, expose it through the client, or reuse tokens in production; deployment should provide secret-managed tokens and WSS.
 
 Without this variable, the server runs in explicit local-development mode and accepts unauthenticated handshakes. Production hosting must configure the allowlist and use WSS.

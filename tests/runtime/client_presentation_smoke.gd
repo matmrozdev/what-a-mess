@@ -31,6 +31,10 @@ func _process(delta: float) -> bool:
 			"hp": 40.0,
 			"max_hp": 40.0
 		})
+		if arena.enemy_views[9].displayed_health_ratio() != 1.0:
+			push_error("presentation smoke did not initialize enemy health bar")
+			quit(1)
+			return true
 		phase = 1
 	if phase == 1 and arena.enemy_views.has(9):
 		arena._on_message_received({
@@ -54,6 +58,10 @@ func _process(delta: float) -> bool:
 		})
 		if arena.enemy_views[9].reaction != "hit":
 			push_error("presentation smoke did not trigger enemy hit reaction")
+			quit(1)
+			return true
+		if arena.enemy_views[9].displayed_health_ratio() != 0.75:
+			push_error("presentation smoke did not update enemy health bar")
 			quit(1)
 			return true
 		phase = 2

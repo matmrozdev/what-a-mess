@@ -410,3 +410,10 @@ Type: `docs` / `test`
 - Changed files/folders: `docs/MVP_BALANCE_FIXTURES.md`, `shared/features/scaling/balance_fixtures.gd`, `tests/unit/scaling/balance_fixture_test.gd`, and `tests/runtime/balance_fixture_smoke.gd`; updated `docs/TASK_STATUS.md` and the task board.
 - Tests: full Godot test runner and the standalone balance fixture smoke test pass.
 - Limitations: fixtures are planning/regression references only; existing combat, enemy, spawn, XP, and reward values were not changed, and runtime tuning still requires product playtest approval.
+
+## 0.1.50 — Richer client enemy presentation
+
+- Scope: improved client-only enemy presentation with family-specific silhouettes, archetype scale cues, accent meshes, and readable HP bars.
+- Changed files/folders: `client/features/enemies/enemy_view.gd`, `tests/runtime/client_presentation_smoke.gd`, `docs/TASK_STATUS.md`, and task documentation.
+- Tests: `./scripts/test.sh` and `client_presentation_smoke.gd` pass; existing Godot invalid-JSON, persistence parse, log-file, socket, and ObjectDB warnings remain non-fatal.
+- Limitations: presentation remains procedural and client-owned; server authority, network message shapes, AI behavior, authored models, and browser verification are unchanged.

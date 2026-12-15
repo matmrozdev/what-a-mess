@@ -28,7 +28,7 @@ When claiming work, update the row in the same change that starts implementation
 | T03-MOVEMENT-RECONCILIATION | READY | Add client snapshot smoothing and reconnect position reconciliation | `client/features/movement/`, movement tests | Unclaimed | — |
 | T10-COMBAT-EFFECTS | READY | Connect status, rune, relic, and elemental reaction rules to combat runtime | `server/features/combat/`, `server/features/effects/`, effect integration tests | Unclaimed | — |
 | T12-BOSS-SCALING | READY | Add player-count boss scaling and director event rewards | `shared/features/scaling/`, `server/features/director/`, scaling tests | Unclaimed | — |
-| T13-PRESENTATION | READY | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/`, client scene tests | Unclaimed | — |
+| T13-PRESENTATION | CLAIMED -> IN_PROGRESS | Complete richer enemy scene presentation without changing server authority | `client/features/enemies/enemy_view.gd`, `tests/runtime/client_presentation_smoke.gd` | Codex / current thread / 2026-12-15 | — |
 | T13-AUTHORED-ASSETS | READY | Replace procedural placeholders with approved authored assets | `assets/`, client visual resources, asset registry | Unclaimed | — |
 | T13-FOREST-MAP | DONE | Add a playable forest environment slice with destructible-fence rules | `client/features/forest/`, `client/features/arena/arena.tscn`, `shared/features/world/`, `tests/unit/world/`, asset/docs entries | Codex / current thread / 2026-12-15 | `baecbcf`; forest rules and standalone presentation smoke pass |
 | T14-CREATOR-UI | READY | Add character creator UI and cosmetic selection flow | `client/features/creator/`, creator scene tests | Unclaimed | — |
