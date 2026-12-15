@@ -23,10 +23,16 @@ var _health_bar: MeshInstance3D
 var _health_fill: MeshInstance3D
 var _ground_ring: MeshInstance3D
 var _variant_label: Label3D
+var _damage_label: Label3D
+var _telegraph_marker: MeshInstance3D
 var _material: StandardMaterial3D
 var _accent_material: StandardMaterial3D
 var _health_material: StandardMaterial3D
 var _base_position := Vector3.ZERO
+var _damage_feedback_time := 0.0
+var _damage_feedback_duration := 0.45
+var _telegraph_time := 0.0
+var _telegraph_duration := 0.0
 
 func _ready() -> void:
 	_build_model()
@@ -46,14 +52,19 @@ func configure(id: int, enemy_family: String, enemy_variant: String, current_hp:
 	_update_health_bar()
 
 func set_snapshot(snapshot_position: Vector3, current_hp: float, maximum_hp: float, state := "alive") -> void:
+	var previous_hp := hp
 	global_position = snapshot_position
 	_base_position = snapshot_position
 	hp = maxf(current_hp, 0.0)
 	max_hp = maxf(maximum_hp, 1.0)
 	visual_state = state
 	_update_health_bar()
+	if hp < previous_hp and visual_state not in ["dead", "despawned"]:
+		show_damage_delta(previous_hp - hp)
 	if state == "dead" or state == "despawned":
 		play_death()
+	elif state in ["attacking", "telegraph"]:
+		play_telegraph()
 	elif visible:
 		visual_state = "alive"
 
@@ -63,6 +74,45 @@ func play_hit() -> void:
 	reaction = "hit"
 	reaction_time = 0.0
 	reaction_duration = 0.22
+
+func show_damage_delta(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	if _damage_label == null:
+		_damage_label = Label3D.new()
+		_damage_label.name = "DamageDelta"
+		_damage_label.position = Vector3(0.0, 2.15, 0.0)
+		_damage_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_damage_label.font_size = 30
+		_damage_label.outline_size = 8
+		_damage_label.modulate = Color("#ffb0a1")
+		add_child(_damage_label)
+	_damage_label.text = "-%d" % maxi(roundi(amount), 1)
+	_damage_label.modulate.a = 1.0
+	_damage_label.position.y = 2.15
+	_damage_feedback_time = 0.0
+
+func play_telegraph(duration := 0.65) -> void:
+	if _telegraph_marker == null:
+		_telegraph_marker = MeshInstance3D.new()
+		_telegraph_marker.name = "AttackTelegraph"
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.82
+		ring.outer_radius = 0.92
+		_telegraph_marker.mesh = ring
+		_telegraph_marker.position.y = 0.06
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color("#f0a84a")
+		material.emission_enabled = true
+		material.emission = Color("#8a4c10")
+		_telegraph_marker.material_override = material
+		add_child(_telegraph_marker)
+	_telegraph_marker.visible = true
+	_telegraph_time = 0.0
+	_telegraph_duration = maxf(duration, 0.1)
+
+func has_telegraph() -> bool:
+	return _telegraph_marker != null and _telegraph_marker.visible
 
 func play_death() -> void:
 	if reaction == "death":
@@ -89,6 +139,18 @@ func presentation_snapshot() -> Dictionary:
 	}
 
 func _process(delta: float) -> void:
+	if _damage_label != null and _damage_feedback_time < _damage_feedback_duration:
+		_damage_feedback_time += delta
+		var damage_phase := clampf(_damage_feedback_time / _damage_feedback_duration, 0.0, 1.0)
+		_damage_label.position.y = 2.15 + damage_phase * 0.45
+		_damage_label.modulate.a = 1.0 - damage_phase
+	if _telegraph_marker != null and _telegraph_marker.visible:
+		_telegraph_time += delta
+		var telegraph_phase := clampf(_telegraph_time / maxf(_telegraph_duration, 0.001), 0.0, 1.0)
+		_telegraph_marker.scale = Vector3.ONE * (0.85 + sin(telegraph_phase * PI) * 0.2)
+		(_telegraph_marker.material_override as StandardMaterial3D).albedo_color.a = 0.5 + sin(telegraph_phase * PI) * 0.5
+		if telegraph_phase >= 1.0:
+			_telegraph_marker.visible = false
 	if _mesh_instance == null or reaction == "none":
 		return
 	reaction_time += delta

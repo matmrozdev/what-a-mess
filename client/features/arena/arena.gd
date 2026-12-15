@@ -223,7 +223,9 @@ func _on_attack_result(message: Dictionary) -> void:
 		enemy.play_death()
 		_remove_enemy_after_death(enemy_id, enemy)
 	else:
+		var previous_hp: float = float(enemy.hp)
 		enemy.hp = remaining_hp
+		enemy.show_damage_delta(previous_hp - remaining_hp)
 		enemy.play_hit()
 
 func _show_defeat_reward(message: Dictionary) -> void:
