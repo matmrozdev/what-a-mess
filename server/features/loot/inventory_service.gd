@@ -63,6 +63,17 @@ func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
 		"inventory": inventory_for(account_id)
 	}
 
+func cleanup_expired(now: float) -> Array[String]:
+	var expired: Array[String] = []
+	for item_id in world_items:
+		var world_item: Dictionary = world_items[item_id]
+		if LootRules.is_expired(float(world_item.get("created_at", 0.0)), now):
+			expired.append(str(item_id))
+	expired.sort()
+	for item_id in expired:
+		world_items.erase(item_id)
+	return expired
+
 func world_item_for(item_id: String) -> Dictionary:
 	return world_items.get(item_id, {}).duplicate(true)
 
