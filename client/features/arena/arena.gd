@@ -3,6 +3,7 @@ extends Node3D
 const RemotePlayerViewScript = preload("res://client/features/movement/remote_player_view.gd")
 const EnemyViewScript = preload("res://client/features/enemies/enemy_view.gd")
 const InventoryPanelScript = preload("res://client/features/inventory/inventory_panel.gd")
+const EquipmentPanelScript = preload("res://client/features/inventory/equipment_panel.gd")
 const ReconnectStatusScript = preload("res://client/features/movement/reconnect_status.gd")
 const HealthHudPresenterScript = preload("res://client/features/session/health_hud_presenter.gd")
 
@@ -37,6 +38,7 @@ var event_status := ""
 var event_objective := ""
 var event_reward := ""
 var inventory_panel: Node
+var equipment_panel: Node
 
 func _ready() -> void:
 	_create_enemy_view(1, "mushroom", "normal", Vector3(4.0, 0.8, 0.0), 100.0, 100.0)
@@ -44,6 +46,10 @@ func _ready() -> void:
 	inventory_panel.name = "InventoryPanel"
 	inventory_panel.position = Vector2(980, 24)
 	$HUD.add_child(inventory_panel)
+	equipment_panel = EquipmentPanelScript.new()
+	equipment_panel.name = "EquipmentPanel"
+	equipment_panel.position = Vector2(980, 260)
+	$HUD.add_child(equipment_panel)
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -97,6 +103,8 @@ func _on_message_received(message: Dictionary) -> void:
 		inventory_capacity = int(message.get("capacity", inventory_capacity))
 		if inventory_panel != null:
 			inventory_panel.handle_message(message)
+		if equipment_panel != null:
+			equipment_panel.handle_inventory_message(message)
 		return
 	if message_type == MESSAGE_PICKUP_RESULT:
 		if inventory_panel != null:
