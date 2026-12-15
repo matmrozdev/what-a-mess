@@ -587,3 +587,10 @@ Type: `security` / `server`
 - Changed files/folders: client/features/settings/settings_presenter.gd, tests/unit/settings/settings_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; no server/account state, protocol, or gameplay behavior changed.
 - Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
 - Limitations: pause-scene wiring, persistence across reload, input settings, and browser visual QA remain follow-up work.
+
+## 0.1.86 — Keyboard and mouse controls contract
+
+- Scope: added a presentation-only controls/rebind contract with deterministic desktop defaults, readable action rows, duplicate-binding rejection, and safe unknown-action feedback.
+- Changed files/folders: client/features/settings/keybinds_presenter.gd, tests/unit/settings/keybinds_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; no actual input-map, gameplay, server, or account state changed.
+- Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
+- Limitations: live rebind UI, input-map mutation, persistence across reload, and browser visual QA remain follow-up work.

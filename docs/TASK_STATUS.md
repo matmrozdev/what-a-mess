@@ -25,6 +25,7 @@
 | V11-CREATOR-POLISH | DONE | Added a presentation-only creator polish contract for deterministic preview copy, selected/available states, actionable validation, confirmation labels, and keyboard focus order. The existing creator rules, profile persistence, and server confirmation remain unchanged; Godot runtime and browser verification are unavailable because the local binary is not installed. |
 | V15-ACCESSIBILITY-READABILITY | DONE | Added an isolated accessibility presenter for contrast ratios, minimum text scaling, explicit state cues, and rarity symbols, plus a manual desktop/browser readability checklist. Live panel wiring, reduced-motion settings, and browser capture remain follow-up work. |
 | V21-PAUSE-SETTINGS | DONE | Added a local-only settings presenter for audio volume, effects intensity, text scale, high contrast, and reduced motion with clamped defaults and readable summary labels. Pause-scene wiring and persistence across reload remain follow-up work. |
+| V22-KEYBINDS-CONTROLS | DONE | Added a presentation-only keyboard/mouse controls contract with deterministic desktop defaults, duplicate-binding rejection, unknown-action feedback, and readable control rows. Actual input-map mutation and persistence remain follow-up work. |
 
 ## Blockers
 
