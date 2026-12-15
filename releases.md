@@ -503,3 +503,10 @@ Type: `security` / `server`
 - Changed files/folders: `docs/MVP_RELEASE_CHECKLIST.md`, `docs/MVP_RELEASE_EVIDENCE.md`, and `releases.md`; no runtime or asset files were changed.
 - Tests: `./scripts/mvp_release_repro_check.sh` passes, including static validation, the full Godot runner, and local presentation smokes.
 - Limitations: two-browser handshake/movement/combat/reconnect verification remains manual and was not claimed from headless results; the working tree still contains parallel-agent changes.
+
+## 0.1.69 — Persistent authoritative inventory
+
+- Scope: persisted server-owned inventory item records and capacity through account snapshots, restored them on a fresh runtime, and filtered duplicate or over-capacity entries during restore.
+- Changed files/folders: `server/features/loot/inventory_service.gd`, `server/features/movement/movement_server.gd`, `tests/integration/persistence/inventory_runtime_persistence_integration_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: `./scripts/test.sh` passes all unit and integration assertions, including inventory round-trip, order, capacity, and duplicate filtering.
+- Limitations: world loot drops and in-flight pickup retries remain process-local; durable world-item persistence and browser verification remain outside this task.

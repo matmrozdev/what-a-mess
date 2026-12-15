@@ -118,7 +118,10 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	progression_service.register_player(account_id)
 	if should_restore_progression:
 		progression_service.restore_player(account_id, _dictionary_or_empty(persisted_snapshot.get("progression", {})))
-	inventory_service.register_player(account_id)
+	if not inventory_service.has_player(account_id):
+		var persisted_inventory := _dictionary_or_empty(persisted_snapshot.get("inventory", {}))
+		if persisted_inventory.is_empty() or not inventory_service.restore_player(account_id, persisted_inventory):
+			inventory_service.register_player(account_id)
 	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
 	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
 	peer_accounts[peer_id] = account_id
@@ -388,7 +391,8 @@ func _save_persisted_snapshot(account_id: String, position: Vector3, stats: Dict
 		"account_id": account_id,
 		"position": {"x": position.x, "y": position.y, "z": position.z},
 		"stats": stats.duplicate(true),
-		"progression": progression_service.snapshot_for(account_id)
+		"progression": progression_service.snapshot_for(account_id),
+		"inventory": inventory_service.snapshot_for(account_id)
 	})
 
 func _save_account_snapshot(peer_id: int, account_id: String) -> void:

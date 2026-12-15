@@ -17,6 +17,40 @@ func register_player(account_id: String, capacity := InventoryRules.DEFAULT_CAPA
 	capacities[account_id] = InventoryRules.normalized_capacity(capacity)
 	inventories[account_id] = []
 
+func has_player(account_id: String) -> bool:
+	return inventories.has(account_id)
+
+func snapshot_for(account_id: String) -> Dictionary:
+	if not inventories.has(account_id):
+		return {}
+	var items: Array[Dictionary] = []
+	for item_id in inventories[account_id]:
+		var item: Variant = item_catalog.get(item_id, {})
+		if item is Dictionary and not str(item.get("id", "")).is_empty():
+			items.append(item.duplicate(true))
+	return {"items": items, "capacity": int(capacities[account_id])}
+
+func restore_player(account_id: String, snapshot: Dictionary) -> bool:
+	if account_id.is_empty() or snapshot.is_empty() or not (snapshot.get("items", []) is Array):
+		return false
+	register_player(account_id, int(snapshot.get("capacity", InventoryRules.DEFAULT_CAPACITY)))
+	var restored: Array[String] = []
+	for raw_item in snapshot["items"]:
+		if not (raw_item is Dictionary):
+			continue
+		var item_id := str(raw_item.get("id", ""))
+		if not _valid_item_id(item_id) or item_id in restored or not InventoryRules.can_add(restored.size(), capacities[account_id]):
+			continue
+		var item: Dictionary = raw_item.duplicate(true)
+		item["id"] = item_id
+		item_catalog[item_id] = item
+		restored.append(item_id)
+	inventories[account_id] = restored
+	return true
+
+func _valid_item_id(item_id: String) -> bool:
+	return not item_id.is_empty() and not item_id.contains("/") and not item_id.contains("\\") and item_id != "." and item_id != ".."
+
 func spawn_item(item_id: String, item: Dictionary, owner_account_id: String, created_at: float, position = null) -> bool:
 	if world_items.has(item_id):
 		return false
