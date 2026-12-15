@@ -531,3 +531,10 @@ Type: `security` / `server`
 - Changed files/folders: `docs/ASSET_POLICY.md`, `docs/ASSET_REGISTRY.md`, `docs/TASK_STATUS.md`, and `releases.md`; no runtime or gameplay files changed.
 - Tests: `git diff --check` and `./scripts/test.sh` pass; the review also checked SVG dimensions/viewBoxes and visually inspected both concept sheets.
 - Limitations: SVG approval covers source retention only; Godot import, top-down readability, animation/hitbox alignment, browser verification, and generated-concept publication-rights review remain required before runtime or commercial use.
+
+## 0.1.75 — MVP visual direction bible
+
+- Scope: defined the desktop-first visual language for the forest arena, including semantic palette tokens, silhouette/material rules, typography hierarchy, UI feedback treatment, and a readability checklist.
+- Changed files/folders: `docs/VISUAL_DIRECTION.md`, `docs/TASK_STATUS.md`, and `releases.md`; no runtime, gameplay, network, or asset source files changed.
+- Tests: `git diff --check` passes; the direction document was reviewed against the existing asset policy and concept references.
+- Limitations: this is a documentation reference only; generated concept sheets remain `CONCEPT_REVIEW`, and implementation plus browser visual QA remain follow-up tasks.
