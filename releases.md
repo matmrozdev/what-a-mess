@@ -185,3 +185,4 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Documented the two-browser local verification flow in the repository README.
 - Kept deployment and WSS explicitly outside this local MVP workflow.
 - Verified the exported client in two local browser tabs with no browser console errors; both tabs rendered the arena and separate player placeholders.
+- Ignored Godot-generated asset import metadata so local exports do not dirty the repository.

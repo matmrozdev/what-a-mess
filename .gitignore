@@ -1,5 +1,6 @@
 .godot/
 .import/
+*.import
 export/
 build/
 build/web/
