@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource path="res://client/features/arena/arena.gd" type="Script" id="1_arena"]
 [ext_resource path="res://client/features/movement/player_controller.gd" type="Script" id="2_player"]
 [ext_resource path="res://client/features/session/revive_controller.gd" type="Script" id="3_revive"]
+[ext_resource path="res://client/features/forest/forest_visual.gd" type="Script" id="4_forest"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(50, 0.2, 50)
@@ -32,6 +33,9 @@ mesh = SubResource("BoxMesh_floor")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FloorBody"]
 shape = SubResource("BoxShape_floor")
+
+[node name="Forest" type="Node3D" parent="."]
+script = ExtResource("4_forest")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 script = ExtResource("2_player")
@@ -114,6 +118,15 @@ offset_bottom = 212.0
 theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
 theme_override_font_sizes/font_size = 18
 text = ""
+
+[node name="Inventory" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 214.0
+offset_right = 900.0
+offset_bottom = 244.0
+theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Inventory: 0/0  |  E: pick up"
 
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 24.0

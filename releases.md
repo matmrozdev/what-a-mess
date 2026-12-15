@@ -298,6 +298,15 @@ Type: `feature`
 - Tests: `./scripts/test.sh` and the client inventory presentation smoke test passed.
 - Limitations: item mutations remain server-authoritative; this change adds no server inventory flow, equipment/loadout actions, or network protocol constants.
 
+## 0.1.41 — Procedural forest environment slice
+
+Type: `feature` / `asset`
+
+- Scope: client-side forest presentation with ground cover, paths, trees, bushes, a cabin, and destructible fence segments.
+- Changed files/folders: `client/features/forest/`, `client/features/arena/arena.tscn`, `shared/features/world/`, `tests/unit/world/`, and `tests/runtime/forest_map_smoke.gd`; updated the asset registry and task status.
+- Tests: `./scripts/test.sh` and the standalone forest map smoke test pass.
+- Limitations: environment art is procedural placeholder content; the full arena smoke remains blocked by unrelated concurrent parse errors in `client/features/arena/arena.gd`, and no server collision authority was added.
+
 ## 0.1.40 — Server-authoritative attack range
 
 - Added weapon-family attack ranges for sword and staff attacks.
@@ -350,3 +359,10 @@ Type: `fix` / `feature`
 - Restored the account on reconnect without resetting the character; expired disconnected accounts are removed from active revive state.
 - Added session-rule and revive-service coverage for the protection contract.
 - Tests: `./scripts/test.sh` passes; the runner retains its existing expected invalid-JSON log and ObjectDB leak warning.
+
+## 0.1.45 — Forest environment slice and destructible fence rules
+
+- Scope: added a procedural forest map slice with paths, trees, bushes, a cabin, and six fence segments; added shared fence HP and destruction rules.
+- Changed files/folders: `client/features/forest/forest_visual.gd`, `client/features/arena/arena.tscn`, `shared/features/world/`, `tests/unit/world/`, `docs/ASSET_REGISTRY.md`, and task documentation.
+- Tests: `./scripts/test.sh` passes; Godot editor scene validation passes; client scene smoke remains blocked because local socket creation is unavailable in the sandbox.
+- Limitations: fence destruction is currently local presentation plus a shared rule contract; server-authoritative prop synchronization, persistence, authored meshes, and browser verification remain future work.

@@ -48,3 +48,15 @@
 - `client/features/enemies/enemy_view.gd` is the current client-only enemy view for catalog families and variants.
 - The view supports spawn configuration, state snapshots, hit flash/recoil, death fade/shrink, and delayed despawn removal.
 - It consumes the existing `enemy_spawn`, `enemy_state`, and `enemy_despawn` message shapes without owning simulation, HP, AI, or rewards.
+
+## Runtime forest presentation
+
+- `client/features/forest/forest_visual.gd` builds the MVP forest slice procedurally: ground cover, cross paths, trees, bushes, a cabin, and destructible fence segments.
+- Fence segments use `shared/features/world/forest_rules.gd` for deterministic HP and destruction state; collision is disabled when a segment is destroyed.
+- These are presentation/runtime placeholders, not approved final art assets. Future authored environment assets must preserve the fence segment interaction contract.
+
+## Runtime forest environment
+
+- `client/features/forest/forest_visual.gd` now builds the MVP forest environment procedurally: ground cover, cross-shaped forest paths, trees, bushes, a small cabin, and six cabin-fence segments.
+- `shared/features/world/forest_rules.gd` defines deterministic fence segment validation, HP damage, destruction, and reset data for future server-authoritative prop messages.
+- Fence visuals and collisions are removed locally when a segment reaches zero HP; networked destruction state and persistence remain outside this task.
