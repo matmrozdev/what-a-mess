@@ -21,6 +21,7 @@
 | V02 | IN_PROGRESS | Added reusable desktop-first UI tokens for the approved visual direction: semantic colors, spacing, typography roles, panel geometry, rarity colors, and safe unknown-value fallbacks. |
 | V05 | IN_PROGRESS | Added a bounded client formatter for authoritative combat results, including damage, healing, critical, blocked, miss, reaction, rejection, and empty-result states; no combat event is invented locally. |
 | V09-ITEM-INVENTORY-UI | IN_PROGRESS | Added a presentation-only inventory grid presenter with rarity/name filtering, deterministic rarity/name sorting, item detail formatting, equipped/new/affix states, and empty-slot fallback; server inventory identity and equip authority remain unchanged. |
+| V04-CHARACTER-STATS | IN_PROGRESS | Added a read-only character stats presenter that formats authoritative progression, identity, resolved stats, active effects, and separate base/upgrade/item contributions with safe optional fallbacks; no client-side stat calculation was added. |
 
 ## Blockers
 

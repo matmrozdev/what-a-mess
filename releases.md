@@ -559,3 +559,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/features/inventory/inventory_grid_presenter.gd`, `tests/unit/inventory/inventory_grid_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no inventory authority, item identity, or equip behavior changed.
 - Tests: `git diff --check` and `./scripts/test.sh` pass, including sorting, filtering, details, and empty-state coverage.
 - Limitations: this increment is an isolated presenter; wiring into the live inventory scene, icons/tooltips, and browser visual QA remain follow-up work.
+
+## 0.1.79 — Character stats sheet presenter
+
+- Scope: added a read-only client presenter for authoritative level, XP, class, weapon, skill, resolved stats, active effects, and separate base/upgrade/item contributions.
+- Changed files/folders: `client/features/progression/character_stats_presenter.gd`, `tests/unit/progression/character_stats_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no stat formulas, progression authority, or protocol behavior changed.
+- Tests: `git diff --check` and `./scripts/test.sh` pass, including missing-field fallback and contribution-separation coverage.
+- Limitations: this increment is an isolated presenter; live character-sheet wiring, update highlighting, and browser visual QA remain follow-up work.
