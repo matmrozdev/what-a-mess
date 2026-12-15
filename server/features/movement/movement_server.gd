@@ -2,11 +2,14 @@ extends Node
 class_name MovementServer
 
 const WebSocketServerTransportScript = preload("res://server/features/network/websocket_server.gd")
+const CombatServiceScript = preload("res://server/features/combat/combat_service.gd")
 
 @export var port := 8080
 
 var transport: WebSocketServerTransport
 var movement_service := MovementService.new()
+var combat_service := CombatServiceScript.new()
+var player_stats: Dictionary = {}
 var server_tick := 0
 
 func _ready() -> void:
@@ -15,6 +18,7 @@ func _ready() -> void:
 	transport.peer_ready.connect(_on_peer_ready)
 	transport.message_received.connect(_on_message_received)
 	transport.peer_closed.connect(_on_peer_closed)
+	combat_service.register_enemy(1, 100.0, 0.0)
 	var result := transport.start(port)
 	if result != OK:
 		push_error("Unable to start movement server: %s" % result)
@@ -30,9 +34,15 @@ func _process(_delta: float) -> void:
 
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, Vector3(0.0, 1.0, 0.0))
+	combat_service.register_player(peer_id)
+	player_stats[peer_id] = {"strength": 10.0, "intelligence": 10.0}
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
-	if message.get("type", "") != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
+	var message_type: String = str(message.get("type", ""))
+	if message_type == NetworkProtocol.MESSAGE_ATTACK_INTENT:
+		_handle_attack(peer_id, message)
+		return
+	if message_type != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
 		return
 	var input_value = message.get("input", {})
 	if typeof(input_value) != TYPE_DICTIONARY:
@@ -43,5 +53,20 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	)
 	movement_service.apply_intent(peer_id, intent, 1.0 / 60.0)
 
+func _handle_attack(peer_id: int, message: Dictionary) -> void:
+	var result: Dictionary = combat_service.try_basic_attack(
+		peer_id,
+		int(message.get("enemy_id", -1)),
+		str(message.get("weapon_family", "")),
+		player_stats.get(peer_id, {}),
+		Time.get_ticks_msec() / 1000.0
+	)
+	result["attacker_id"] = peer_id
+	var response := NetworkProtocol.build_attack_result(result)
+	for destination_peer_id in transport.handshaken_peer_ids:
+		transport.send_to_peer(destination_peer_id, response)
+
 func _on_peer_closed(peer_id: int) -> void:
 	movement_service.unregister_player(peer_id)
+	combat_service.unregister_player(peer_id)
+	player_stats.erase(peer_id)

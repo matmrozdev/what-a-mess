@@ -611,6 +611,35 @@ Jeden spójny task/PR: podłączenie snapshotów ruchu do sceny klienta oraz pot
 - test dwóch rzeczywistych kart po eksporcie Web;
 - hosting publiczny i WSS.
 
+## [0.1.23] — Pierwszy atak przez serwer — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: integracja podstawowego ataku z lokalną sesją WebSocket.
+
+### Zawartość
+
+- obsługa `attack_intent` została dodana do głównego `MovementServer`, bez uruchamiania drugiego serwera na tym samym porcie;
+- serwer rejestruje graczy i prostego przeciwnika oraz nalicza obrażenia przez `CombatService`;
+- wynik ataku jest rozsyłany do połączonych klientów;
+- klient wysyła atak mieczem klawiszem `Space` z ochroną przed wielokrotnym wysłaniem podczas przytrzymania;
+- arena zawiera czerwony placeholder przeciwnika i ukrywa go po otrzymaniu wyniku z HP równym zero;
+- dodano `scripts/smoke_combat.sh` i headless klienta testowego.
+
+### Weryfikacja
+
+- `./scripts/test.sh`: wszystkie testy jednostkowe i integracyjne przechodzą;
+- `./scripts/smoke_combat.sh`: `WebSocket combat integration accepted`;
+- `./scripts/smoke_movement.sh`: synchronizacja ruchu nadal przechodzi;
+- `./scripts/smoke_client_scene.sh`: prezentacja zdalnego gracza nadal przechodzi;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- sprawdzanie zasięgu ataku;
+- animacje i efekty obrażeń;
+- śmierć przeciwnika, XP, loot i skalowanie directorów.
+
 ## [Unreleased]
 
 Następny wpis powinien obejmować test eksportu Web w dwóch przeglądarkach oraz integrację pierwszej walki z przeciwnikiem.

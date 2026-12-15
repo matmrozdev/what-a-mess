@@ -5,6 +5,7 @@ class_name PlayerController
 @export var gravity := 20.0
 
 var network_transport: WebSocketClientTransport
+var attack_was_pressed := false
 
 func enable_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
@@ -16,6 +17,10 @@ func _physics_process(delta: float) -> void:
 	)
 	if network_transport != null:
 		network_transport.send_movement_intent(input_vector)
+		var attack_pressed := Input.is_key_pressed(KEY_SPACE)
+		if attack_pressed and not attack_was_pressed:
+			network_transport.send_attack_intent(1, WeaponRules.FAMILY_SWORD)
+		attack_was_pressed = attack_pressed
 		return
 	var horizontal_velocity := MovementRules.velocity_from_intent(input_vector, speed)
 	velocity.x = horizontal_velocity.x

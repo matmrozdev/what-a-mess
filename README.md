@@ -2,7 +2,7 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.22` — prezentacja zdalnych graczy i runtime kolizji. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.23` — pierwszy atak przez serwer. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
@@ -59,6 +59,12 @@ Smoke test prezentacji dwóch klientów w scenie:
 ./scripts/smoke_client_scene.sh
 ```
 
+Smoke test ataku przez serwer:
+
+```text
+./scripts/smoke_combat.sh
+```
+
 ## Następny krok
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów i prezentacja zdalnego gracza przechodzą lokalnie; następny krok to test eksportu Web w dwóch przeglądarkach.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake, synchronizacja ruchu dwóch klientów, prezentacja zdalnego gracza i pierwszy atak przez serwer przechodzą lokalnie; następny krok to pełny cykl przeciwnika z HP i nagrodą.

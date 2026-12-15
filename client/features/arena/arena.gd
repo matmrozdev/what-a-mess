@@ -16,7 +16,11 @@ func _on_connected(handshake: Dictionary) -> void:
 	local_player_id = int(handshake.get("peer_id", -1))
 
 func _on_message_received(message: Dictionary) -> void:
-	if message.get("type", "") != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
+	var message_type: String = str(message.get("type", ""))
+	if message_type == NetworkProtocol.MESSAGE_ATTACK_RESULT:
+		_on_attack_result(message)
+		return
+	if message_type != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
 		return
 	var player_id := int(message.get("player_id", -1))
 	var position_data: Dictionary = message.get("position", {})
@@ -39,3 +43,12 @@ func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 	$Players.add_child(remote)
 	remote_players[player_id] = remote
 	return remote
+
+func _on_attack_result(message: Dictionary) -> void:
+	if not bool(message.get("accepted", false)):
+		return
+	var enemy := get_node_or_null("Enemy")
+	if enemy == null:
+		return
+	if float(message.get("remaining_hp", 1.0)) <= 0.0:
+		enemy.visible = false
