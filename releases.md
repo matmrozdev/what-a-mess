@@ -468,3 +468,10 @@ Type: `security` / `server`
 - Changed files/folders: `server/features/session/new_session_service.gd`, `tests/integration/session/new_session_reset_integration_test.gd`, `tests/test_runner.gd`, and `docs/TASK_STATUS.md`.
 - Tests: `./scripts/test.sh` completes with all assertions passing, including valid, invalid-account, invalid-profile, and authoritative snapshot coverage.
 - Limitations: runtime browser/live-network verification remains unavailable; the test runner still reports expected diagnostics from concurrent loot changes and missing `user://` log rotation in this environment.
+
+## 0.1.62 — Quiet corrupted persistence fallback
+
+- Scope: changed persistence JSON decoding to use a structured parser result so intentionally corrupted snapshots fail closed without emitting an unstructured parse error.
+- Changed files/folders: `server/features/persistence/persistence_service.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: the persistence integration test passes and valid account/session round-trips remain intact; the full runner reaches persistence successfully.
+- Limitations: the full runner remains blocked by an unrelated concurrent loot TTL assertion, while expected network JSON and Godot user-log diagnostics are handled by separate queued tasks.

@@ -70,8 +70,12 @@ func _read_store() -> Dictionary:
 	var file := FileAccess.open(storage_path, FileAccess.READ)
 	if file == null:
 		return {"valid": false, "data": {}}
-	var parsed = JSON.parse_string(file.get_as_text())
+	var parser := JSON.new()
+	var parse_error := parser.parse(file.get_as_text())
 	file.close()
+	if parse_error != OK:
+		return {"valid": false, "data": {}}
+	var parsed: Variant = parser.data
 	if not (parsed is Dictionary) or int(parsed.get("schema_version", -1)) != SCHEMA_VERSION:
 		return {"valid": false, "data": {}}
 	if not (parsed.get("accounts", {}) is Dictionary) or not (parsed.get("sessions", {}) is Dictionary):
