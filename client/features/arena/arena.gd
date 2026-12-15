@@ -7,6 +7,7 @@ const EquipmentPanelScript = preload("res://client/features/inventory/equipment_
 const ReconnectStatusScript = preload("res://client/features/movement/reconnect_status.gd")
 const HealthHudPresenterScript = preload("res://client/features/session/health_hud_presenter.gd")
 const EffectHudPresenterScript = preload("res://client/features/effects/effect_hud_presenter.gd")
+const PlayerStatsHudPresenterScript = preload("res://client/features/session/player_stats_hud_presenter.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
@@ -63,8 +64,11 @@ func _process(_delta: float) -> void:
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
 	$HUD/Offers.text = _offers_text() + ("  |  " + upgrade_feedback if not upgrade_feedback.is_empty() else "")
-	$HUD/Stats.text = _stats_text()
 	var health_snapshot := {"hp": local_hp, "max_hp": local_max_hp, "state": local_state, "tokens": local_tokens}
+	$HUD/Stats.text = PlayerStatsHudPresenterScript.format_snapshot(
+		{"level": local_level, "xp": local_xp, "class_id": str(local_stats.get("class_id", ""))},
+		health_snapshot
+	)
 	$HUD/Health.text = HealthHudPresenterScript.format_health(health_snapshot)
 	$HUD/Health.text += ("  |  " + health_feedback if health_feedback_seconds > 0.0 else "")
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
