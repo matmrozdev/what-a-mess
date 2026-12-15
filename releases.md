@@ -384,3 +384,13 @@ Type: `feature`
 - Changed files/folders: `client/features/forest/forest_visual.gd`, `client/features/arena/arena.tscn`, `shared/features/world/`, `tests/unit/world/`, `docs/ASSET_REGISTRY.md`, and task documentation.
 - Tests: `./scripts/test.sh` passes; Godot editor scene validation passes; client scene smoke remains blocked because local socket creation is unavailable in the sandbox.
 - Limitations: fence destruction is currently local presentation plus a shared rule contract; server-authoritative prop synchronization, persistence, authored meshes, and browser verification remain future work.
+
+## 0.1.47 — Upgrade choice feedback
+
+Type: `feature`
+
+- Added an explicit server response for accepted and rejected upgrade choices.
+- Added stable rejection reasons for stale, invalid, or unavailable offers.
+- Updated the runtime HUD to show whether the selected upgrade was applied or unavailable.
+- Added protocol coverage for both successful and rejected upgrade results.
+- Tests: `./scripts/test.sh` and the client presentation smoke pass.

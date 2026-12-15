@@ -12,6 +12,7 @@ const MESSAGE_ATTACK_INTENT := "attack_intent"
 const MESSAGE_ATTACK_RESULT := "attack_result"
 const MESSAGE_PROGRESSION_STATE := "progression_state"
 const MESSAGE_UPGRADE_INTENT := "upgrade_intent"
+const MESSAGE_UPGRADE_RESULT := "upgrade_result"
 const MESSAGE_PLAYER_STATE := "player_state"
 const MESSAGE_REVIVE_INTENT := "revive_intent"
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
@@ -81,6 +82,14 @@ static func build_upgrade_intent(upgrade_id: String, client_tick: int) -> Dictio
 		"type": MESSAGE_UPGRADE_INTENT,
 		"upgrade_id": upgrade_id,
 		"client_tick": client_tick
+	}
+
+static func build_upgrade_result(accepted: bool, upgrade_id: String, reason := "") -> Dictionary:
+	return {
+		"type": MESSAGE_UPGRADE_RESULT,
+		"accepted": accepted,
+		"upgrade_id": upgrade_id,
+		"reason": reason
 	}
 
 static func build_player_state(account_id: String, state: Dictionary, tokens: int, session_ended: bool) -> Dictionary:

@@ -140,7 +140,10 @@ func _handle_upgrade(peer_id: int, message: Dictionary) -> void:
 	if progression_service.choose_upgrade(account_id, upgrade_id):
 		player_stats[peer_id] = UpgradeEffectRulesScript.apply(player_stats.get(peer_id, {}), upgrade_id)
 		movement_service.set_player_speed(peer_id, _movement_speed_for(player_stats[peer_id]))
+		transport.send_to_peer(peer_id, NetworkProtocol.build_upgrade_result(true, upgrade_id))
 		_send_progression_state(peer_id, account_id)
+		return
+	transport.send_to_peer(peer_id, NetworkProtocol.build_upgrade_result(false, upgrade_id, "invalid_or_unavailable_offer"))
 
 func _handle_revive(peer_id: int, message: Dictionary) -> void:
 	var reviver_id := str(peer_accounts.get(peer_id, ""))

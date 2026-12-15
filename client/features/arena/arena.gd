@@ -27,6 +27,7 @@ var inventory_capacity := 0
 var loot_items: Dictionary = {}
 var reward_message := ""
 var reward_message_seconds := 0.0
+var upgrade_feedback := ""
 var inventory_panel: Node
 
 func _ready() -> void:
@@ -46,7 +47,7 @@ func _process(_delta: float) -> void:
 		state_name = "disconnected"
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
-	$HUD/Offers.text = _offers_text()
+	$HUD/Offers.text = _offers_text() + ("  |  " + upgrade_feedback if not upgrade_feedback.is_empty() else "")
 	$HUD/Stats.text = _stats_text()
 	$HUD/Health.text = "HP: %d/%d | State: %s | Revive tokens: %d" % [local_hp, local_max_hp, local_state, local_tokens]
 	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
@@ -109,6 +110,12 @@ func _on_message_received(message: Dictionary) -> void:
 		for offer in message.get("offers", []):
 			local_offers.append(str(offer))
 		local_stats = message.get("stats", {}).duplicate(true)
+		return
+	if message_type == NetworkProtocol.MESSAGE_UPGRADE_RESULT:
+		if bool(message.get("accepted", false)):
+			upgrade_feedback = "Upgrade applied: %s" % str(message.get("upgrade_id", ""))
+		else:
+			upgrade_feedback = "Upgrade unavailable"
 		return
 	if message_type == NetworkProtocol.MESSAGE_LOOT_SPAWN:
 		loot_items[str(message.get("item_id", ""))] = message
