@@ -496,3 +496,10 @@ Type: `security` / `server`
 - Changed files/folders: `tests/integration/stats/stat_resolution_integration_test.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: `./scripts/test.sh` passes all unit and integration assertions.
 - Limitations: this increment adds coverage only; balance rules, damage formulas, and runtime server behavior remain unchanged.
+
+## 0.1.66 — MVP release evidence snapshot
+
+- Scope: recorded the current automated release-gate evidence, Godot version, local presentation smokes, and explicit browser/live-network limitations for MVP sign-off.
+- Changed files/folders: `docs/MVP_RELEASE_CHECKLIST.md`, `docs/MVP_RELEASE_EVIDENCE.md`, and `releases.md`; no runtime or asset files were changed.
+- Tests: `./scripts/mvp_release_repro_check.sh` passes, including static validation, the full Godot runner, and local presentation smokes.
+- Limitations: two-browser handshake/movement/combat/reconnect verification remains manual and was not claimed from headless results; the working tree still contains parallel-agent changes.

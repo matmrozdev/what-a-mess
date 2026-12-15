@@ -2,11 +2,14 @@
 
 Use this checklist before handing a local MVP build to a reviewer. The automated checks are repeatable and non-destructive; the browser and live-network rows require a socket-capable environment.
 
+Latest local evidence snapshot: [MVP_RELEASE_EVIDENCE.md](MVP_RELEASE_EVIDENCE.md).
+
 ## Automated gate
 
 - [ ] `./scripts/mvp_release_check.sh` passes.
 - [ ] `./scripts/ci_validate.sh --static` passes.
 - [ ] `./scripts/test.sh` passes with no unexpected assertion failures.
+- [ ] Use `./scripts/test.sh` for isolated temporary Godot logs; direct Godot invocation uses the normal user-data location.
 - [ ] Web export passes with `./scripts/export_web.sh` on the release machine.
 - [ ] `git status --short` contains only intentionally reviewed changes.
 - [ ] No `.env`, private key, generated `.uid`, or local build output is staged.
