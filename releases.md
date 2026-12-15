@@ -143,6 +143,32 @@ Jeden spójny task/PR: przesyłanie intencji ruchu do serwera i snapshotów pozy
 - autoryzacja kont;
 - przeszkody i kolizje areny.
 
+## [0.1.5] — Reguły statystyk i walki — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie testowalnych reguł domenowych dla statystyk, obrażeń, cooldownów, wymagań i losowania.
+
+### Zawartość
+
+- dodano `StatResolver` dla wartości bazowych, płaskich bonusów i bonusów procentowych;
+- dodano mitigację obrażeń, minimalne obrażenia i wynik zastosowania obrażeń;
+- dodano cooldowny z limitem redukcji i minimalnym czasem;
+- dodano sprawdzanie wymagań statystyk;
+- dodano deterministyczne RNG oparte o seed i indeks sekwencji;
+- dodano testy jednostkowe wszystkich powyższych reguł.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test runner Godota: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- konkretne klasy, bronie i skille;
+- statusy, żywioły i efekty;
+- sieciowe rozstrzyganie walki.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować lokalne uruchomienie dwóch klientów, pomiar synchronizacji i poprawki wynikające z testu runtime.
+Następny wpis powinien obejmować automatyczny atak miecza/kostura, jeden typ wroga i serwerowe rozstrzyganie trafień.

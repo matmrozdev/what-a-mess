@@ -6,6 +6,7 @@
 | T01 | IN_PROGRESS | Utworzono projekt Godot 4, katalogi klient/serwer/shared, README, CI, `.gitignore`, konwencję kodu oraz testy jednostkowe/integracyjne. Godot nie jest dostępny w środowisku, więc import i uruchomienie test runnera nie zostały jeszcze wykonane. |
 | T02 | IN_PROGRESS | Dodano wersjonowany kontrakt wiadomości, walidację handshake’u oraz adaptery transportu WebSocket dla klienta i serwera. Eksport web i test dwóch przeglądarek oczekują na Godot 4. |
 | T03 | IN_PROGRESS | Dodano reguły ruchu, autorytatywny serwis pozycji, scenę areny 3D, kamerę, placeholder gracza, sterowanie WASD oraz wymianę intencji/snapshotów przez WebSocket. Test dwóch klientów i kolizje runtime oczekują na uruchomienie Godot 4. |
+| T04 | IN_PROGRESS | Dodano resolver statystyk, obrażenia, cooldowny, wymagania i deterministyczne RNG wraz z testami jednostkowymi. Integracja z walką i przedmiotami oczekuje na kolejne zadania. |
 
 ## Blokery
 
