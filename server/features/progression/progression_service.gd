@@ -73,3 +73,15 @@ func choose_upgrade(account_id: String, upgrade_id: String) -> bool:
 
 func state_for(account_id: String) -> Dictionary:
 	return players.get(account_id, {}).duplicate(true)
+
+func reset_runtime(accounts: Array[String]) -> void:
+	session_xp = 0
+	for account_id in accounts:
+		if not players.has(account_id):
+			continue
+		players[account_id] = {
+			"level": 1,
+			"xp": 0,
+			"offers": [],
+			"selected_upgrades": []
+		}

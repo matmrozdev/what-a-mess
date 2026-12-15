@@ -22,6 +22,11 @@ func register_player(account_id: String, player_count: int, hp: float) -> void:
 func unregister_player(account_id: String) -> void:
 	players.erase(account_id)
 
+func reset_runtime() -> void:
+	players.clear()
+	tokens = 0
+	session_ended = false
+
 func down_player(account_id: String, now: float) -> bool:
 	if not players.has(account_id) or players[account_id]["state"] != DeathRules.STATE_ALIVE:
 		return false

@@ -62,6 +62,12 @@
 - `shared/features/world/forest_rules.gd` defines deterministic fence segment validation, HP damage, destruction, and reset data for future server-authoritative prop messages.
 - Fence visuals and collisions are removed locally when a segment reaches zero HP; networked destruction state and persistence remain outside this task.
 
+## Authored MVP combat assets
+
+- `assets/weapons/sword.svg` and `assets/weapons/staff.svg`: original 64×128 SVG silhouettes for the `sword` and `staff` families. Source: authored in-repository vector art; license/status: project-authored, `MVP_APPROVED_PENDING_ART_REVIEW`; import: load as a Godot SVG texture when replacing procedural meshes, with procedural fallback retained.
+- `assets/effects/melee_arc.svg`, `assets/effects/projectile.svg`, and `assets/effects/burst.svg`: original 128×128 SVG effect symbols. Source: authored in-repository vector art; license/status: project-authored, `MVP_APPROVED_PENDING_ART_REVIEW`; import: optional unshaded texture/effect source with procedural fallback retained.
+- `client/features/combat/combat_asset_registry.gd` maps every current weapon and skill ID to an authored source asset without changing combat rules. Missing or unknown IDs remain safe through the existing procedural visual fallback.
+
 ## Registry audit — 2026-12-15
 
 The current repository asset inventory is complete and classified as follows:
@@ -70,6 +76,7 @@ The current repository asset inventory is complete and classified as follows:
 |---|---|---|---|
 | `assets/concepts/visual-direction-v0.1.png` | Generated visual-direction concept, 1774×887 PNG | Built-in Codex/OpenAI image-generation tool; `CONCEPT_REVIEW` | No runtime reference; direction only |
 | `assets/concepts/character-roster-v0.2.png` | Generated player-roster concept, 1774×887 PNG | Built-in Codex/OpenAI image-generation tool; `CONCEPT_REVIEW` | No runtime reference; procedural character fallback remains authoritative |
+| `assets/concepts/ui-concept-v0.1.png` | Generated UI concept board, 1672×941 PNG | Built-in Codex/OpenAI image-generation tool; `CONCEPT_REVIEW` | No runtime reference; guides Godot HUD/inventory/equipment recreation |
 | `assets/weapons/sword.svg`, `assets/weapons/staff.svg` | Authored weapon silhouettes, SVG | In-repository project-authored; `MVP_APPROVED_PENDING_ART_REVIEW` | Referenced by `combat_asset_registry.gd`, with procedural fallback |
 | `assets/effects/melee_arc.svg`, `assets/effects/projectile.svg`, `assets/effects/burst.svg` | Authored combat effect symbols, SVG | In-repository project-authored; `MVP_APPROVED_PENDING_ART_REVIEW` | Referenced by current skill IDs, with procedural fallback |
 
@@ -77,6 +84,16 @@ The `.import` files beside generated concept PNGs are Godot import metadata, not
 
 Missing authored runtime groups are intentionally left to their focused queue rows: player characters (`T13-CHARACTER-ASSETS`), enemies (`T13-ENEMY-ASSETS`), forest environment (`T13-FOREST-ASSETS`), and optional VFX/audio slots (`T13-VFX-AUDIO-PLACEHOLDERS`). The current procedural implementations are documented fallbacks and were not modified by this audit.
 
+## Authored MVP enemy assets
+
+- `assets/enemies/mushroom.svg`, `wolf.svg`, `goblin.svg`, and `slime.svg`: original 128×128 family silhouettes covering the current enemy catalog. Source: authored in-repository vector art; license/status: project-authored, `MVP_APPROVED_PENDING_ART_REVIEW`; import: optional SVG texture source with existing procedural EnemyView fallback.
+- `client/features/enemies/enemy_asset_registry.gd` maps `mushroom`, `wolf`, `goblin`, and `slime` to the authored family assets. `normal`, `elite`, and `boss` variants intentionally share the family source while the existing client variant scale/accent rules preserve readability.
+
+## Authored MVP environment and event props
+
+- `assets/environment/PROP_REGISTRY.md` assigns stable presentation-only IDs to the ground, tree, bush, rock, fence, and shrine/portal sources, including import metadata, procedural fallbacks, and authority boundaries.
+- `ground_tile.svg`, `tree.svg`, `bush.svg`, `rock.svg`, `fence.svg`, and `shrine_portal.svg` are project-authored SVG sources with status `MVP_APPROVED_PENDING_ART_REVIEW`; missing or unknown IDs remain safe through the procedural forest fallback.
+- Fence segment HP/destruction/collision continues to follow `shared/features/world/forest_rules.gd`; shrine/portal event state and rewards remain server-authoritative. No prop asset infers gameplay state.
 
 ## Art review — 2026-12-15
 
@@ -92,3 +109,9 @@ The review follows [`docs/ASSET_POLICY.md`](ASSET_POLICY.md). The decision is ab
 | `*.import` metadata | `FALLBACK_ONLY` | Generated Godot import metadata is not authored media or independent provenance. It must not be approved separately; source review and runtime fallback rules apply to the corresponding source file. |
 
 No source was deleted, relicensed, or made runtime-authoritative by this review.
+
+## UI concept reference — 2026-12-15
+
+`assets/concepts/ui-concept-v0.1.png` is an original project UI mockup generated with the built-in Codex/OpenAI image-generation tool. It is retained as a direction reference only. The target composition contains a live top-down combat HUD on the left and an inventory/equipment overlay on the right, with forest-ink panels, warm paper details, gold progression accents, ember danger accents, blue information accents, rarity frames, item details, party frames, objective/timer, action bar, and reward toast.
+
+The image must not be cropped into the game, treated as a final UI texture, or used to invent item/gameplay data. Agents must reproduce the structure with Godot controls, `UiTokens`, server-authoritative presenters, and approved item/character assets. Its exact generated text is not a data contract.

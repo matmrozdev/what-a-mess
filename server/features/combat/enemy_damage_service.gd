@@ -18,6 +18,9 @@ func register_enemy(enemy_id: int, position: Vector3, damage: float, attack_rang
 func unregister_enemy(enemy_id: int) -> void:
 	enemies.erase(enemy_id)
 
+func reset_runtime() -> void:
+	enemies.clear()
+
 func set_enemy_position(enemy_id: int, position: Vector3) -> bool:
 	if not enemies.has(enemy_id):
 		return false

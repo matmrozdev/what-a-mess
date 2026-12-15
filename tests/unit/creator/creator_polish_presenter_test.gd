@@ -4,7 +4,9 @@ const Presenter = preload("res://client/features/creator/creator_polish_presente
 
 func run() -> Array[String]:
 	var classes: Array[String] = ["fighter", "ranger", "mage"]
-	var cosmetics: Array[String] = Presenter.DEFAULT_COSMETICS
+	var cosmetics: Array[String] = []
+	for cosmetic in Presenter.DEFAULT_COSMETICS:
+		cosmetics.append(str(cosmetic))
 	expect_equal(Presenter.normalize_choice("unknown", classes, "fighter"), "fighter", "invalid class falls back to the first valid choice")
 	expect_equal(Presenter.normalize_choice("red_cloak", cosmetics), "red_cloak", "valid cosmetic selection is preserved")
 	expect_equal(Presenter.selection_states("ranger", classes)["ranger"], "selected", "selected class is explicit")

@@ -88,6 +88,14 @@ func send_loot_pickup_intent(item_id: String) -> Error:
 		NetworkProtocol.build_loot_pickup_intent(item_id)
 	))
 
+func send_equip_intent(item_id: String) -> Error:
+	if socket == null or state != ConnectionState.Value.OPEN:
+		return ERR_UNAVAILABLE
+	client_tick += 1
+	return socket.send_text(NetworkProtocol.encode(
+		NetworkProtocol.build_equip_intent(item_id, client_tick)
+	))
+
 func _process_open_socket() -> void:
 	state = ConnectionState.Value.OPEN
 	if not hello_sent:

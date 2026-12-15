@@ -24,7 +24,8 @@ for smoke in \
 	res://tests/runtime/combat_impact_smoke.gd \
 	res://tests/runtime/creator_scene_smoke.gd \
 	res://tests/runtime/forest_map_smoke.gd \
-	res://tests/runtime/balance_fixture_smoke.gd; do
+	res://tests/runtime/balance_fixture_smoke.gd \
+	res://tests/runtime/authored_asset_import_smoke.gd; do
 	"${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script "${smoke}"
 done
 

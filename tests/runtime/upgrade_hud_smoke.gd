@@ -29,19 +29,24 @@ func _init() -> void:
 	if arena.local_level != 4 or arena.local_offers != ["swift", "fortify", "focus"]:
 		_fail("progression state stores upgrade offers")
 		return
-	if not arena.get_node("HUD/Offers").text.contains("1: swift") or not arena.get_node("HUD/Offers").text.contains("3: focus"):
-		_fail("upgrade offers are rendered with keyboard choices")
+	if not arena.get_node("HUD/Offers").text.contains("Press Tab to choose"):
+		_fail("upgrade offers expose the Tab upgrade panel")
 		return
-	if not arena.get_node("HUD/Stats").text.contains("Damage +15%") or not arena.get_node("HUD/Stats").text.contains("Max HP 125"):
-		_fail("authoritative upgrade stats are rendered")
+	if int(arena.local_stats.get("damage_percent", 0)) != 15 or int(arena.local_stats.get("max_hp", 0)) != 125:
+		_fail("authoritative upgrade stats are stored")
 		return
 
-	var choice := InputEventKey.new()
-	choice.pressed = true
-	choice.keycode = KEY_2
-	arena._unhandled_input(choice)
-	if transport.sent_upgrade_ids != ["fortify"]:
-		_fail("keyboard choice sends the selected upgrade")
+	var open_panel := InputEventKey.new()
+	open_panel.pressed = true
+	open_panel.keycode = KEY_TAB
+	arena._unhandled_input(open_panel)
+	if not arena.upgrade_panel.visible:
+		_fail("Tab opens the upgrade panel")
+		return
+
+	arena._on_upgrade_selected("fortify")
+	if transport.sent_upgrade_ids != ["fortify"] or arena.upgrade_panel.visible:
+		_fail("upgrade card sends the selected upgrade and closes the panel")
 		return
 
 	arena._on_message_received({"type": NetworkProtocol.MESSAGE_UPGRADE_RESULT, "accepted": true, "upgrade_id": "fortify"})

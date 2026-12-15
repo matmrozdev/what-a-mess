@@ -6,6 +6,7 @@ const ReactionRulesScript = preload("res://shared/features/effects/reaction_rule
 const RuneRulesScript = preload("res://shared/features/effects/rune_rules.gd")
 const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
 const EquipmentRulesScript = preload("res://shared/features/loot/equipment_rules.gd")
+const WeaponConditionRulesScript = preload("res://shared/features/loot/weapon_condition_rules.gd")
 const WeaponSkillRarityRulesScript = preload("res://shared/features/loot/weapon_skill_rarity_rules.gd")
 const MAX_RETAINED_REACTIONS := 16
 
@@ -34,6 +35,8 @@ func equip_weapon(player_id: int, item: Dictionary) -> Dictionary:
 		return {"accepted": false, "reason": "unknown_player"}
 	if not EquipmentRulesScript.is_valid_weapon(item):
 		return {"accepted": false, "reason": "invalid_weapon"}
+	if not WeaponConditionRulesScript.can_equip(str(item.get("condition", "pristine"))):
+		return {"accepted": false, "reason": "broken_item"}
 	if not WeaponSkillRarityRulesScript.is_valid_generated_skill(item):
 		return {"accepted": false, "reason": "invalid_weapon_skill"}
 	player_loadouts[player_id]["weapon"] = item.duplicate(true)
@@ -52,9 +55,22 @@ func equip_skill(player_id: int, skill_id: String) -> Dictionary:
 func loadout_for(player_id: int) -> Dictionary:
 	return player_loadouts.get(player_id, {}).duplicate(true)
 
+func restore_loadout(player_id: int, snapshot: Dictionary) -> bool:
+	if not last_attack_seconds.has(player_id) or snapshot.is_empty():
+		return false
+	player_loadouts[player_id] = snapshot.duplicate(true)
+	return true
+
 func unregister_enemy(enemy_id: int) -> void:
 	enemies.erase(enemy_id)
 	enemy_effects.erase(enemy_id)
+
+func reset_runtime() -> void:
+	enemies.clear()
+	enemy_effects.clear()
+	for player_id in last_attack_seconds:
+		last_attack_seconds[player_id] = -INF
+		last_attack_ticks[player_id] = -1
 
 func equip_rune(player_id: int, rune_id: String) -> Dictionary:
 	if not last_attack_seconds.has(player_id):

@@ -7,7 +7,7 @@ func run() -> Array[String]:
 	expect_equal(normalized["move_up"], "ArrowUp", "custom movement binding is preserved")
 	expect_equal(normalized["pause"], "Escape", "empty binding falls back safely")
 	expect_equal(normalized["revive"], "R", "missing binding uses the desktop default")
-	var conflict := Presenter.validate_rebind("revive", "w", normalized)
+	var conflict := Presenter.validate_rebind("revive", "ArrowUp", normalized)
 	expect_true(not conflict["ok"], "duplicate key is rejected case-insensitively")
 	expect_true(conflict["reason"].find("Move up") >= 0, "duplicate feedback identifies the conflicting action")
 	expect_true(Presenter.validate_rebind("revive", "T", normalized)["ok"], "unused key is accepted for review")

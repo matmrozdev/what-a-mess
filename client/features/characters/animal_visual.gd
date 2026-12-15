@@ -63,18 +63,29 @@ func set_class(next_class: String) -> bool:
 func set_animation(animation_name: String) -> bool:
 	if not CharacterVisualRulesScript.is_valid_animation(animation_name):
 		return false
+	if current_animation == animation_name:
+		return true
 	current_animation = animation_name
 	animation_time = 0.0
 	return true
 
 func play_attack() -> void:
-	set_animation("attack")
+	# An accepted hit is a new animation event even if the previous swing is still finishing.
+	current_animation = "attack"
+	animation_time = 0.0
 	if combat_visual != null:
 		combat_visual.play_skill(_class_skill())
 
 func play_skill(skill_id: String) -> void:
 	if combat_visual != null:
 		combat_visual.play_skill(skill_id)
+
+func face_direction(direction: Vector3) -> void:
+	var flat_direction := Vector3(direction.x, 0.0, direction.z)
+	if flat_direction.length_squared() <= 0.0001:
+		return
+	# The authored/procedural animal faces -Z in its local space.
+	rotation.y = atan2(-flat_direction.x, -flat_direction.z)
 
 func _process(delta: float) -> void:
 	if not _built:

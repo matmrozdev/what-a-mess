@@ -58,6 +58,8 @@ Keep labels short, use sentence case for normal copy, and reserve uppercase for 
 
 The generated files `assets/concepts/visual-direction-v0.1.png` and `assets/concepts/character-roster-v0.2.png` are `CONCEPT_REVIEW` references only. They establish the intended warm palette, rounded low-poly silhouettes, and top-down readability, but are not loaded by the game and are not final models or textures.
 
+The generated file `assets/concepts/ui-concept-v0.1.png` is the UI concept reference for the next implementation pass. It shows the target relationship between live combat HUD, inventory, equipment, rarity treatment, item details, party frames, objective/timer, action bar, and reward toast. It is not a runtime screen and its text/icons must be recreated with Godot controls and approved project assets rather than cropped into the game.
+
 Current procedural characters, forest props, enemy meshes, combat visuals, and UI controls remain valid fallbacks. An authored replacement must retain the existing IDs, hitbox/state contracts, server-authority boundaries, and browser/runtime smoke coverage described in the asset registry.
 
 ## Review checklist
@@ -85,3 +87,16 @@ Use these measurable gates before an asset is marked approved for runtime review
 ### Camera-thumbnail review set
 
 Every review packet should include small gameplay-camera thumbnails for: local player, ally, normal enemy, elite/boss enemy, sword, staff, common rusty item, rare item, and boss. Use the same camera, scale reference, background value, and lighting direction for all thumbnails. A thumbnail is evidence for review only; it does not approve the source asset for runtime.
+
+## UI concept implementation map
+
+Use `assets/concepts/ui-concept-v0.1.png` as a visual review target for the existing task IDs, without creating a parallel UI backlog:
+
+- `V03-HUD-SHELL`: recreate the top-left player block, top-center objective/timer, right-side party frames, bottom action bar, and bounded reward/loot toast with responsive desktop anchors.
+- `V04-HEALTH-BAR` and `V04-PLAYER-STATS-HUD`: use compact HP/XP bars, revive-token pips, state labels, and delayed damage treatment; preserve authoritative snapshots.
+- `V07-SKILL-BAR`: use icon-first action slots with key labels, cooldown rings, pressed/disabled states, and a consistent gold/ember/blue semantic treatment.
+- `V09-LOOT-ITEM-PRESENTATION` and `V09-ITEM-INVENTORY-UI`: recreate the rarity filter row, icon grid, selected item details card, condition bar, affix rows, skill/no-skill treatment, and pickup toast.
+- `V09-CHARACTER-EQUIPMENT`: recreate the character-centered equipment composition with weapon, rune, relic, and cosmetic sockets; use the approved character model when available and a safe silhouette fallback otherwise.
+- `V10-OBJECTIVES-HUD` and `V10-RUN-TIMER`: keep objective and elapsed time visible without competing with combat feedback.
+
+Concept review must compare screenshots at 1280×720 and 1920×1080, and must reject implementations that use plain debug labels, inconsistent panel geometry, color-only rarity, or a full-screen overlay that hides critical combat state.

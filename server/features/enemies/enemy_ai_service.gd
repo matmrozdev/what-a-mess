@@ -89,6 +89,12 @@ func unregister_enemy(enemy_id: int) -> void:
 	if enemies.is_empty():
 		update_cursor = 0
 
+func reset_runtime() -> void:
+	enemies.clear()
+	update_cursor = 0
+	tick_count = 0
+	last_update_count = 0
+
 func position_for(enemy_id: int) -> Vector3:
 	return enemies.get(enemy_id, {}).get("position", Vector3.ZERO)
 

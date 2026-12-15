@@ -38,7 +38,7 @@ fi
 
 echo "Web client: http://127.0.0.1:$HTTP_PORT/"
 echo "WebSocket server: ws://127.0.0.1:$GAME_PORT"
-echo "Open the client in two browser tabs, then press Space in one tab."
+echo "Open the client in two browser tabs; attacks automatically target the nearest living enemy."
 echo "Press Ctrl+C to stop both local servers."
 
 wait -n "$SERVER_PID" "$HTTP_PID"

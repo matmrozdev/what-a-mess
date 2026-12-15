@@ -10,12 +10,13 @@ const EffectHudPresenterScript = preload("res://client/features/effects/effect_h
 const PlayerStatsHudPresenterScript = preload("res://client/features/session/player_stats_hud_presenter.gd")
 const HealthBarPresenterScript = preload("res://client/features/session/health_bar_presenter.gd")
 const LevelUpChoicePresenterScript = preload("res://client/features/progression/level_up_choice_presenter.gd")
+const LevelUpChoicePanelScript = preload("res://client/features/progression/level_up_choice_panel.gd")
+const NetworkProtocol = preload("res://shared/features/network/protocol.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
 const MESSAGE_ENEMY_STATE := "enemy_state"
 const MESSAGE_INVENTORY_STATE := "inventory_state"
-const MESSAGE_PICKUP_RESULT := "pickup_result"
 const MESSAGE_EVENT_STATE := "event_state"
 
 var network_transport: WebSocketClientTransport
@@ -45,17 +46,40 @@ var effect_state: Dictionary = {}
 var effect_loadout: Dictionary = {}
 var inventory_panel: Node
 var equipment_panel: Node
+var upgrade_panel: Node
 
 func _ready() -> void:
 	_create_enemy_view(1, "mushroom", "normal", Vector3(4.0, 0.8, 0.0), 100.0, 100.0)
 	inventory_panel = InventoryPanelScript.new()
 	inventory_panel.name = "InventoryPanel"
 	inventory_panel.position = Vector2(980, 24)
+	inventory_panel.equip_requested.connect(_on_equip_requested)
 	$HUD.add_child(inventory_panel)
 	equipment_panel = EquipmentPanelScript.new()
 	equipment_panel.name = "EquipmentPanel"
 	equipment_panel.position = Vector2(980, 260)
 	$HUD.add_child(equipment_panel)
+	upgrade_panel = LevelUpChoicePanelScript.new()
+	upgrade_panel.name = "LevelUpChoicePanel"
+	upgrade_panel.set_anchors_preset(Control.PRESET_CENTER)
+	upgrade_panel.position = Vector2(-320, -125)
+	upgrade_panel.upgrade_selected.connect(_on_upgrade_selected)
+	$HUD.add_child(upgrade_panel)
+
+func nearest_attack_target(from_position: Vector3) -> int:
+	var nearest_id := -1
+	var nearest_distance := INF
+	for enemy_id in enemy_views:
+		var enemy: Node3D = enemy_views[enemy_id]
+		if enemy == null or not enemy.visible:
+			continue
+		if float(enemy.get("hp")) <= 0.0 or str(enemy.get("visual_state")) in ["dead", "despawned"]:
+			continue
+		var distance := from_position.distance_to(enemy.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_id = int(enemy_id)
+	return nearest_id
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -65,7 +89,7 @@ func _process(_delta: float) -> void:
 	state_name = str(connection_status.get("text", state_name))
 	$HUD/Status.text = "Connection: %s | Player: %s" % [state_name, str(local_player_id)]
 	$HUD/Progress.text = "Shared XP: %d" % local_xp
-	$HUD/Offers.text = LevelUpChoicePresenterScript.format_offers(local_level, local_offers, upgrade_feedback)
+	$HUD/Offers.text = LevelUpChoicePresenterScript.format_hud_hint(local_level, local_offers, upgrade_feedback, upgrade_panel != null and upgrade_panel.visible)
 	var health_snapshot := {"hp": local_hp, "max_hp": local_max_hp, "state": local_state, "tokens": local_tokens}
 	$HUD/Stats.text = PlayerStatsHudPresenterScript.format_snapshot(
 		{"level": local_level, "xp": local_xp, "class_id": str(local_stats.get("class_id", ""))},
@@ -86,19 +110,24 @@ func _process(_delta: float) -> void:
 	$HUD/Reward.text = reward_message if reward_message_seconds > 0.0 else ""
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo or network_transport == null:
+	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	var index := -1
-	if event.keycode == KEY_1:
-		index = 0
-	elif event.keycode == KEY_2:
-		index = 1
-	elif event.keycode == KEY_3:
-		index = 2
-	if index >= 0 and index < local_offers.size():
-		network_transport.send_upgrade_intent(local_offers[index])
+	if event.keycode == KEY_TAB:
+		if upgrade_panel != null and not local_offers.is_empty():
+			upgrade_panel.visible = not upgrade_panel.visible
+			get_viewport().set_input_as_handled()
+		return
+	if network_transport == null:
+		return
 	if event.keycode == KEY_E:
 		_send_nearest_loot_pickup()
+
+func _on_upgrade_selected(upgrade_id: String) -> void:
+	if network_transport == null or upgrade_id not in local_offers:
+		return
+	upgrade_feedback = "Upgrade pending..."
+	network_transport.send_upgrade_intent(upgrade_id)
+	upgrade_panel.visible = false
 
 func configure_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
@@ -118,10 +147,6 @@ func _on_message_received(message: Dictionary) -> void:
 			inventory_panel.handle_message(message)
 		if equipment_panel != null:
 			equipment_panel.handle_inventory_message(message)
-		return
-	if message_type == MESSAGE_PICKUP_RESULT:
-		if inventory_panel != null:
-			inventory_panel.handle_message(message)
 		return
 	if message_type == MESSAGE_EVENT_STATE:
 		_on_event_state(message)
@@ -145,20 +170,29 @@ func _on_message_received(message: Dictionary) -> void:
 		for offer in message.get("offers", []):
 			local_offers.append(str(offer))
 		local_stats = message.get("stats", {}).duplicate(true)
+		if upgrade_panel != null:
+			upgrade_panel.set_offers(local_level, local_offers)
 		return
 	if message_type == NetworkProtocol.MESSAGE_UPGRADE_RESULT:
 		upgrade_feedback = LevelUpChoicePresenterScript.feedback_for_result(message)
+		if upgrade_panel != null and not bool(message.get("accepted", false)) and not local_offers.is_empty():
+			upgrade_panel.visible = true
 		return
 	if message_type == NetworkProtocol.MESSAGE_LOOT_SPAWN:
 		loot_items[str(message.get("item_id", ""))] = message
 		return
 	if message_type == NetworkProtocol.MESSAGE_LOOT_PICKUP_RESULT:
+		if inventory_panel != null:
+			inventory_panel.handle_message(message)
 		if bool(message.get("accepted", false)):
 			loot_items.erase(str(message.get("item_id", "")))
-			var loot: Dictionary = message.get("item", {})
-			if inventory_panel != null and not loot.is_empty():
-				inventory_panel.add_item(loot)
-				inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
+		return
+	if message_type == NetworkProtocol.MESSAGE_LOOT_DESPAWN:
+		loot_items.erase(str(message.get("item_id", "")))
+		return
+	if message_type == NetworkProtocol.MESSAGE_EQUIP_RESULT:
+		if inventory_panel != null:
+			inventory_panel.show_pickup_feedback("Equipped" if bool(message.get("accepted", false)) else "Equip unavailable: %s" % str(message.get("reason", "rejected")))
 		return
 	if message_type == NetworkProtocol.MESSAGE_PLAYER_STATE and str(message.get("account_id", "")) == network_transport.local_account_id:
 		_update_effect_snapshot_from_message(message)
@@ -218,6 +252,11 @@ func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 func _on_attack_result(message: Dictionary) -> void:
 	if not bool(message.get("accepted", false)):
 		return
+	var attacker_id := int(message.get("attacker_id", -1))
+	if attacker_id == local_player_id:
+		$Player.visual.play_attack()
+	elif remote_players.has(attacker_id):
+		remote_players[attacker_id].play_attack()
 	if bool(message.get("defeated", false)):
 		_show_defeat_reward(message)
 	var enemy_id := int(message.get("enemy_id", 1))
@@ -276,6 +315,10 @@ func _send_nearest_loot_pickup() -> void:
 			nearest_id = str(item_id)
 	if not nearest_id.is_empty() and nearest_distance <= 3.0:
 		network_transport.send_loot_pickup_intent(nearest_id)
+
+func _on_equip_requested(item_id: String) -> void:
+	if network_transport != null:
+		network_transport.send_equip_intent(item_id)
 
 func _on_enemy_spawn(message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))

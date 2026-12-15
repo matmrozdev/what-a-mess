@@ -60,3 +60,10 @@ The first prototype uses a limited stat set: STR, DEX, INT, VIT, HP, physical/ma
 - final XP, spawn, and boss curves;
 - formal privacy policy and data retention;
 - public name and trademark verification.
+
+## Visual asset decisions
+
+- MVP selectable animals are fox, wild boar, deer, and badger. Species selection is cosmetic and does not change class, stats, or server hitbox.
+- MVP runtime presentation uses procedural low-poly Godot models with shared proportions and animation state names. Authored `.glb` models may replace them later without changing gameplay contracts.
+- Weapon families and skill effects are presentation-layer assets keyed by existing IDs. Server-side combat remains authoritative for damage, cooldowns, and loot results.
+- Class identity is independent from animal choice: fighter, ranger, and mage can use any selectable animal.

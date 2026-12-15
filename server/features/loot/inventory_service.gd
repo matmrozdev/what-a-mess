@@ -1,6 +1,9 @@
 extends RefCounted
 class_name InventoryService
 
+const EquipmentRules = preload("res://shared/features/loot/equipment_rules.gd")
+const WeaponConditionRules = preload("res://shared/features/loot/weapon_condition_rules.gd")
+
 var capacities: Dictionary = {}
 var inventories: Dictionary = {}
 var world_items: Dictionary = {}
@@ -103,7 +106,7 @@ func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
 		"accepted": true,
 		"item_id": item_id,
 		"item": world_item["item"].duplicate(true),
-		"inventory": inventory_for(account_id)
+		"inventory": snapshot_for(account_id)
 	}
 	collected_items[item_id] = account_id
 	_remember_pickup_result(cache_key, result)
@@ -123,11 +126,44 @@ func cleanup_expired(now: float) -> Array[String]:
 func world_item_for(item_id: String) -> Dictionary:
 	return world_items.get(item_id, {}).duplicate(true)
 
+func item_for(account_id: String, item_id: String) -> Dictionary:
+	if not inventories.has(account_id) or item_id not in inventories[account_id]:
+		return {}
+	return item_catalog.get(item_id, {}).duplicate(true)
+
+func validate_equip(account_id: String, item_id: String) -> Dictionary:
+	var item := item_for(account_id, item_id)
+	if item.is_empty():
+		return {"accepted": false, "reason": "item_not_owned"}
+	if not EquipmentRules.is_valid_weapon(item):
+		return {"accepted": false, "reason": "not_equippable"}
+	if not WeaponConditionRules.can_equip(str(item.get("condition", "pristine"))):
+		return {"accepted": false, "reason": "broken_item"}
+	return {"accepted": true, "item": item}
+
+func equip_item(account_id: String, item_id: String) -> Dictionary:
+	var validation := validate_equip(account_id, item_id)
+	if not bool(validation.get("accepted", false)):
+		return validation
+	for owned_id in inventories[account_id]:
+		if item_catalog.has(owned_id):
+			var owned: Dictionary = item_catalog[owned_id]
+			if EquipmentRules.is_valid_weapon(owned):
+				owned["equipped"] = str(owned_id) == item_id
+				item_catalog[owned_id] = owned
+	return {"accepted": true, "item_id": item_id, "inventory": snapshot_for(account_id)}
+
 func inventory_for(account_id: String) -> Dictionary:
 	return {
 		"items": inventories.get(account_id, []).duplicate(),
 		"capacity": int(capacities.get(account_id, 0))
 	}
+
+func reset_world_runtime() -> void:
+	world_items.clear()
+	pickup_results.clear()
+	pickup_result_order.clear()
+	collected_items.clear()
 
 func _pickup_cache_key(item_id: String, account_id: String) -> String:
 	return "%s|%s" % [item_id, account_id]

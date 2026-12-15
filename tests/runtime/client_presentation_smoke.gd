@@ -22,6 +22,19 @@ func _process(delta: float) -> bool:
 			push_error("presentation smoke did not connect player attack to CombatVisual")
 			quit(1)
 			return true
+		var visual: Node = arena.get_node("Player").visual
+		visual.set_animation("walk")
+		var initial_leg_rotation: float = float(visual.get_node("left_leg").rotation.z)
+		visual._process(0.1)
+		if is_equal_approx(visual.get_node("left_leg").rotation.z, initial_leg_rotation):
+			push_error("presentation smoke did not advance the walking leg animation")
+			quit(1)
+			return true
+		arena.get_node("Player").visual.face_direction(Vector3.RIGHT)
+		if not is_equal_approx(arena.get_node("Player").visual.rotation.y, -PI / 2.0):
+			push_error("presentation smoke did not rotate player toward movement direction")
+			quit(1)
+			return true
 		arena._on_message_received({
 			"type": "enemy_spawn",
 			"enemy_id": 9,
@@ -33,6 +46,17 @@ func _process(delta: float) -> bool:
 		})
 		if arena.enemy_views[9].displayed_health_ratio() != 1.0:
 			push_error("presentation smoke did not initialize enemy health bar")
+			quit(1)
+			return true
+		var enemy_view: Node = arena.enemy_views[9]
+		enemy_view.set_snapshot(Vector3(4.0, 0.8, 2.0), 40.0, 40.0, "alive")
+		if enemy_view.current_animation != "walk" or is_equal_approx(enemy_view.rotation.y, 0.0):
+			push_error("presentation smoke did not animate and rotate a moving enemy")
+			quit(1)
+			return true
+		enemy_view.play_attack()
+		if enemy_view.current_animation != "attack":
+			push_error("presentation smoke did not start enemy attack animation")
 			quit(1)
 			return true
 		var snapshot: Dictionary = arena.enemy_views[9].presentation_snapshot()

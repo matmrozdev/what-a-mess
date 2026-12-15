@@ -17,6 +17,9 @@ func run() -> Array[String]:
 	var reward := NetworkProtocolScript.build_attack_result({"accepted": true, "defeated": true, "xp_gained": 25, "reward": {"xp_gained": 25}})
 	var loot_spawn := NetworkProtocolScript.build_loot_spawn("loot-1", {"name": "Miecz"}, "friend-1", Vector3(1.0, 0.0, 2.0))
 	var pickup := NetworkProtocolScript.build_loot_pickup_intent("loot-1")
+	var loot_despawn := NetworkProtocolScript.build_loot_despawn("loot-1")
+	var equip := NetworkProtocolScript.build_equip_intent("loot-1", 4)
+	var equip_result := NetworkProtocolScript.build_equip_result({"accepted": true, "item_id": "loot-1"})
 	var inventory := NetworkProtocolScript.build_inventory_state("friend-1", {"items": ["loot-1"], "capacity": 24})
 
 	expect_equal(decoded["type"], NetworkProtocolScript.MESSAGE_HELLO, "hello message type")
@@ -35,6 +38,9 @@ func run() -> Array[String]:
 	expect_equal(reward["reward"]["xp_gained"], 25, "attack result carries authoritative reward XP")
 	expect_equal(loot_spawn["type"], NetworkProtocolScript.MESSAGE_LOOT_SPAWN, "loot spawn has network type")
 	expect_equal(pickup["item_id"], "loot-1", "pickup intent carries item id")
+	expect_equal(loot_despawn["type"], NetworkProtocolScript.MESSAGE_LOOT_DESPAWN, "loot despawn has network type")
+	expect_equal(equip["client_tick"], 4, "equip intent carries client tick")
+	expect_true(equip_result["accepted"], "equip result carries authoritative acceptance")
 	expect_equal(inventory["items"].size(), 1, "inventory state carries items")
-	expect_equal(NetworkProtocolScript.decode("not-json"), {}, "invalid JSON is rejected")
+	expect_equal(NetworkProtocolScript.decode("[]"), {}, "non-object JSON payload is rejected")
 	return failures

@@ -16,6 +16,7 @@ func run() -> Array[String]:
 	var owner_retry := service.try_pick_up("item-1", "friend-1", 1.1)
 	expect_true(owner_retry["accepted"], "same account retry returns cached pickup success")
 	expect_equal(owner_retry["inventory"], owner_pickup["inventory"], "pickup retry returns original inventory state")
+	expect_equal(owner_retry["inventory"]["items"].size(), 1, "pickup retry keeps one authoritative item record")
 	expect_equal(duplicate_pickup["reason"], "already_collected", "other-account retry has a stable rejection reason")
 
 	service.register_player("friend-equip", 2)
@@ -45,6 +46,9 @@ func run() -> Array[String]:
 		"affixes": []
 	}, "friend-equip", 0.0)
 	service.try_pick_up("broken-equip", "friend-equip", 1.0)
+	var broken_validation := service.validate_equip("friend-equip", "broken-equip")
+	expect_true(not broken_validation["accepted"], "inventory validation rejects a broken owned weapon before mutation")
+	expect_equal(broken_validation["reason"], "broken_item", "inventory validation exposes the stable broken-item reason")
 	var rejected_broken := service.equip_item("friend-equip", "broken-equip")
 	expect_true(not rejected_broken["accepted"], "broken weapon equip is rejected")
 	expect_equal(rejected_broken["reason"], "broken_item", "broken weapon has a stable rejection reason")

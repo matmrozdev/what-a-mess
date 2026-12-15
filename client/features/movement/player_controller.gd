@@ -6,8 +6,10 @@ const AnimalVisualScript = preload("res://client/features/characters/animal_visu
 @export var speed := MovementRules.DEFAULT_SPEED
 @export var gravity := 20.0
 
+const AUTO_ATTACK_REQUEST_INTERVAL := 0.15
+
 var network_transport: WebSocketClientTransport
-var attack_was_pressed := false
+var auto_attack_elapsed := AUTO_ATTACK_REQUEST_INTERVAL
 var visual: AnimalVisual
 
 func _ready() -> void:
@@ -28,13 +30,15 @@ func _physics_process(delta: float) -> void:
 	)
 	if network_transport != null:
 		network_transport.send_movement_intent(input_vector)
+		var target_id := _nearest_attack_target()
+		if input_vector.length_squared() > 0.01:
+			visual.face_direction(MovementRules.velocity_from_intent(input_vector, 1.0))
 		if visual.current_animation not in ["attack", "downed", "dead"]:
 			visual.set_animation("walk" if input_vector.length_squared() > 0.01 else "idle")
-		var attack_pressed := Input.is_key_pressed(KEY_SPACE)
-		if attack_pressed and not attack_was_pressed:
-			network_transport.send_attack_intent(1, WeaponRules.FAMILY_SWORD)
-			visual.play_attack()
-		attack_was_pressed = attack_pressed
+		auto_attack_elapsed += delta
+		if auto_attack_elapsed >= AUTO_ATTACK_REQUEST_INTERVAL and target_id >= 0:
+			network_transport.send_attack_intent(target_id, WeaponRules.FAMILY_SWORD)
+			auto_attack_elapsed = 0.0
 		return
 	var horizontal_velocity := MovementRules.velocity_from_intent(input_vector, speed)
 	velocity.x = horizontal_velocity.x
@@ -45,7 +49,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 	global_position = MovementRules.clamp_to_arena(global_position)
+	if input_vector.length_squared() > 0.01:
+		visual.face_direction(MovementRules.velocity_from_intent(input_vector, 1.0))
 	visual.set_animation("walk" if input_vector.length_squared() > 0.01 else "idle")
+
+func _nearest_attack_target() -> int:
+	var arena := get_parent()
+	if arena == null or not arena.has_method("nearest_attack_target"):
+		return -1
+	return int(arena.nearest_attack_target(global_position))
 
 func _environment_or_default(variable_name: String, fallback: String) -> String:
 	var value := OS.get_environment(variable_name)

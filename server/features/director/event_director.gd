@@ -52,3 +52,7 @@ func update(now: float) -> String:
 		active_event["failed"] = true
 		return "failed"
 	return "active"
+
+func reset_runtime() -> void:
+	active_event.clear()
+	player_count = 1

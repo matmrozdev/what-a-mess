@@ -1,0 +1,35 @@
+extends TestCase
+
+const CombatServiceScript = preload("res://server/features/combat/combat_service.gd")
+const ProgressionServiceScript = preload("res://server/features/progression/progression_service.gd")
+const InventoryServiceScript = preload("res://server/features/loot/inventory_service.gd")
+const EventDirectorScript = preload("res://server/features/director/event_director.gd")
+const RunResetServiceScript = preload("res://server/features/session/run_reset_service.gd")
+
+func run() -> Array[String]:
+	var combat := CombatServiceScript.new()
+	combat.register_player(1)
+	combat.register_enemy(9, 100.0)
+	var progression := ProgressionServiceScript.new(20261216)
+	progression.register_player("friend-1")
+	progression.grant_shared_xp(500)
+	var inventory := InventoryServiceScript.new()
+	inventory.register_player("friend-1")
+	inventory.spawn_item("world-loot", {"name": "Dropped Sword"}, "friend-1", 0.0)
+	var director := EventDirectorScript.new()
+	director.start_event("shrine_defense", 0.0)
+	var reset := RunResetServiceScript.new()
+	var result := reset.reset_run(combat, progression, inventory, director, ["friend-1"])
+	var second_reset := reset.reset_run(combat, progression, inventory, director, ["friend-1"])
+
+	expect_true(result["accepted"], "runtime reset is accepted")
+	expect_equal(result["state"], "lobby", "reset returns the run to lobby state")
+	expect_equal(combat.state_for(9), {}, "reset removes active enemy combat state")
+	expect_equal(progression.snapshot_for("friend-1")["xp"], 0, "reset clears runtime XP")
+	expect_equal(progression.snapshot_for("friend-1")["level"], 1, "reset clears runtime level")
+	expect_equal(inventory.world_item_for("world-loot"), {}, "reset removes world loot")
+	expect_true(director.active_event.is_empty(), "reset clears active director event")
+	expect_true(second_reset["accepted"], "repeating reset remains idempotently accepted")
+	combat.register_player(1)
+	expect_true(combat.try_basic_attack(1, 9, "sword", {}, 0.0).get("accepted", false) == false, "reset keeps player attack authority registered without stale enemy")
+	return failures

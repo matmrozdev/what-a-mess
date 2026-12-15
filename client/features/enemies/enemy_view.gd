@@ -34,6 +34,10 @@ var _damage_feedback_time := 0.0
 var _damage_feedback_duration := 0.45
 var _telegraph_time := 0.0
 var _telegraph_duration := 0.0
+var current_animation := "idle"
+var animation_time := 0.0
+var _legs: Array[MeshInstance3D] = []
+var _eyes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_build_model()
@@ -54,17 +58,25 @@ func configure(id: int, enemy_family: String, enemy_variant: String, current_hp:
 
 func set_snapshot(snapshot_position: Vector3, current_hp: float, maximum_hp: float, state := "alive") -> void:
 	var previous_hp := hp
+	var movement_delta := snapshot_position - global_position
 	global_position = snapshot_position
 	_base_position = snapshot_position
 	hp = maxf(current_hp, 0.0)
 	max_hp = maxf(maximum_hp, 1.0)
 	visual_state = state
+	if movement_delta.length_squared() > 0.0004:
+		face_direction(movement_delta)
+		if state not in ["attacking", "telegraph", "dead", "despawned"]:
+			_set_animation("walk")
+	elif state == "alive" and current_animation not in ["attack", "dead"]:
+		_set_animation("idle")
 	_update_health_bar()
 	if hp < previous_hp and visual_state not in ["dead", "despawned"]:
 		show_damage_delta(previous_hp - hp)
 	if state == "dead" or state == "despawned":
 		play_death()
 	elif state in ["attacking", "telegraph"]:
+		play_attack()
 		play_telegraph()
 	elif visible:
 		visual_state = "alive"
@@ -75,6 +87,11 @@ func play_hit() -> void:
 	reaction = "hit"
 	reaction_time = 0.0
 	reaction_duration = 0.22
+
+func play_attack() -> void:
+	if current_animation != "attack":
+		_set_animation("attack")
+	visual_state = "attacking"
 
 func show_damage_delta(amount: float) -> void:
 	if amount <= 0.0:
@@ -140,6 +157,8 @@ func presentation_snapshot() -> Dictionary:
 	}
 
 func _process(delta: float) -> void:
+	animation_time += delta
+	_animate_body()
 	if _damage_label != null and _damage_feedback_time < _damage_feedback_duration:
 		_damage_feedback_time += delta
 		var damage_phase := clampf(_damage_feedback_time / _damage_feedback_duration, 0.0, 1.0)
@@ -195,6 +214,7 @@ func _build_model() -> void:
 	_material.roughness = 0.85
 	_mesh_instance.material_override = _material
 	add_child(_mesh_instance)
+	_build_detail_parts()
 	_accent_mesh = MeshInstance3D.new()
 	_accent_mesh.name = "EnemyAccent"
 	_accent_material = StandardMaterial3D.new()
@@ -206,6 +226,63 @@ func _build_model() -> void:
 	_build_presentation_markers()
 	_apply_family_visual()
 	_update_variant_label()
+
+func _build_detail_parts() -> void:
+	for side in [-1.0, 1.0]:
+		var leg := MeshInstance3D.new()
+		leg.name = "Leg%s" % ("L" if side < 0.0 else "R")
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.13
+		leg_mesh.height = 0.7
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.32, -0.62, 0.0)
+		leg.material_override = _material
+		add_child(leg)
+		_legs.append(leg)
+		var eye := MeshInstance3D.new()
+		eye.name = "Eye%s" % ("L" if side < 0.0 else "R")
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.08
+		eye_mesh.height = 0.16
+		eye.mesh = eye_mesh
+		var eye_material := StandardMaterial3D.new()
+		eye_material.albedo_color = Color("#17252a")
+		eye.material_override = eye_material
+		eye.position = Vector3(side * 0.22, 0.28, -0.68)
+		add_child(eye)
+		_eyes.append(eye)
+
+func _animate_body() -> void:
+	if _legs.is_empty() or _mesh_instance == null:
+		return
+	var walk_wave := sin(animation_time * 8.0)
+	match current_animation:
+		"walk":
+			_legs[0].rotation.x = walk_wave * 0.42
+			_legs[1].rotation.x = -walk_wave * 0.42
+			_mesh_instance.position.y = abs(sin(animation_time * 8.0)) * 0.035
+		"attack":
+			_legs[0].rotation.x = 0.0
+			_legs[1].rotation.x = 0.0
+			_mesh_instance.rotation.y = sin(clampf(animation_time / 0.42, 0.0, 1.0) * PI) * 0.18
+			if animation_time > 0.48:
+				_set_animation("idle")
+		"idle":
+			_legs[0].rotation.x = 0.0
+			_legs[1].rotation.x = 0.0
+			_mesh_instance.position.y = sin(animation_time * 2.0) * 0.02
+
+func _set_animation(animation_name: String) -> void:
+	if current_animation == animation_name:
+		return
+	current_animation = animation_name
+	animation_time = 0.0
+
+func face_direction(direction: Vector3) -> void:
+	var flat_direction := Vector3(direction.x, 0.0, direction.z)
+	if flat_direction.length_squared() <= 0.0001:
+		return
+	rotation.y = atan2(-flat_direction.x, -flat_direction.z)
 
 func _apply_family_visual() -> void:
 	if _mesh_instance == null:

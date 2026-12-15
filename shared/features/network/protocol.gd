@@ -19,8 +19,11 @@ const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
 const MESSAGE_ENEMY_STATE := "enemy_state"
 const MESSAGE_LOOT_SPAWN := "loot_spawn"
+const MESSAGE_LOOT_DESPAWN := "loot_despawn"
 const MESSAGE_LOOT_PICKUP_INTENT := "loot_pickup_intent"
 const MESSAGE_LOOT_PICKUP_RESULT := "loot_pickup_result"
+const MESSAGE_EQUIP_INTENT := "equip_intent"
+const MESSAGE_EQUIP_RESULT := "equip_result"
 const MESSAGE_INVENTORY_STATE := "inventory_state"
 const MESSAGE_EVENT_STATE := "event_state"
 
@@ -155,6 +158,17 @@ static func build_loot_pickup_intent(item_id: String) -> Dictionary:
 static func build_loot_pickup_result(result: Dictionary) -> Dictionary:
 	var message := result.duplicate(true)
 	message["type"] = MESSAGE_LOOT_PICKUP_RESULT
+	return message
+
+static func build_loot_despawn(item_id: String, reason := "picked_up") -> Dictionary:
+	return {"type": MESSAGE_LOOT_DESPAWN, "item_id": item_id, "reason": reason}
+
+static func build_equip_intent(item_id: String, client_tick: int) -> Dictionary:
+	return {"type": MESSAGE_EQUIP_INTENT, "item_id": item_id, "client_tick": client_tick}
+
+static func build_equip_result(result: Dictionary) -> Dictionary:
+	var message := result.duplicate(true)
+	message["type"] = MESSAGE_EQUIP_RESULT
 	return message
 
 static func build_inventory_state(account_id: String, inventory: Dictionary) -> Dictionary:

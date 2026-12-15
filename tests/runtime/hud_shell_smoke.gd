@@ -26,6 +26,10 @@ func _process(_delta: float) -> bool:
 		push_error("HUD shell changed the existing authoritative status label")
 		quit(1)
 		return true
+	if hud.get_node("Inventory").visible:
+		push_error("HUD shell left the legacy inventory label visible beside the inventory widget")
+		quit(1)
+		return true
 	print("HUD shell accepted")
 	quit(0)
 	return true

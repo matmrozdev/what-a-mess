@@ -11,4 +11,4 @@ static func prompt(local_state: String, tokens: int, downed_teammates: int) -> S
 		if safe_tokens > 0:
 			return "R revive teammate (%d token%s)" % [safe_tokens, "" if safe_tokens == 1 else "s"]
 		return "Teammate down — no revive tokens remain"
-	return "WASD move  |  Space attack  |  1/2/3 choose upgrade"
+	return "WASD move  |  Auto attack nearest enemy  |  Tab upgrades"

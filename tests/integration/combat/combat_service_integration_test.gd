@@ -27,6 +27,15 @@ func run() -> Array[String]:
 	expect_equal(blocked_hit["reason"], "cooldown", "cooldown rejection reason")
 	expect_true(second_hit["accepted"], "attack is accepted after cooldown")
 	expect_approx(boosted_hit["damage"], 27.5, "damage upgrade affects server damage")
+	var staff_combat := CombatServiceScript.new()
+	staff_combat.register_player(1)
+	staff_combat.register_enemy(11, 100.0, 0.0)
+	var staff_hit := staff_combat.try_basic_attack(
+		1, 11, WeaponRulesScript.FAMILY_STAFF, {"intelligence": 10}, 0.0
+	)
+	expect_true(staff_hit["accepted"], "staff attack is accepted")
+	expect_equal(staff_hit["skill_id"], "fire_bolt", "staff attack resolves the staff default skill")
+	expect_approx(staff_hit["damage"], 25.5, "server calculates staff damage")
 
 	var far_combat := CombatServiceScript.new()
 	far_combat.register_player(1)
@@ -99,4 +108,15 @@ func run() -> Array[String]:
 	})
 	expect_true(not invalid_weapon["accepted"], "server rejects a skill rarity incompatible with weapon rarity")
 	expect_equal(invalid_weapon["reason"], "invalid_weapon_skill", "invalid weapon skill has a stable reason")
+	var broken_combat := CombatServiceScript.new()
+	broken_combat.register_player(4)
+	var broken_weapon := broken_combat.equip_weapon(4, {
+		"id": "sword-broken", "family": "sword", "condition": "broken", "durability": 0
+	})
+	expect_true(not broken_weapon["accepted"], "server rejects a broken weapon before loadout mutation")
+	expect_equal(broken_weapon["reason"], "broken_item", "broken weapon has a stable rejection reason")
+	expect_true(broken_combat.loadout_for(4)["weapon"].is_empty(), "broken weapon cannot replace the current loadout")
+	var rollback_snapshot := equipment_combat.loadout_for(2)
+	expect_true(equipment_combat.restore_loadout(2, rollback_snapshot), "server can restore a previous loadout snapshot")
+	expect_equal(equipment_combat.loadout_for(2), rollback_snapshot, "loadout rollback preserves the full previous snapshot")
 	return failures

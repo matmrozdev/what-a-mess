@@ -21,10 +21,10 @@ func run() -> Array[String]:
 
 	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
 	if file != null:
-		file.store_string("{not valid json")
+		file.store_string(JSON.stringify({"schema_version": 999, "accounts": [], "sessions": []}))
 		file.close()
 		var corrupted_process = PersistenceServiceScript.new(TEST_PATH)
-		expect_equal(corrupted_process.load_account_snapshot("player-1"), {}, "corrupt state fails closed")
+		expect_equal(corrupted_process.load_account_snapshot("player-1"), {}, "unsupported state schema fails closed")
 	else:
 		push_warning("Skipping corrupt-file persistence assertion because the test file could not be opened")
 	_cleanup()

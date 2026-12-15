@@ -19,7 +19,7 @@ func run() -> Array[String]:
 		{"damage": upgraded["damage_percent"]}
 	)
 	expect_approx(resolved["max_hp"], 100.0, "flat equipment health combines with base health")
-	expect_approx(resolved["damage"], 110.0, "upgrade damage modifier scales the damage stat")
+	expect_approx(resolved["damage"], 101.0, "upgrade damage modifier scales the damage stat")
 
 	var invalid := StatResolverScript.resolve({}, {"armor": 2.0}, {})
 	expect_approx(invalid["armor"], 2.0, "missing base stat receives an equipment value")

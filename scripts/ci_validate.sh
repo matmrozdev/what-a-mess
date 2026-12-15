@@ -30,6 +30,8 @@ check_static() {
 	for script in scripts/*.sh; do
 		bash -n "${script}"
 	done
+	bash tests/unit/tooling/local_dev_diagnostics_test.sh
+	bash tests/unit/tooling/test_script_user_dir_test.sh
 }
 
 check_godot() {

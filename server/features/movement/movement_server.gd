@@ -15,6 +15,7 @@ const ScalingRulesScript = preload("res://shared/features/scaling/scaling_rules.
 const EnemyAiServiceScript = preload("res://server/features/enemies/enemy_ai_service.gd")
 const PersistenceServiceScript = preload("res://server/features/persistence/persistence_service.gd")
 const EventDirectorScript = preload("res://server/features/director/event_director.gd")
+const RunResetServiceScript = preload("res://server/features/session/run_reset_service.gd")
 
 @export var port := 8080
 
@@ -38,9 +39,28 @@ var spawn_director := SpawnDirectorScript.new(1)
 var next_enemy_id := 2
 var enemy_ai_service := EnemyAiServiceScript.new()
 var enemy_metadata: Dictionary = {}
+var enemy_animation_states: Dictionary = {}
 var persistence_service: RefCounted
 var event_director := EventDirectorScript.new()
+var run_reset_service := RunResetServiceScript.new()
 var last_event_status := "idle"
+
+func reset_runtime_run(account_ids: Array[String] = []) -> Dictionary:
+	var result := run_reset_service.reset_run(
+		combat_service, progression_service, inventory_service, event_director, account_ids
+	)
+	enemy_ai_service.reset_runtime()
+	enemy_damage_service.reset_runtime()
+	revive_service.reset_runtime()
+	defeated_enemies.clear()
+	enemy_metadata.clear()
+	enemy_animation_states.clear()
+	disconnected_positions.clear()
+	disconnected_stats.clear()
+	disconnected_at.clear()
+	last_event_status = "idle"
+	next_enemy_id = 2
+	return result
 
 func configure_persistence(path: String) -> void:
 	if path.is_empty():
@@ -58,7 +78,7 @@ func _ready() -> void:
 	transport.peer_ready.connect(_on_peer_ready)
 	transport.message_received.connect(_on_message_received)
 	transport.peer_closed.connect(_on_peer_closed)
-	_register_runtime_enemy(1, "mushroom", "normal", Vector3(4.0, 1.0, 0.0), 100.0, 12.0)
+	_register_runtime_enemy(1, "mushroom", "normal", spawn_director.spawn_position(1), 100.0, 12.0)
 	var result := transport.start(port)
 	if result != OK:
 		push_error("Unable to start movement server: %s" % result)
@@ -77,14 +97,19 @@ func _process(_delta: float) -> void:
 	spawn_director.tick(_delta)
 	if server_tick % 60 == 0:
 		_spawn_director_enemies()
+		_cleanup_expired_loot(now_seconds)
 	revive_service.update(now_seconds)
 	for ai_event in enemy_ai_service.tick(movement_service.player_positions, _delta, now_seconds, enemy_damage_service):
+		if str(ai_event.get("type", "")) == "attack":
+			enemy_animation_states[int(ai_event.get("enemy_id", -1))] = "attacking"
 		if ai_event.get("type", "") != "attack":
 			continue
 		var peer_id := int(ai_event["player_id"])
 		var account_id := str(peer_accounts.get(peer_id, ""))
 		if not account_id.is_empty():
 			revive_service.apply_damage(account_id, float(ai_event["damage"]), now_seconds)
+	if server_tick % 3 == 0:
+		_broadcast_enemy_states()
 	for destination_peer_id in transport.handshaken_peer_ids:
 		for player_id in movement_service.player_ids():
 			var snapshot := NetworkProtocol.build_position_snapshot(
@@ -93,6 +118,10 @@ func _process(_delta: float) -> void:
 			transport.send_to_peer(destination_peer_id, snapshot)
 	if server_tick % 30 == 0:
 		_broadcast_player_states()
+
+func _cleanup_expired_loot(now_seconds: float) -> void:
+	for item_id in inventory_service.cleanup_expired(now_seconds):
+		_broadcast_message(NetworkProtocol.build_loot_despawn(item_id, "expired"), -1)
 
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	var handshake: Dictionary = _handshake
@@ -130,7 +159,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	disconnected_stats.erase(account_id)
 	disconnected_at.erase(account_id)
 	_send_progression_state(peer_id, account_id)
-	transport.send_to_peer(peer_id, NetworkProtocol.build_inventory_state(account_id, inventory_service.inventory_for(account_id)))
+	transport.send_to_peer(peer_id, NetworkProtocol.build_inventory_state(account_id, inventory_service.snapshot_for(account_id)))
 	_send_enemy_spawns(peer_id)
 	if not event_director.active_event.is_empty():
 		transport.send_to_peer(peer_id, NetworkProtocol.build_event_state(event_director.active_event, last_event_status))
@@ -146,6 +175,15 @@ func start_director_event(event_type: String, duration := 60.0, base_reward := 1
 func complete_director_event() -> bool:
 	if not event_director.complete_event():
 		return false
+	var reward: Dictionary = event_director.claim_reward()
+	if not reward.is_empty():
+		progression_service.grant_shared_xp(int(reward.get("xp", 0)))
+		for peer_id in transport.handshaken_peer_ids:
+			var account_id := str(peer_accounts.get(peer_id, ""))
+			if account_id.is_empty():
+				continue
+			_send_progression_state(peer_id, account_id)
+			_save_account_snapshot(peer_id, account_id)
 	last_event_status = "success"
 	_broadcast_event_state(last_event_status)
 	return true
@@ -163,6 +201,9 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		return
 	if message_type == NetworkProtocol.MESSAGE_LOOT_PICKUP_INTENT:
 		_handle_loot_pickup(peer_id, message)
+		return
+	if message_type == NetworkProtocol.MESSAGE_EQUIP_INTENT:
+		_handle_equip(peer_id, message)
 		return
 	if message_type != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
 		return
@@ -245,18 +286,47 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 func _handle_loot_pickup(peer_id: int, message: Dictionary) -> void:
 	var account_id := str(peer_accounts.get(peer_id, ""))
 	var item_id := str(message.get("item_id", ""))
-	var world_item := inventory_service.world_item_for(item_id)
-	if account_id.is_empty() or world_item.is_empty():
+	if account_id.is_empty():
 		transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result({"accepted": false, "reason": "unknown_item_or_player"}))
 		return
-	var item_position = world_item.get("position")
+	var world_item := inventory_service.world_item_for(item_id)
+	var had_world_item := not world_item.is_empty()
+	var item_position = world_item.get("position") if not world_item.is_empty() else null
 	if item_position != null and movement_service.position_for(peer_id).distance_to(item_position) > 3.0:
 		transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result({"accepted": false, "reason": "out_of_range"}))
 		return
 	var result := inventory_service.try_pick_up(item_id, account_id, Time.get_ticks_msec() / 1000.0)
 	transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result(result))
 	if bool(result.get("accepted", false)):
+		if had_world_item:
+			_broadcast_message(NetworkProtocol.build_loot_despawn(item_id, "picked_up"), -1)
 		_broadcast_message(NetworkProtocol.build_inventory_state(account_id, result["inventory"]), peer_id)
+	elif str(result.get("reason", "")) == "expired" and not world_item.is_empty():
+		_broadcast_message(NetworkProtocol.build_loot_despawn(item_id, "expired"), -1)
+
+func _handle_equip(peer_id: int, message: Dictionary) -> void:
+	var account_id := str(peer_accounts.get(peer_id, ""))
+	var item_id := str(message.get("item_id", ""))
+	var item := inventory_service.item_for(account_id, item_id)
+	if account_id.is_empty() or item.is_empty():
+		transport.send_to_peer(peer_id, NetworkProtocol.build_equip_result({"accepted": false, "reason": "item_not_owned"}))
+		return
+	var inventory_validation := inventory_service.validate_equip(account_id, item_id)
+	if not bool(inventory_validation.get("accepted", false)):
+		transport.send_to_peer(peer_id, NetworkProtocol.build_equip_result(inventory_validation))
+		return
+	var previous_loadout := combat_service.loadout_for(peer_id)
+	var result := combat_service.equip_weapon(peer_id, item)
+	if not bool(result.get("accepted", false)):
+		transport.send_to_peer(peer_id, NetworkProtocol.build_equip_result(result))
+		return
+	var inventory_result := inventory_service.equip_item(account_id, item_id)
+	if not bool(inventory_result.get("accepted", false)):
+		combat_service.restore_loadout(peer_id, previous_loadout)
+		transport.send_to_peer(peer_id, NetworkProtocol.build_equip_result(inventory_result))
+		return
+	transport.send_to_peer(peer_id, NetworkProtocol.build_equip_result(result))
+	transport.send_to_peer(peer_id, NetworkProtocol.build_inventory_state(account_id, inventory_result["inventory"]))
 
 func _send_progression_state(peer_id: int, account_id: String) -> void:
 	if account_id.is_empty():
@@ -280,7 +350,7 @@ func _spawn_director_enemies() -> void:
 		var definition := EnemyCatalogScript.definition("mushroom", "normal")
 		var enemy_id := next_enemy_id
 		next_enemy_id += 1
-		var position := Vector3(6.0 + float(index), 1.0, float((enemy_id % 3) - 1) * 2.0)
+		var position := spawn_director.spawn_position(enemy_id + index)
 		_register_runtime_enemy(
 			enemy_id,
 			"mushroom",
@@ -328,8 +398,10 @@ func _broadcast_enemy_states() -> void:
 			int(enemy_id),
 			enemy_ai_service.position_for(int(enemy_id)),
 			float(state.get("hp", 0.0)),
-			float(enemy_metadata[enemy_id]["max_hp"])
+			float(enemy_metadata[enemy_id]["max_hp"]),
+			str(enemy_animation_states.get(int(enemy_id), "alive"))
 		), -1)
+	enemy_animation_states.clear()
 
 func _broadcast_message(message: Dictionary, destination_peer_id: int) -> void:
 	if destination_peer_id >= 0:

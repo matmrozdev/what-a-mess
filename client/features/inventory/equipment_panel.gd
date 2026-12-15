@@ -2,6 +2,7 @@ extends PanelContainer
 class_name EquipmentPanel
 
 const EquipmentRulesScript = preload("res://shared/features/loot/equipment_rules.gd")
+const UiTokensScript = preload("res://client/ui/ui_tokens.gd")
 
 var equipment: Dictionary = {}
 var modifiers: Dictionary = {}
@@ -10,6 +11,7 @@ var _details: Label
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(280, 180)
+	add_theme_stylebox_override("panel", _panel_style())
 	_build_ui()
 	_refresh()
 
@@ -41,9 +43,14 @@ func _build_ui() -> void:
 	var column := VBoxContainer.new()
 	margin.add_child(column)
 	_title = Label.new()
+	_title.add_theme_color_override("font_color", UiTokensScript.SUN_GOLD)
 	_title.add_theme_font_size_override("font_size", 18)
 	column.add_child(_title)
 	_details = Label.new()
+	_details.add_theme_color_override("font_color", UiTokensScript.PAPER)
+	_details.add_theme_color_override("font_shadow_color", UiTokensScript.SHADOW)
+	_details.add_theme_constant_override("shadow_offset_x", 1)
+	_details.add_theme_constant_override("shadow_offset_y", 1)
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_details)
 
@@ -76,3 +83,11 @@ func _label_for(key: String) -> String:
 		"max_hp":
 			return "Max HP"
 	return key
+
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.043, 0.090, 0.094, 0.96)
+	style.border_color = UiTokensScript.FOREST_LIGHT
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	return style
