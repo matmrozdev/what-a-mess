@@ -10,6 +10,7 @@ const ReviveServiceScript = preload("res://server/features/session/revive_servic
 const EnemyDamageServiceScript = preload("res://server/features/combat/enemy_damage_service.gd")
 const SpawnDirectorScript = preload("res://server/features/director/spawn_director.gd")
 const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.gd")
+const EnemyAiServiceScript = preload("res://server/features/enemies/enemy_ai_service.gd")
 
 @export var port := 8080
 
@@ -29,6 +30,8 @@ var revive_service := ReviveServiceScript.new()
 var enemy_damage_service := EnemyDamageServiceScript.new()
 var spawn_director := SpawnDirectorScript.new(1)
 var next_enemy_id := 2
+var enemy_ai_service := EnemyAiServiceScript.new()
+var enemy_metadata: Dictionary = {}
 
 func configure_accounts(accounts: Dictionary) -> void:
 	configured_accounts = accounts.duplicate()
@@ -40,9 +43,7 @@ func _ready() -> void:
 	transport.peer_ready.connect(_on_peer_ready)
 	transport.message_received.connect(_on_message_received)
 	transport.peer_closed.connect(_on_peer_closed)
-	combat_service.register_enemy(1, 100.0, 0.0)
-	enemy_damage_service.register_enemy(1, Vector3(4.0, 1.0, 0.0), 12.0)
-	spawn_director.register_spawn(1)
+	_register_runtime_enemy(1, "mushroom", "normal", Vector3(4.0, 1.0, 0.0), 100.0, 12.0)
 	var result := transport.start(port)
 	if result != OK:
 		push_error("Unable to start movement server: %s" % result)
@@ -55,11 +56,13 @@ func _process(_delta: float) -> void:
 	if server_tick % 60 == 0:
 		_spawn_director_enemies()
 	revive_service.update(now_seconds)
-	for damage_event in enemy_damage_service.tick(movement_service.player_positions, now_seconds):
-		var peer_id := int(damage_event["player_id"])
+	for ai_event in enemy_ai_service.tick(movement_service.player_positions, _delta, now_seconds, enemy_damage_service):
+		if ai_event.get("type", "") != "attack":
+			continue
+		var peer_id := int(ai_event["player_id"])
 		var account_id := str(peer_accounts.get(peer_id, ""))
 		if not account_id.is_empty():
-			revive_service.apply_damage(account_id, float(damage_event["damage"]), now_seconds)
+			revive_service.apply_damage(account_id, float(ai_event["damage"]), now_seconds)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		for player_id in movement_service.player_ids():
 			var snapshot := NetworkProtocol.build_position_snapshot(
@@ -94,6 +97,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	disconnected_positions.erase(account_id)
 	disconnected_stats.erase(account_id)
 	_send_progression_state(peer_id, account_id)
+	_send_enemy_spawns(peer_id)
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
@@ -146,6 +150,10 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	if bool(result.get("defeated", false)) and not defeated_enemies.has(enemy_id):
 		defeated_enemies[enemy_id] = true
 		spawn_director.register_despawn(1)
+		_broadcast_enemy_despawn(enemy_id)
+		enemy_ai_service.unregister_enemy(enemy_id)
+		enemy_damage_service.unregister_enemy(enemy_id)
+		combat_service.unregister_enemy(enemy_id)
 		var leveled_accounts := progression_service.grant_shared_xp(25)
 		result["xp_gained"] = 25
 		result["leveled_accounts"] = leveled_accounts
@@ -178,13 +186,62 @@ func _spawn_director_enemies() -> void:
 		var enemy_id := next_enemy_id
 		next_enemy_id += 1
 		var position := Vector3(6.0 + float(index), 1.0, float((enemy_id % 3) - 1) * 2.0)
-		combat_service.register_enemy(enemy_id, float(definition.get("hp", 35.0)), 0.0)
-		enemy_damage_service.register_enemy(
+		_register_runtime_enemy(
 			enemy_id,
+			"mushroom",
+			"normal",
 			position,
+			float(definition.get("hp", 35.0)),
 			float(definition.get("damage", 5.0))
 		)
 		spawn_director.register_spawn(1)
+
+func _register_runtime_enemy(enemy_id: int, family: String, variant: String, position: Vector3, hp: float, damage: float) -> void:
+	combat_service.register_enemy(enemy_id, hp, 0.0)
+	enemy_damage_service.register_enemy(enemy_id, position, damage)
+	enemy_ai_service.register_enemy(enemy_id, position)
+	enemy_metadata[enemy_id] = {"family": family, "variant": variant, "max_hp": hp}
+	_broadcast_enemy_spawn(enemy_id)
+
+func _broadcast_enemy_spawn(enemy_id: int, destination_peer_id := -1) -> void:
+	if not enemy_metadata.has(enemy_id):
+		return
+	var metadata: Dictionary = enemy_metadata[enemy_id]
+	var state := combat_service.state_for(enemy_id)
+	var message := NetworkProtocol.build_enemy_spawn(
+		enemy_id,
+		str(metadata["family"]),
+		str(metadata["variant"]),
+		enemy_ai_service.position_for(enemy_id),
+		float(state.get("hp", metadata["max_hp"])),
+		float(metadata["max_hp"])
+	)
+	_broadcast_message(message, destination_peer_id)
+
+func _send_enemy_spawns(destination_peer_id: int) -> void:
+	for enemy_id in enemy_metadata:
+		_broadcast_enemy_spawn(int(enemy_id), destination_peer_id)
+
+func _broadcast_enemy_despawn(enemy_id: int) -> void:
+	_broadcast_message(NetworkProtocol.build_enemy_despawn(enemy_id), -1)
+	enemy_metadata.erase(enemy_id)
+
+func _broadcast_enemy_states() -> void:
+	for enemy_id in enemy_metadata:
+		var state: Dictionary = combat_service.state_for(int(enemy_id))
+		_broadcast_message(NetworkProtocol.build_enemy_state(
+			int(enemy_id),
+			enemy_ai_service.position_for(int(enemy_id)),
+			float(state.get("hp", 0.0)),
+			float(enemy_metadata[enemy_id]["max_hp"])
+		), -1)
+
+func _broadcast_message(message: Dictionary, destination_peer_id: int) -> void:
+	if destination_peer_id >= 0:
+		transport.send_to_peer(destination_peer_id, message)
+		return
+	for peer_id in transport.handshaken_peer_ids:
+		transport.send_to_peer(peer_id, message)
 
 func _broadcast_player_states() -> void:
 	for destination_peer_id in transport.handshaken_peer_ids:

@@ -13,6 +13,12 @@ func register_player(player_id: int) -> void:
 func unregister_player(player_id: int) -> void:
 	last_attack_seconds.erase(player_id)
 
+func unregister_enemy(enemy_id: int) -> void:
+	enemies.erase(enemy_id)
+
+func state_for(enemy_id: int) -> Dictionary:
+	return enemies.get(enemy_id, {}).duplicate(true)
+
 func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dictionary, now_seconds: float) -> Dictionary:
 	if not last_attack_seconds.has(player_id) or not enemies.has(enemy_id):
 		return {"accepted": false, "reason": "unknown_actor_or_target"}

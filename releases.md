@@ -179,6 +179,13 @@ Added the original [visual direction concept](assets/concepts/visual-direction-v
 ## [Unreleased]
 
 Next entry should cover multi-enemy spawning through the director, enemy AI, and the first real Web-export browser test.
+
+## 0.1.38 — Enemy runtime protocol and AI
+
+- Added authoritative enemy spawn, despawn, and state messages carrying catalog identity, position, and HP.
+- Connected the runtime director to enemy AI targeting, movement, attack range, and cooldown handling.
+- Integrated enemy AI with `CombatService` and `EnemyDamageService` while preserving server authority over damage and defeat.
+- Added protocol, AI, and runtime integration coverage; client-side spawn presentation remains for the next task.
 ## 0.1.27 — Local Web development launcher
 
 - Added `scripts/dev_web.sh` to export the Web client and start the local authoritative WebSocket server plus a static HTTP server together.

@@ -14,6 +14,9 @@ const MESSAGE_PROGRESSION_STATE := "progression_state"
 const MESSAGE_UPGRADE_INTENT := "upgrade_intent"
 const MESSAGE_PLAYER_STATE := "player_state"
 const MESSAGE_REVIVE_INTENT := "revive_intent"
+const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
+const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
+const MESSAGE_ENEMY_STATE := "enemy_state"
 
 static func build_hello(client_version: String, request_id: String, account_id := "", auth_token := "") -> Dictionary:
 	var hello := {
@@ -90,6 +93,34 @@ static func build_revive_intent(target_account_id: String, client_tick: int) -> 
 		"type": MESSAGE_REVIVE_INTENT,
 		"target_account_id": target_account_id,
 		"client_tick": client_tick
+	}
+
+static func build_enemy_spawn(enemy_id: int, family: String, variant: String, position: Vector3, hp: float, max_hp: float) -> Dictionary:
+	return {
+		"type": MESSAGE_ENEMY_SPAWN,
+		"enemy_id": enemy_id,
+		"family": family,
+		"variant": variant,
+		"position": {"x": position.x, "y": position.y, "z": position.z},
+		"hp": hp,
+		"max_hp": max_hp
+	}
+
+static func build_enemy_despawn(enemy_id: int, reason := "defeated") -> Dictionary:
+	return {
+		"type": MESSAGE_ENEMY_DESPAWN,
+		"enemy_id": enemy_id,
+		"reason": reason
+	}
+
+static func build_enemy_state(enemy_id: int, position: Vector3, hp: float, max_hp: float, state := "alive") -> Dictionary:
+	return {
+		"type": MESSAGE_ENEMY_STATE,
+		"enemy_id": enemy_id,
+		"position": {"x": position.x, "y": position.y, "z": position.z},
+		"hp": hp,
+		"max_hp": max_hp,
+		"state": state
 	}
 
 static func encode(message: Dictionary) -> String:

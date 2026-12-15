@@ -15,6 +15,27 @@ func register_enemy(enemy_id: int, position: Vector3, damage: float, attack_rang
 		"last_attack": -INF
 	}
 
+func unregister_enemy(enemy_id: int) -> void:
+	enemies.erase(enemy_id)
+
+func set_enemy_position(enemy_id: int, position: Vector3) -> bool:
+	if not enemies.has(enemy_id):
+		return false
+	enemies[enemy_id]["position"] = position
+	return true
+
+func try_attack(enemy_id: int, player_id: int, player_position: Vector3, now_seconds: float) -> Dictionary:
+	if not enemies.has(enemy_id):
+		return {}
+	var enemy: Dictionary = enemies[enemy_id]
+	if now_seconds < float(enemy["last_attack"]) + float(enemy["interval"]):
+		return {}
+	if player_position.distance_to(enemy["position"]) > float(enemy["range"]):
+		return {}
+	enemy["last_attack"] = now_seconds
+	enemies[enemy_id] = enemy
+	return {"enemy_id": enemy_id, "player_id": player_id, "damage": float(enemy["damage"])}
+
 func tick(player_positions: Dictionary, now_seconds: float) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	for enemy_id in enemies:
