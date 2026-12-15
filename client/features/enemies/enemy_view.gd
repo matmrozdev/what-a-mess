@@ -1,6 +1,7 @@
 extends Node3D
 class_name EnemyView
 
+const EnemyAssetRegistryScript = preload("res://client/features/enemies/enemy_asset_registry.gd")
 const FAMILY_COLORS := {
 	"mushroom": Color("#d94f4f"),
 	"wolf": Color("#7d8794"),
@@ -275,18 +276,10 @@ func _build_presentation_markers() -> void:
 func _update_variant_label() -> void:
 	if _variant_label == null:
 		return
-	_variant_label.text = "%s · %s" % [family.capitalize(), variant.capitalize()]
+	_variant_label.text = EnemyAssetRegistryScript.variant_label(family, variant)
 
 func _variant_scale() -> Vector3:
-	match variant:
-		"giant":
-			return Vector3(1.45, 1.6, 1.45)
-		"jumping":
-			return Vector3(0.9, 1.15, 0.9)
-		"archer":
-			return Vector3(0.85, 1.0, 0.85)
-		_:
-			return Vector3.ONE
+	return EnemyAssetRegistryScript.scale_for(variant)
 
 func _build_health_bar() -> void:
 	_health_bar = MeshInstance3D.new()
