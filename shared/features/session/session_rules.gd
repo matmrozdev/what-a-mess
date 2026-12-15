@@ -5,6 +5,7 @@ const MIN_PLAYERS := 1
 const MAX_PLAYERS := 4
 const BASE_RECONNECT_PROTECTION_SECONDS := 15.0
 const SOLO_REVIVE_DELAY_SECONDS := 5.0
+const TOKEN_REGENERATION_INTERVAL_SECONDS := 180.0
 const TEAM_REVIVE_HP_FRACTION := 0.5
 
 static func normalize_player_count(player_count: int) -> int:
@@ -22,3 +23,5 @@ static func solo_revive_delay_seconds() -> float:
 static func team_revive_hp_fraction() -> float:
 	return TEAM_REVIVE_HP_FRACTION
 
+static func token_regeneration_interval_seconds() -> float:
+	return TOKEN_REGENERATION_INTERVAL_SECONDS

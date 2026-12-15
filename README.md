@@ -2,7 +2,7 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.17` — walidacja Godot 4.8 i pełny test runner. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.18` — domknięcie T11 i regeneracja tokenów. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 

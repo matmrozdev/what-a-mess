@@ -479,6 +479,30 @@ Jeden spójny task/PR: przygotowanie wspólnego kontraktu riga i animacji oraz d
 - podpięcie placeholderów do sceny areny;
 - oświetlenie, materiały i efekty końcowej oprawy.
 
+## [0.1.18] — Domknięcie T11 i regeneracja tokenów — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: domknięcie zasad tokenów, końca sesji i zachowania śmierci po reconnect.
+
+### Zawartość
+
+- dodano regenerację zużytych tokenów co 3 minuty do limitu drużyny;
+- dodano jawny koniec sesji solo po wyczerpaniu tokena;
+- dodano test zachowania stanu `downed` po reconnect;
+- rozszerzono testy revive o regenerację i brak tokena.
+
+### Weryfikacja
+
+- Godot 4.8 import projektu: przechodzi;
+- pełny test runner: przechodzi, wszystkie testy `PASS`.
+
+### Poza zakresem
+
+- UI powalenia, odliczania i końca sesji;
+- efekty wizualne revive;
+- balans nagród za regenerację tokenów.
+
 ## [Unreleased]
 
 Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.

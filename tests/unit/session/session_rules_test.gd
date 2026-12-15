@@ -9,5 +9,5 @@ func run() -> Array[String]:
 	expect_equal(SessionRulesScript.token_capacity(4), 4, "four players have four tokens")
 	expect_equal(SessionRulesScript.solo_revive_delay_seconds(), 5.0, "solo revive delay")
 	expect_approx(SessionRulesScript.team_revive_hp_fraction(), 0.5, "team revive restores half HP")
+	expect_equal(SessionRulesScript.token_regeneration_interval_seconds(), 180.0, "token regenerates every three minutes")
 	return failures
-
