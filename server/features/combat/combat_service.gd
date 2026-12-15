@@ -1,20 +1,50 @@
 extends RefCounted
 class_name CombatService
 
+const StatusRulesScript = preload("res://shared/features/effects/status_rules.gd")
+const ReactionRulesScript = preload("res://shared/features/effects/reaction_rules.gd")
+const RuneRulesScript = preload("res://shared/features/effects/rune_rules.gd")
+const RelicRulesScript = preload("res://shared/features/effects/relic_rules.gd")
+
 var enemies: Dictionary = {}
 var last_attack_seconds: Dictionary = {}
+var enemy_effects: Dictionary = {}
+var player_loadouts: Dictionary = {}
 
 func register_enemy(enemy_id: int, hp: float, resistance := 0.0) -> void:
 	enemies[enemy_id] = {"hp": maxf(hp, 0.0), "resistance": maxf(resistance, 0.0)}
+	enemy_effects[enemy_id] = {"statuses": {}, "elements": {}, "reactions": []}
 
 func register_player(player_id: int) -> void:
 	last_attack_seconds[player_id] = -INF
+	player_loadouts[player_id] = {"rune_id": "", "relic_id": ""}
 
 func unregister_player(player_id: int) -> void:
 	last_attack_seconds.erase(player_id)
+	player_loadouts.erase(player_id)
 
 func unregister_enemy(enemy_id: int) -> void:
 	enemies.erase(enemy_id)
+	enemy_effects.erase(enemy_id)
+
+func equip_rune(player_id: int, rune_id: String) -> Dictionary:
+	if not last_attack_seconds.has(player_id):
+		return {"accepted": false, "reason": "unknown_player"}
+	var result := RuneRulesScript.insert(str(player_loadouts[player_id].get("rune_id", "")), rune_id)
+	if bool(result.get("accepted", false)):
+		player_loadouts[player_id]["rune_id"] = str(result["rune_id"])
+	return result
+
+func equip_relic(player_id: int, relic_id: String) -> Dictionary:
+	if not last_attack_seconds.has(player_id):
+		return {"accepted": false, "reason": "unknown_player"}
+	if relic_id.is_empty() or not RelicRulesScript.can_equip(str(player_loadouts[player_id].get("relic_id", ""))):
+		return {"accepted": false, "reason": "relic_slot_occupied"}
+	player_loadouts[player_id]["relic_id"] = relic_id
+	return {"accepted": true, "relic_id": relic_id}
+
+func effect_state_for(enemy_id: int) -> Dictionary:
+	return enemy_effects.get(enemy_id, {}).duplicate(true)
 
 func state_for(enemy_id: int) -> Dictionary:
 	return enemies.get(enemy_id, {}).duplicate(true)
@@ -44,10 +74,13 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	var enemy: Dictionary = enemies[enemy_id]
 	if float(enemy["hp"]) <= 0.0:
 		return {"accepted": false, "reason": "enemy_defeated"}
+	var attack_stats := stats.duplicate(true)
+	if str(player_loadouts.get(player_id, {}).get("relic_id", "")) == "relic-might":
+		attack_stats["damage_percent"] = float(attack_stats.get("damage_percent", 0.0)) + 10.0
 	var result := AttackRules.hit_result(
 		enemy_id,
 		enemy["hp"],
-		WeaponRules.basic_damage(family, stats),
+		WeaponRules.basic_damage(family, attack_stats),
 		enemy["resistance"]
 	)
 	if result["damage"] <= 0.0:
@@ -57,4 +90,38 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	enemies[enemy_id] = enemy
 	result["accepted"] = true
 	result["skill_id"] = resolved_skill
+	_apply_combat_effects(enemy_id, player_id, resolved_skill, result)
 	return result
+
+func _apply_combat_effects(enemy_id: int, player_id: int, skill_id: String, result: Dictionary) -> void:
+	var effects: Dictionary = enemy_effects.get(enemy_id, {"statuses": {}, "elements": {}, "reactions": []})
+	var element := _element_for_skill(skill_id)
+	if str(player_loadouts.get(player_id, {}).get("rune_id", "")) == "rune-fire":
+		element = "fire"
+	if element.is_empty():
+		enemy_effects[enemy_id] = effects
+		return
+	for previous_element in effects["elements"]:
+		var reaction := ReactionRulesScript.reaction_for(str(previous_element), element)
+		if not reaction.is_empty():
+			effects["reactions"].append(reaction)
+			result["reaction"] = reaction
+	effects["elements"][element] = true
+	if element == "fire":
+		effects["statuses"] = StatusRulesScript.apply_status(effects["statuses"], "burning", result["damage"] * 0.1, 3.0)
+	elif element == "ice":
+		effects["statuses"] = StatusRulesScript.apply_status(effects["statuses"], "chilled", 1.0, 2.0)
+	enemy_effects[enemy_id] = effects
+
+func _element_for_skill(skill_id: String) -> String:
+	match skill_id:
+		"fire_bolt", "nova", "arcane_burst":
+			return "fire"
+		"ice_bolt":
+			return "ice"
+		"volley":
+			return "lightning"
+		"slash", "spin", "thrust", "cleave":
+			return "impact"
+		_:
+			return ""
