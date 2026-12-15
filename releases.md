@@ -289,6 +289,15 @@ Type: `feature` / `asset`
 - Tests: client presentation smoke passed with player attack, enemy hit reaction, enemy state update, and delayed despawn coverage; the full Godot runner is currently blocked by unrelated parse errors in concurrently modified server/test files.
 - Limitations: no authoritative combat, protocol, server, movement-server, or balance changes; the WebSocket scene launcher remains environment-dependent when socket creation is blocked by the sandbox.
 
+## 0.1.40 — Client inventory presentation
+
+Type: `feature`
+
+- Scope: client-only inventory panel with capacity, item slots, loot insertion, and pickup feedback.
+- Changed files/folders: `client/features/inventory/`, `client/features/arena/arena.gd`, and `tests/runtime/client_inventory_smoke.gd`; updated `docs/TASK_STATUS.md` and the task board.
+- Tests: `./scripts/test.sh` and the client inventory presentation smoke test passed.
+- Limitations: item mutations remain server-authoritative; this change adds no server inventory flow, equipment/loadout actions, or network protocol constants.
+
 ## 0.1.40 — Server-authoritative attack range
 
 - Added weapon-family attack ranges for sword and staff attacks.

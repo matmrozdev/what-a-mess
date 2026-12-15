@@ -2,10 +2,13 @@ extends Node3D
 
 const RemotePlayerViewScript = preload("res://client/features/movement/remote_player_view.gd")
 const EnemyViewScript = preload("res://client/features/enemies/enemy_view.gd")
+const InventoryPanelScript = preload("res://client/features/inventory/inventory_panel.gd")
 
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
 const MESSAGE_ENEMY_STATE := "enemy_state"
+const MESSAGE_INVENTORY_STATE := "inventory_state"
+const MESSAGE_PICKUP_RESULT := "pickup_result"
 
 var network_transport: WebSocketClientTransport
 var local_player_id := -1
@@ -21,9 +24,14 @@ var local_state := "alive"
 var local_tokens := 0
 var reward_message := ""
 var reward_message_seconds := 0.0
+var inventory_panel: Node
 
 func _ready() -> void:
 	_create_enemy_view(1, "mushroom", "normal", Vector3(4.0, 0.8, 0.0), 100.0, 100.0)
+	inventory_panel = InventoryPanelScript.new()
+	inventory_panel.name = "InventoryPanel"
+	inventory_panel.position = Vector2(980, 24)
+	$HUD.add_child(inventory_panel)
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -66,6 +74,8 @@ func _on_connected(handshake: Dictionary) -> void:
 
 func _on_message_received(message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
+	if inventory_panel != null and inventory_panel.handle_message(message):
+		return
 	if message_type == MESSAGE_ENEMY_SPAWN:
 		_on_enemy_spawn(message)
 		return
@@ -149,6 +159,9 @@ func _show_defeat_reward(message: Dictionary) -> void:
 	if not loot_name.is_empty():
 		reward_message += "  |  Loot: %s" % loot_name
 	reward_message_seconds = 3.0
+	if not loot.is_empty() and inventory_panel != null:
+		inventory_panel.add_item(loot)
+		inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
 
 func _on_enemy_spawn(message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))
