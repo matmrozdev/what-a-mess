@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://client/features/arena/arena.gd" type="Script" id="1_arena"]
 [ext_resource path="res://client/features/movement/player_controller.gd" type="Script" id="2_player"]
 [ext_resource path="res://client/features/session/revive_controller.gd" type="Script" id="3_revive"]
 [ext_resource path="res://client/features/forest/forest_visual.gd" type="Script" id="4_forest"]
+[ext_resource path="res://client/features/arena/hud_shell.gd" type="Script" id="5_hud_shell"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(50, 0.2, 50)
@@ -64,6 +65,7 @@ rotation_degrees = Vector3(-55, -25, 0)
 shadow_enabled = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud_shell")
 
 [node name="Status" type="Label" parent="HUD"]
 offset_left = 24.0
