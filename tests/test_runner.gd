@@ -16,6 +16,7 @@ const TESTS := [
 	preload("res://tests/unit/loot/inventory_rules_test.gd"),
 	preload("res://tests/unit/effects/effects_rules_test.gd"),
 	preload("res://tests/unit/effects/effect_hud_presenter_test.gd"),
+	preload("res://tests/unit/ui/ui_tokens_test.gd"),
 	preload("res://tests/unit/director/director_rules_test.gd"),
 	preload("res://tests/unit/characters/character_visual_rules_test.gd"),
 	preload("res://tests/unit/world/forest_rules_test.gd"),

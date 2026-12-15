@@ -538,3 +538,10 @@ Type: `security` / `server`
 - Changed files/folders: `docs/VISUAL_DIRECTION.md`, `docs/TASK_STATUS.md`, and `releases.md`; no runtime, gameplay, network, or asset source files changed.
 - Tests: `git diff --check` passes; the direction document was reviewed against the existing asset policy and concept references.
 - Limitations: this is a documentation reference only; generated concept sheets remain `CONCEPT_REVIEW`, and implementation plus browser visual QA remain follow-up tasks.
+
+## 0.1.76 — Shared UI design tokens
+
+- Scope: added reusable client-side colors, spacing, typography roles, panel geometry, rarity tokens, and fallback accessors aligned with the MVP visual direction.
+- Changed files/folders: `client/ui/ui_tokens.gd`, `tests/unit/ui/ui_tokens_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no server, protocol, combat, or gameplay authority changed.
+- Tests: `git diff --check` and `./scripts/test.sh` pass, including shared-token and fallback coverage.
+- Limitations: tokens are not yet wired into existing HUD scenes; panel migration and browser visual QA remain follow-up tasks.
