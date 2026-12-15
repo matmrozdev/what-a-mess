@@ -24,6 +24,7 @@
 | V04-CHARACTER-STATS | IN_PROGRESS | Added a read-only character stats presenter that formats authoritative progression, identity, resolved stats, active effects, and separate base/upgrade/item contributions with safe optional fallbacks; no client-side stat calculation was added. |
 | V11-CREATOR-POLISH | DONE | Added a presentation-only creator polish contract for deterministic preview copy, selected/available states, actionable validation, confirmation labels, and keyboard focus order. The existing creator rules, profile persistence, and server confirmation remain unchanged; Godot runtime and browser verification are unavailable because the local binary is not installed. |
 | V15-ACCESSIBILITY-READABILITY | DONE | Added an isolated accessibility presenter for contrast ratios, minimum text scaling, explicit state cues, and rarity symbols, plus a manual desktop/browser readability checklist. Live panel wiring, reduced-motion settings, and browser capture remain follow-up work. |
+| V21-PAUSE-SETTINGS | DONE | Added a local-only settings presenter for audio volume, effects intensity, text scale, high contrast, and reduced motion with clamped defaults and readable summary labels. Pause-scene wiring and persistence across reload remain follow-up work. |
 
 ## Blockers
 

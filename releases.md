@@ -580,3 +580,10 @@ Type: `security` / `server`
 - Changed files/folders: client/ui/accessibility_presenter.gd, tests/unit/ui/accessibility_presenter_test.gd, tests/test_runner.gd, docs/ACCESSIBILITY_CHECKLIST.md, docs/TASK_STATUS.md, and releases.md; no gameplay, protocol, or server authority changed.
 - Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
 - Limitations: live panel wiring, reduced-motion settings, color-vision simulation, and browser visual evidence remain follow-up work.
+
+## 0.1.85 — Local settings presentation contract
+
+- Scope: added a presentation-only local settings contract for audio volume, effects intensity, text scale, high contrast, reduced motion, labels, and normalized summaries.
+- Changed files/folders: client/features/settings/settings_presenter.gd, tests/unit/settings/settings_presenter_test.gd, tests/test_runner.gd, docs/TASK_STATUS.md, and releases.md; no server/account state, protocol, or gameplay behavior changed.
+- Tests: git diff --check passes; the focused test is registered in the full Godot runner, but Godot runtime execution is unavailable because the local binary is not installed.
+- Limitations: pause-scene wiring, persistence across reload, input settings, and browser visual QA remain follow-up work.
