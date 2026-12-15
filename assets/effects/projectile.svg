@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Original cast projectile</title>
+  <circle cx="64" cy="64" r="22" fill="#75c9ff" stroke="#d7fbff" stroke-width="6"/>
+  <path fill="none" stroke="#c39bff" stroke-linecap="round" stroke-width="8" d="m22 92 25-18"/>
+</svg>

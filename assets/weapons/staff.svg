@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="128" viewBox="0 0 64 128">
+  <title>Original staff silhouette</title>
+  <path fill="#6b4226" stroke="#3b2417" stroke-width="4" d="M29 22h7v98h-7z"/>
+  <circle cx="32" cy="18" r="13" fill="#69c3d8" stroke="#d7fbff" stroke-width="3"/>
+  <path fill="none" stroke="#c39bff" stroke-width="3" d="M32 7v22M21 18h22"/>
+</svg>
