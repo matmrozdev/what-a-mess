@@ -176,6 +176,16 @@ Type: `asset`
 
 Added the original [visual direction concept](assets/concepts/visual-direction-v0.1.png) for the hero and enemy, plus [asset registry](docs/ASSET_REGISTRY.md). It is a review concept, not a final runtime model or sprite.
 
+## [0.1.35] — Procedural animal models, weapons, and skill visuals — 2026-12-15
+
+Type: `asset` / `feature`
+
+- Added four selectable procedural low-poly animal models: fox, wild boar, deer, and badger, all using shared proportions and hitbox expectations.
+- Added shared runtime animation states: `idle`, `walk`, `attack`, `hurt`, `downed`, and `dead`.
+- Added procedural sword/staff weapon presentation and short readable visuals for class and generated loot skills without changing server-authoritative combat rules.
+- Added the character roster concept and updated the asset registry, task status, and runtime asset contracts for parallel agents.
+- Full Godot unit/integration test runner passes. Browser/WebSocket scene verification remains environment-dependent.
+
 ## [Unreleased]
 
 Next entry should cover multi-enemy spawning through the director, enemy AI, and the first real Web-export browser test.
@@ -252,3 +262,20 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Connected the spawn director to the authoritative server loop and connected-player scaling.
 - Registered director-spawned enemies with the catalog, combat service, and enemy damage service.
 - Kept T12 in progress until enemy spawn messages, AI movement, and client scene presentation are implemented.
+
+## 0.1.37 — Client enemy presentation
+
+Type: `feature`
+
+- Added client-only enemy views with hit flash/recoil, death fade/shrink, and delayed despawn cleanup.
+- Prepared the arena client for the existing `enemy_spawn`, `enemy_state`, and `enemy_despawn` message shapes without changing server authority or protocol code.
+- Added scene coverage for enemy spawn, state updates, and despawn cleanup.
+
+## 0.1.38 — Client combat presentation
+
+Type: `feature` / `asset`
+
+- Connected the local player attack path to the existing `CombatVisual` weapon and skill presentation.
+- Added attack-result-driven enemy hit/death presentation coverage without changing authoritative combat.
+- Included the presentation smoke test in the client scene smoke launcher.
+- Kept authoritative combat, protocol, and movement server implementation unchanged in this change.

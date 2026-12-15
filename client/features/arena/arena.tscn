@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource path="res://client/features/arena/arena.gd" type="Script" id="1_arena"]
 [ext_resource path="res://client/features/movement/player_controller.gd" type="Script" id="2_player"]
@@ -21,13 +21,6 @@ height = 1.8
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_remote"]
 radius = 0.5
 height = 1.8
-
-[sub_resource type="SphereMesh" id="SphereMesh_enemy"]
-radius = 0.8
-height = 1.6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial_enemy"]
-albedo_color = Color(0.8, 0.15, 0.12, 1)
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_arena")
@@ -55,10 +48,7 @@ shape = SubResource("CapsuleShape_player")
 [node name="ReviveController" type="Node" parent="."]
 script = ExtResource("3_revive")
 
-[node name="Enemy" type="MeshInstance3D" parent="."]
-position = Vector3(4, 0.8, 0)
-mesh = SubResource("SphereMesh_enemy")
-material_override = SubResource("StandardMaterial_enemy")
+[node name="Enemies" type="Node3D" parent="."]
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 18, 18)

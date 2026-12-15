@@ -18,4 +18,5 @@ trap cleanup EXIT
 SERVER_PID=$!
 sleep 1
 "${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script res://tests/runtime/client_network_scene_smoke.gd
+"${GODOT_BIN}" --headless --path "${PROJECT_ROOT}" --script res://tests/runtime/client_presentation_smoke.gd
 echo "WebSocket client scene presentation accepted"

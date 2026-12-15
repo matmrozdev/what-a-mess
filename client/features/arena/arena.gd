@@ -1,10 +1,16 @@
 extends Node3D
 
 const RemotePlayerViewScript = preload("res://client/features/movement/remote_player_view.gd")
+const EnemyViewScript = preload("res://client/features/enemies/enemy_view.gd")
+
+const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
+const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
+const MESSAGE_ENEMY_STATE := "enemy_state"
 
 var network_transport: WebSocketClientTransport
 var local_player_id := -1
 var remote_players: Dictionary = {}
+var enemy_views: Dictionary = {}
 var local_xp := 0
 var local_level := 1
 var local_offers: Array[String] = []
@@ -13,6 +19,9 @@ var local_hp := 100.0
 var local_max_hp := 100.0
 var local_state := "alive"
 var local_tokens := 0
+
+func _ready() -> void:
+	_create_enemy_view(1, "mushroom", "normal", Vector3(4.0, 0.8, 0.0), 100.0, 100.0)
 
 func _process(_delta: float) -> void:
 	if network_transport == null:
@@ -52,6 +61,15 @@ func _on_connected(handshake: Dictionary) -> void:
 
 func _on_message_received(message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
+	if message_type == MESSAGE_ENEMY_SPAWN:
+		_on_enemy_spawn(message)
+		return
+	if message_type == MESSAGE_ENEMY_STATE:
+		_on_enemy_state(message)
+		return
+	if message_type == MESSAGE_ENEMY_DESPAWN:
+		_on_enemy_despawn(message)
+		return
 	if message_type == NetworkProtocol.MESSAGE_ATTACK_RESULT:
 		_on_attack_result(message)
 		return
@@ -68,6 +86,12 @@ func _on_message_received(message: Dictionary) -> void:
 		local_max_hp = float(message.get("max_hp", local_max_hp))
 		local_state = str(message.get("state", local_state))
 		local_tokens = int(message.get("tokens", local_tokens))
+		if local_state == "downed":
+			$Player.visual.set_animation("downed")
+		elif local_state == "dead":
+			$Player.visual.set_animation("dead")
+		elif local_state == "alive" and $Player.visual.current_animation in ["downed", "dead"]:
+			$Player.visual.set_animation("idle")
 		return
 	if message_type != NetworkProtocol.MESSAGE_POSITION_SNAPSHOT:
 		return
@@ -89,6 +113,7 @@ func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 		return remote_players[player_id]
 	var remote := RemotePlayerViewScript.new()
 	remote.name = "RemotePlayer_%d" % player_id
+	remote.player_id = player_id
 	$Players.add_child(remote)
 	remote_players[player_id] = remote
 	return remote
@@ -96,13 +121,96 @@ func _get_or_create_remote_player(player_id: int) -> RemotePlayerView:
 func _on_attack_result(message: Dictionary) -> void:
 	if not bool(message.get("accepted", false)):
 		return
-	var enemy := get_node_or_null("Enemy")
+	var enemy_id := int(message.get("enemy_id", 1))
+	var enemy: Node3D = enemy_views.get(enemy_id)
 	if enemy == null:
 		return
-	if float(message.get("remaining_hp", 1.0)) <= 0.0:
-		enemy.visible = false
+	var remaining_hp := float(message.get("remaining_hp", 1.0))
+	if remaining_hp <= 0.0:
+		enemy.play_death()
+		_remove_enemy_after_death(enemy_id, enemy)
 		local_xp += int(message.get("xp_gained", 0))
 		print("Enemy defeated; shared XP gained: %d" % int(message.get("xp_gained", 0)))
+	else:
+		enemy.hp = remaining_hp
+		enemy.play_hit()
+
+func _on_enemy_spawn(message: Dictionary) -> void:
+	var enemy_id := int(message.get("enemy_id", -1))
+	if enemy_id < 0:
+		return
+	var position := _vector_from_message(message.get("position", {}), Vector3.ZERO)
+	var enemy: Node3D = enemy_views.get(enemy_id)
+	if enemy == null:
+		enemy = _create_enemy_view(
+			enemy_id,
+			str(message.get("family", "mushroom")),
+			str(message.get("variant", "normal")),
+			position,
+			float(message.get("hp", 1.0)),
+			float(message.get("max_hp", message.get("hp", 1.0)))
+		)
+	else:
+		enemy.configure(
+			enemy_id,
+			str(message.get("family", "mushroom")),
+			str(message.get("variant", "normal")),
+			float(message.get("hp", 1.0)),
+			float(message.get("max_hp", message.get("hp", 1.0)))
+		)
+		enemy.set_snapshot(position, enemy.hp, enemy.max_hp)
+	enemy.visible = true
+
+func _on_enemy_state(message: Dictionary) -> void:
+	var enemy_id := int(message.get("enemy_id", -1))
+	var enemy: Node3D = enemy_views.get(enemy_id)
+	if enemy == null:
+		return
+	var position := _vector_from_message(message.get("position", {}), enemy.global_position)
+	enemy.set_snapshot(
+		position,
+		float(message.get("hp", enemy.hp)),
+		float(message.get("max_hp", enemy.max_hp)),
+		str(message.get("state", "alive"))
+	)
+
+func _on_enemy_despawn(message: Dictionary) -> void:
+	var enemy_id := int(message.get("enemy_id", -1))
+	var enemy: Node3D = enemy_views.get(enemy_id)
+	if enemy == null:
+		return
+	enemy.play_death()
+	_remove_enemy_after_death(enemy_id, enemy)
+
+func _create_enemy_view(enemy_id: int, family: String, variant: String, position: Vector3, hp: float, max_hp: float) -> Node3D:
+	var enemy := EnemyViewScript.new()
+	enemy.name = "Enemy_%d" % enemy_id
+	enemy.position = position
+	$Enemies.add_child(enemy)
+	enemy.configure(enemy_id, family, variant, hp, max_hp)
+	enemy_views[enemy_id] = enemy
+	return enemy
+
+func _remove_enemy_after_death(enemy_id: int, enemy: Node3D) -> void:
+	if not enemy_views.has(enemy_id) or enemy_views[enemy_id] != enemy:
+		return
+	_remove_enemy_later(enemy_id, enemy)
+
+func _remove_enemy_later(enemy_id: int, enemy: Node3D) -> void:
+	await get_tree().create_timer(0.55).timeout
+	if enemy_views.get(enemy_id) != enemy:
+		return
+	enemy_views.erase(enemy_id)
+	enemy.queue_free()
+
+func _vector_from_message(value: Variant, fallback: Vector3) -> Vector3:
+	if typeof(value) != TYPE_DICTIONARY:
+		return fallback
+	return Vector3(
+		float(value.get("x", fallback.x)),
+		float(value.get("y", fallback.y)),
+		float(value.get("z", fallback.z))
+	)
 
 func _offers_text() -> String:
 	if local_offers.is_empty():
