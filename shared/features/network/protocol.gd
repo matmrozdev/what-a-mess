@@ -22,6 +22,7 @@ const MESSAGE_LOOT_SPAWN := "loot_spawn"
 const MESSAGE_LOOT_PICKUP_INTENT := "loot_pickup_intent"
 const MESSAGE_LOOT_PICKUP_RESULT := "loot_pickup_result"
 const MESSAGE_INVENTORY_STATE := "inventory_state"
+const MESSAGE_EVENT_STATE := "event_state"
 
 static func build_hello(client_version: String, request_id: String, account_id := "", auth_token := "") -> Dictionary:
 	var hello := {
@@ -163,6 +164,21 @@ static func build_inventory_state(account_id: String, inventory: Dictionary) -> 
 		"items": inventory.get("items", []).duplicate(true),
 		"capacity": int(inventory.get("capacity", 0))
 	}
+
+static func build_event_state(event: Dictionary, status: String) -> Dictionary:
+	var message := {
+		"type": MESSAGE_EVENT_STATE,
+		"status": status,
+		"event_id": int(event.get("event_id", 0)),
+		"event_type": str(event.get("type", "")),
+		"objective": str(event.get("objective", "")),
+		"started_at": float(event.get("started_at", 0.0)),
+		"expires_at": float(event.get("expires_at", 0.0)),
+		"completed": bool(event.get("completed", false))
+	}
+	if event.has("reward") and (status == "success" or status == "failed"):
+		message["reward"] = event["reward"].duplicate(true)
+	return message
 
 static func encode(message: Dictionary) -> String:
 	return JSON.stringify(message)

@@ -14,6 +14,7 @@ const EnemyCatalogScript = preload("res://shared/features/enemies/enemy_catalog.
 const ScalingRulesScript = preload("res://shared/features/scaling/scaling_rules.gd")
 const EnemyAiServiceScript = preload("res://server/features/enemies/enemy_ai_service.gd")
 const PersistenceServiceScript = preload("res://server/features/persistence/persistence_service.gd")
+const EventDirectorScript = preload("res://server/features/director/event_director.gd")
 
 @export var port := 8080
 
@@ -38,6 +39,8 @@ var next_enemy_id := 2
 var enemy_ai_service := EnemyAiServiceScript.new()
 var enemy_metadata: Dictionary = {}
 var persistence_service: RefCounted
+var event_director := EventDirectorScript.new()
+var last_event_status := "idle"
 
 func configure_persistence(path: String) -> void:
 	if path.is_empty():
@@ -64,6 +67,11 @@ func _process(_delta: float) -> void:
 	server_tick += 1
 	var now_seconds := Time.get_ticks_msec() / 1000.0
 	combat_service.tick_effects(_delta)
+	event_director.set_player_count(transport.handshaken_peer_ids.size())
+	var event_status := event_director.update(now_seconds)
+	if event_status != last_event_status:
+		last_event_status = event_status
+		_broadcast_event_state(event_status)
 	_expire_disconnected_accounts(now_seconds)
 	spawn_director.set_player_count(transport.handshaken_peer_ids.size())
 	spawn_director.tick(_delta)
@@ -121,6 +129,23 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	_send_progression_state(peer_id, account_id)
 	transport.send_to_peer(peer_id, NetworkProtocol.build_inventory_state(account_id, inventory_service.inventory_for(account_id)))
 	_send_enemy_spawns(peer_id)
+	if not event_director.active_event.is_empty():
+		transport.send_to_peer(peer_id, NetworkProtocol.build_event_state(event_director.active_event, last_event_status))
+
+func start_director_event(event_type: String, duration := 60.0, base_reward := 100, boss_hp := 0.0, boss_damage := 0.0) -> bool:
+	event_director.set_player_count(transport.handshaken_peer_ids.size())
+	var started := event_director.start_event(event_type, Time.get_ticks_msec() / 1000.0, duration, base_reward, boss_hp, boss_damage)
+	if started:
+		last_event_status = "active"
+		_broadcast_event_state(last_event_status)
+	return started
+
+func complete_director_event() -> bool:
+	if not event_director.complete_event():
+		return false
+	last_event_status = "success"
+	_broadcast_event_state(last_event_status)
+	return true
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
@@ -319,6 +344,11 @@ func _broadcast_player_states() -> void:
 				revive_service.tokens,
 				revive_service.session_ended
 			))
+
+func _broadcast_event_state(status: String) -> void:
+	if event_director.active_event.is_empty():
+		return
+	_broadcast_message(NetworkProtocol.build_event_state(event_director.active_event, status), -1)
 
 func _on_peer_closed(peer_id: int) -> void:
 	# Keep the authoritative player state alive during a temporary disconnect.

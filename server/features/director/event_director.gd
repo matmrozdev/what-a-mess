@@ -3,6 +3,7 @@ class_name EventDirector
 
 var active_event: Dictionary = {}
 var player_count := 1
+var next_event_id := 1
 
 func set_player_count(count: int) -> void:
 	player_count = SessionRules.normalize_player_count(count)
@@ -11,6 +12,7 @@ func start_event(event_type: String, now: float, duration := 60.0, base_reward :
 	if not EventRules.is_valid_event(event_type) or not active_event.is_empty():
 		return false
 	active_event = {
+		"event_id": next_event_id,
 		"type": event_type,
 		"objective": EventRules.objective_for(event_type),
 		"started_at": now,
@@ -22,6 +24,7 @@ func start_event(event_type: String, now: float, duration := 60.0, base_reward :
 		},
 		"reward_claimed": false
 	}
+	next_event_id += 1
 	if boss_hp > 0.0 or boss_damage > 0.0:
 		active_event["boss"] = ScalingRules.boss_profile(boss_hp, boss_damage, player_count)
 	return true

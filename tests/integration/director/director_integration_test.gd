@@ -2,6 +2,7 @@ extends TestCase
 
 const SpawnDirectorScript = preload("res://server/features/director/spawn_director.gd")
 const EventDirectorScript = preload("res://server/features/director/event_director.gd")
+const NetworkProtocolScript = preload("res://shared/features/network/protocol.gd")
 
 func run() -> Array[String]:
 	var director := SpawnDirectorScript.new(4)
@@ -29,4 +30,9 @@ func run() -> Array[String]:
 	expect_equal(completed_director.claim_reward(), {}, "event reward is granted at most once")
 	director.set_player_count(2)
 	expect_true(director.spawn_budget() > 0, "director updates scaling for connected players")
+	var event_state := NetworkProtocolScript.build_event_state(completed_director.active_event, "success")
+	expect_equal(event_state["type"], NetworkProtocolScript.MESSAGE_EVENT_STATE, "event lifecycle uses a dedicated protocol message")
+	expect_equal(event_state["status"], "success", "completed event state is authoritative")
+	expect_true(event_state["event_id"] > 0, "event lifecycle has a stable event id")
+	expect_true(event_state.has("reward"), "reward is revealed only on terminal event state")
 	return failures
