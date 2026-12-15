@@ -41,7 +41,31 @@ Jeden spójny task/PR: przygotowanie repozytorium i zasad implementacji przed bu
 - walka, lobby, loot i synchronizacja;
 - eksport web zweryfikowany na rzeczywistym środowisku.
 
+## [0.1.1] — Kontrakt handshake’u — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie wersjonowanego kontraktu klient–serwer przed podłączeniem rzeczywistego transportu.
+
+### Zawartość
+
+- dodano wiadomość `hello` z wersją protokołu, wersją klienta i identyfikatorem żądania;
+- dodano bezpieczne kodowanie/dekodowanie JSON z limitem rozmiaru wiadomości;
+- dodano walidację zgodności protokołu i podstawowych pól handshake’u;
+- dodano osobne adaptery bootstrapu klienta i serwisu serwera;
+- dodano test jednostkowy protokołu oraz test integracyjny klient–serwis handshake’u.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane po commicie;
+- test runner Godota: nieuruchomiony, ponieważ Godot 4 nie jest dostępny lokalnie.
+
+### Poza zakresem
+
+- rzeczywiste połączenie WebSocket/WSS;
+- autoryzacja kont;
+- reconnect i snapshot sesji.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować T02: minimalny handshake klient–serwer, tryb headless i pierwszy uruchamialny test integracyjny sieci.
-
+Następny wpis powinien obejmować podłączenie transportu WebSocket/WSS i uruchamialny test dwóch klientów.

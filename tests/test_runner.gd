@@ -4,7 +4,9 @@ const TESTS := [
 	preload("res://tests/unit/session/session_rules_test.gd"),
 	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
 	preload("res://tests/unit/progression/xp_rules_test.gd"),
-	preload("res://tests/integration/session/session_scaling_integration_test.gd")
+	preload("res://tests/unit/network/protocol_test.gd"),
+	preload("res://tests/integration/session/session_scaling_integration_test.gd"),
+	preload("res://tests/integration/network/handshake_integration_test.gd")
 ]
 
 func _init() -> void:
@@ -25,4 +27,3 @@ func _init() -> void:
 	else:
 		push_error("%d test assertion(s) failed" % total_failures)
 		quit(1)
-
