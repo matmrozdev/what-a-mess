@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Original mushroom enemy silhouette</title>
+  <path fill="#d94f4f" stroke="#ffd0a8" stroke-width="5" d="M18 61a46 46 0 0 1 92 0Z"/>
+  <path fill="#f7ead7" stroke="#7b3434" stroke-width="5" d="M45 59h38v48H45z"/>
+  <circle cx="48" cy="42" r="7" fill="#fff0c2"/><circle cx="78" cy="31" r="6" fill="#fff0c2"/>
+</svg>
