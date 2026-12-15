@@ -510,3 +510,10 @@ Type: `security` / `server`
 - Changed files/folders: `server/features/loot/inventory_service.gd`, `server/features/movement/movement_server.gd`, `tests/integration/persistence/inventory_runtime_persistence_integration_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`.
 - Tests: `./scripts/test.sh` passes all unit and integration assertions, including inventory round-trip, order, capacity, and duplicate filtering.
 - Limitations: world loot drops and in-flight pickup retries remain process-local; durable world-item persistence and browser verification remain outside this task.
+
+## 0.1.70 — Upgrade HUD runtime smoke
+
+- Scope: added a presentation-only runtime smoke for authoritative upgrade offers, keyboard selection, accepted/rejected result feedback, and resolved stat display.
+- Changed files/folders: `tests/runtime/upgrade_hud_smoke.gd`, `scripts/mvp_release_check.sh`, `docs/TASK_STATUS.md`, and `releases.md`.
+- Tests: focused Godot smoke passes; the smoke is included in `./scripts/mvp_release_check.sh` and the full local release gate remains the validation path.
+- Limitations: no server logic, network protocol, client gameplay authority, assets, or upgrade balance values were changed; browser verification remains separate.
