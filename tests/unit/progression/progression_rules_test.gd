@@ -3,7 +3,7 @@ extends TestCase
 const ProgressionRulesScript = preload("res://shared/features/progression/progression_rules.gd")
 
 func run() -> Array[String]:
-	var pool := ["damage", "attack_speed", "max_hp", "movement_speed"]
+	var pool: Array[String] = ["damage", "attack_speed", "max_hp", "movement_speed"]
 	var first := ProgressionRulesScript.upgrade_offers(5, "friend-1", 2, pool)
 	var second := ProgressionRulesScript.upgrade_offers(5, "friend-1", 2, pool)
 

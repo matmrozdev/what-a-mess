@@ -9,8 +9,7 @@ func run() -> Array[String]:
 	var rejected := service.apply_intent(99, Vector2(1.0, 0.0), 1.0)
 
 	expect_true(accepted, "registered player intent is accepted")
-	expect_equal(service.position_for(7), Vector3(5.0, 0.0, 0.0), "server applies authoritative movement")
+	expect_equal(service.position_for(7), Vector3(1.25, 0.0, 0.0), "server applies bounded authoritative movement tick")
 	expect_true(not rejected, "unknown player intent is rejected")
 	expect_equal(service.position_for(99), Vector3.ZERO, "unknown player has no state")
 	return failures
-

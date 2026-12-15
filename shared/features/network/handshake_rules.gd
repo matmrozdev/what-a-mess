@@ -31,6 +31,5 @@ static func _rejected(reason: String) -> Dictionary:
 static func _is_valid_string(value: Variant, min_length: int, max_length: int) -> bool:
 	if typeof(value) != TYPE_STRING:
 		return false
-	var length := value.length()
+	var length: int = value.length()
 	return length >= min_length and length <= max_length
-

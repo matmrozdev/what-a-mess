@@ -16,4 +16,5 @@ secrets/
 .vscode/
 .idea/
 .DS_Store
-
+.tools/
+*.uid

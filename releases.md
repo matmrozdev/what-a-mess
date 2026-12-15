@@ -402,6 +402,32 @@ Jeden spójny task/PR: dodanie katalogu przeciwników, limitowanego budżetu zag
 - finalne krzywe trudności;
 - nagrody wydarzeń.
 
+## [0.1.17] — Walidacja Godot 4.8 i test runner — 2026-12-15
+
+Typ wpisu: `fix`
+
+Jeden spójny task/PR: uruchomienie projektu na Godot 4.8, naprawa błędów typowania ujawnionych przez silnik i utrwalenie lokalnego workflow testowego.
+
+### Zawartość
+
+- dodano lokalne narzędzie Godot 4.8 do `.tools/`, ignorowane przez Git;
+- naprawiono jawne typowanie wymagane przez Godot 4.8;
+- poprawiono test ruchu zgodnie z limitem autorytatywnego ticka 0,25 s;
+- dodano ignorowanie generowanych plików `.uid`;
+- potwierdzono import projektu i przejście pełnego test runnera.
+
+### Weryfikacja
+
+- import Godot 4.8: `IMPORT_STATUS=0`;
+- test runner Godot 4.8: `TEST_STATUS=0`, wszystkie testy `PASS`;
+- znane ostrzeżenia: komunikat parsera dla celowo niepoprawnego JSON oraz dwa wycieki obiektów przy zamykaniu procesu.
+
+### Poza zakresem
+
+- eksport web i export templates;
+- test dwóch klientów przez WebSocket;
+- naprawa ostrzeżeń z zamykania, jeśli nie wpływają na wynik testów.
+
 ## [0.1.16] — Kreator, klasy i kontrakt HUD — 2026-12-15
 
 Typ wpisu: `feature`
