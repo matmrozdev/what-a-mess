@@ -35,6 +35,11 @@ func _process(delta: float) -> bool:
 			push_error("presentation smoke did not initialize enemy health bar")
 			quit(1)
 			return true
+		var snapshot: Dictionary = arena.enemy_views[9].presentation_snapshot()
+		if not snapshot["has_ground_ring"] or snapshot["label"] != "Wolf · Gray":
+			push_error("presentation smoke did not create enemy threat markers")
+			quit(1)
+			return true
 		phase = 1
 	if phase == 1 and arena.enemy_views.has(9):
 		arena._on_message_received({

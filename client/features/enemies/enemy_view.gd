@@ -21,6 +21,8 @@ var _mesh_instance: MeshInstance3D
 var _accent_mesh: MeshInstance3D
 var _health_bar: MeshInstance3D
 var _health_fill: MeshInstance3D
+var _ground_ring: MeshInstance3D
+var _variant_label: Label3D
 var _material: StandardMaterial3D
 var _accent_material: StandardMaterial3D
 var _health_material: StandardMaterial3D
@@ -40,6 +42,7 @@ func configure(id: int, enemy_family: String, enemy_variant: String, current_hp:
 	if _material != null:
 		_material.albedo_color = FAMILY_COLORS.get(family, Color("#bd5961"))
 	_apply_family_visual()
+	_update_variant_label()
 	_update_health_bar()
 
 func set_snapshot(snapshot_position: Vector3, current_hp: float, maximum_hp: float, state := "alive") -> void:
@@ -75,6 +78,16 @@ func is_reaction_finished() -> bool:
 func displayed_health_ratio() -> float:
 	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
 
+func presentation_snapshot() -> Dictionary:
+	return {
+		"family": family,
+		"variant": variant,
+		"state": visual_state,
+		"health_ratio": displayed_health_ratio(),
+		"has_ground_ring": _ground_ring != null,
+		"label": _variant_label.text if _variant_label != null else ""
+	}
+
 func _process(delta: float) -> void:
 	if _mesh_instance == null or reaction == "none":
 		return
@@ -100,6 +113,10 @@ func _process(delta: float) -> void:
 			color.a = 1.0 - phase
 			_material.albedo_color = color
 			_health_material.albedo_color = color
+			if _ground_ring != null:
+				_ground_ring.visible = phase < 0.85
+			if _variant_label != null:
+				_variant_label.modulate.a = 1.0 - phase
 
 func _build_model() -> void:
 	if _mesh_instance != null:
@@ -123,7 +140,9 @@ func _build_model() -> void:
 	_accent_mesh.material_override = _accent_material
 	add_child(_accent_mesh)
 	_build_health_bar()
+	_build_presentation_markers()
 	_apply_family_visual()
+	_update_variant_label()
 
 func _apply_family_visual() -> void:
 	if _mesh_instance == null:
@@ -166,6 +185,35 @@ func _apply_family_visual() -> void:
 		_accent_mesh.mesh = cap
 		_accent_mesh.position = Vector3(0.0, 0.68, 0.0)
 	_accent_material.albedo_color = Color("#f4d35e") if variant == "giant" else Color("#f08a5d")
+	_update_variant_label()
+
+func _build_presentation_markers() -> void:
+	_ground_ring = MeshInstance3D.new()
+	_ground_ring.name = "ThreatRing"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.62
+	ring.outer_radius = 0.7
+	_ground_ring.mesh = ring
+	_ground_ring.position.y = 0.03
+	var ring_material := StandardMaterial3D.new()
+	ring_material.albedo_color = Color("#f4d35e")
+	ring_material.emission_enabled = true
+	ring_material.emission = Color("#5a3f10")
+	_ground_ring.material_override = ring_material
+	add_child(_ground_ring)
+	_variant_label = Label3D.new()
+	_variant_label.name = "VariantLabel"
+	_variant_label.position = Vector3(0.0, 1.95, 0.0)
+	_variant_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_variant_label.font_size = 24
+	_variant_label.outline_size = 6
+	_variant_label.modulate = Color("#fff3c4")
+	add_child(_variant_label)
+
+func _update_variant_label() -> void:
+	if _variant_label == null:
+		return
+	_variant_label.text = "%s · %s" % [family.capitalize(), variant.capitalize()]
 
 func _variant_scale() -> Vector3:
 	match variant:
