@@ -2,11 +2,11 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.18` — domknięcie T11 i regeneracja tokenów. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.19` — eksport web i workflow Godot. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
-Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4.8 jest zainstalowany lokalnie w `.tools/` i testy headless przechodzą; eksport web i test rzeczywistego transportu nadal oczekują weryfikacji.
+Projekt jest na etapie T14: kreator, klasy i kontrakt HUD. Godot 4.8 i export templates są zainstalowane lokalnie w `.tools/`; eksport web przechodzi, a test rzeczywistego transportu nadal oczekuje weryfikacji.
 
 ## Założenia startowe
 
@@ -33,6 +33,14 @@ Konwencja kodu jest opisana w `docs/CODE_STYLE.md`. Testy uruchamia się lokalny
 godot --headless --path . --script res://tests/test_runner.gd
 ```
 
+Lokalny eksport klienta webowego:
+
+```text
+./scripts/export_web.sh
+```
+
+Wymaga Godot 4.8 oraz export templates dla tej samej wersji.
+
 Tryb serwera po zainstalowaniu Godot 4 uruchamia się poleceniem:
 
 ```text
@@ -41,4 +49,4 @@ godot --headless --path . --script res://server/main.gd
 
 ## Następny krok
 
-Godot 4.8 jest przypięty lokalnie do pracy projektowej. Następny krok techniczny to doinstalowanie eksport templates, eksport web i test połączenia dwóch klientów.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Następny krok techniczny to test realnego połączenia dwóch klientów z headless serverem.

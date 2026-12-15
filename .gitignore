@@ -2,6 +2,7 @@
 .import/
 export/
 build/
+build/web/
 
 # Secrets and local configuration
 .env

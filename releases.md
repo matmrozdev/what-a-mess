@@ -503,6 +503,33 @@ Jeden spójny task/PR: domknięcie zasad tokenów, końca sesji i zachowania śm
 - efekty wizualne revive;
 - balans nagród za regenerację tokenów.
 
+## [0.1.19] — Eksport web i workflow Godot — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przygotowanie powtarzalnego lokalnego eksportu klienta webowego w Godot 4.8.
+
+### Zawartość
+
+- dodano preset eksportu `Web`;
+- dodano `scripts/export_web.sh` i `scripts/test.sh`;
+- pobrano i podpięto lokalne export templates Godot 4.8;
+- zweryfikowano wygenerowanie `index.html`, JavaScript, WASM i PCK;
+- dopisano Godot 4.8 do rejestru zależności;
+- build pozostaje ignorowany przez Git i nie trafia do repozytorium.
+
+### Weryfikacja
+
+- test runner Godot 4.8: `TEST_STATUS=0`;
+- eksport web: zakończony sukcesem, pliki builda obecne;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- publikacja na GitHub Pages;
+- połączenie eksportu web z serwerem WSS;
+- test dwóch przeglądarek.
+
 ## [Unreleased]
 
 Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.

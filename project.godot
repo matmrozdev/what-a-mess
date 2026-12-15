@@ -1,4 +1,4 @@
-; Minimalny projekt Godot 4. Wersja silnika zostanie przypięta po T00.
+; Minimalny projekt Godot 4. Lokalnie zweryfikowano Godot 4.8 stable.
 config_version=5
 
 [application]
