@@ -13,7 +13,7 @@
 | T08 | IN_PROGRESS | Seeded sword/staff generator, compatible skills, rarities, affixes, and deterministic names exist with tests. Full inventory integration remains. |
 | T09 | IN_PROGRESS | Backpack rules, private/public loot, 60-second TTL, and atomic pickup exist in `InventoryService` with tests. UI and runtime integration remain. |
 | T10 | IN_PROGRESS | Stack-limited statuses, elemental reactions, one rune, and one relic exist with tests. Combat-effect integration remains. |
-| T11 | IN_PROGRESS | Downed states, team revive, solo five-second revive, player-count token capacity, three-minute token regeneration, no-token session end, reconnect preservation, player-state protocol messages, and a runtime health HUD exist. Enemy damage integration and complete revive interaction UI remain. |
+| T11 | IN_PROGRESS | Downed states, team revive, solo five-second revive, player-count token capacity, three-minute token regeneration, no-token session end, reconnect preservation, player-state protocol messages, runtime health HUD, local peer identity, and `R` teammate-revive interaction exist. Enemy damage integration remains. |
 | T12 | IN_PROGRESS | Enemy families/variants, threat budget, active-unit cap, and event director exist with tests. Scene and runtime integration remains. |
 | T13 | IN_PROGRESS | Shared rig/animation contract, animal presentation placeholder, and deterministic forest placement exist with tests. Models, runtime animation, and scene verification remain. |
 | T14 | IN_PROGRESS | Creator rules, three classes, new-session progression reset, cosmetic preservation, and HUD data contract exist with tests. UI, persistence, and account backend remain. |

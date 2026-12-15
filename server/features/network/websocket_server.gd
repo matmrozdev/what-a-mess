@@ -62,6 +62,8 @@ func _handle_hello(peer_id: int, socket: WebSocketPeer, message: Dictionary) -> 
 	var response := handshake_service.handle_hello(message)
 	if response.get("accepted", false):
 		response["peer_id"] = peer_id
+		if not response.has("account_id"):
+			response["account_id"] = "peer-%d" % peer_id
 	socket.send_text(NetworkProtocol.encode(response))
 	if response.get("accepted", false):
 		handshaken_peer_ids.append(peer_id)

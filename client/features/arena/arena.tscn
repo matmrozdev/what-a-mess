@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource path="res://client/features/arena/arena.gd" type="Script" id="1_arena"]
 [ext_resource path="res://client/features/movement/player_controller.gd" type="Script" id="2_player"]
+[ext_resource path="res://client/features/session/revive_controller.gd" type="Script" id="3_revive"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(50, 0.2, 50)
@@ -50,6 +51,9 @@ mesh = SubResource("CapsuleMesh_player")
 shape = SubResource("CapsuleShape_player")
 
 [node name="Players" type="Node3D" parent="."]
+
+[node name="ReviveController" type="Node" parent="."]
+script = ExtResource("3_revive")
 
 [node name="Enemy" type="MeshInstance3D" parent="."]
 position = Vector3(4, 0.8, 0)

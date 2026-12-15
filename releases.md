@@ -225,3 +225,10 @@ Next entry should cover multi-enemy spawning through the director, enemy AI, and
 - Connected the existing revive service to the live server lifecycle, including solo auto-revive and teammate revive intents.
 - Added a client health/downed HUD and protocol/integration coverage.
 - Kept T11 in progress until enemy damage and complete revive interaction UI are integrated.
+
+## 0.1.34 — Teammate revive interaction
+
+- Added a client-side session controller that tracks downed teammates and sends a validated revive intent when the player presses `R`.
+- Added a contextual HUD hint for the revive interaction without coupling session logic to character presentation or asset code.
+- Included a stable `peer-*` account identifier in accepted local-development handshakes so health and revive state work without configured accounts.
+- Added scene smoke coverage and kept T11 in progress until enemy damage is connected to the runtime player-state service.
