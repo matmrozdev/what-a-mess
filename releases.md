@@ -169,6 +169,31 @@ Jeden spójny task/PR: przygotowanie testowalnych reguł domenowych dla statysty
 - statusy, żywioły i efekty;
 - sieciowe rozstrzyganie walki.
 
+## [0.1.6] — Podstawowy atak i CombatService — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie serwerowego rozstrzygania podstawowego ataku miecza i kostura przeciwko jednemu wrogowi.
+
+### Zawartość
+
+- dodano bazowe obrażenia i cooldowny dla miecza oraz kostura;
+- dodano walidację gotowości ataku;
+- dodano `CombatService` z rejestrowaniem graczy i wrogów;
+- serwer oblicza obrażenia, stosuje odporność i aktualizuje HP wroga;
+- dodano testy jednostkowe ataku i integracyjne serwisu walki.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test runner Godota: oczekuje na dostępność Godot 4.
+
+### Poza zakresem
+
+- automatyczny tick ataku w kliencie;
+- animacje, pociski i efekty wizualne;
+- wiele typów wrogów.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować automatyczny atak miecza/kostura, jeden typ wroga i serwerowe rozstrzyganie trafień.
+Następny wpis powinien obejmować podłączenie intencji ataku do protokołu i test serwerowego trafienia przez klienta.
