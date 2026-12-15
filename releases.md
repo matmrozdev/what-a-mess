@@ -552,3 +552,10 @@ Type: `security` / `server`
 - Changed files/folders: `client/features/combat/combat_floating_text_presenter.gd`, `tests/unit/combat/combat_floating_text_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no combat formulas, protocol messages, or server authority changed.
 - Tests: `git diff --check` and `./scripts/test.sh` pass, including missing-field and rejected-result coverage.
 - Limitations: this increment provides formatting only; arena wiring, pooled scene nodes, and browser visual QA remain outside this task and the concurrent impact-feedback task.
+
+## 0.1.78 — Inventory grid presentation
+
+- Scope: added a presentation-only inventory grid presenter for rarity/name filtering, deterministic sorting, item details, equipped/new/affix markers, and empty-slot fallback.
+- Changed files/folders: `client/features/inventory/inventory_grid_presenter.gd`, `tests/unit/inventory/inventory_grid_presenter_test.gd`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `releases.md`; no inventory authority, item identity, or equip behavior changed.
+- Tests: `git diff --check` and `./scripts/test.sh` pass, including sorting, filtering, details, and empty-state coverage.
+- Limitations: this increment is an isolated presenter; wiring into the live inventory scene, icons/tooltips, and browser visual QA remain follow-up work.

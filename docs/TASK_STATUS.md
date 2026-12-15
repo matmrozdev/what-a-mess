@@ -20,6 +20,7 @@
 | V01 | IN_PROGRESS | Added the desktop-first MVP visual direction bible covering semantic palette tokens, silhouettes, typography, UI hierarchy, feedback cues, fallback rules, and readability review questions. Generated concept sheets remain direction references only; no runtime art or gameplay authority changed. |
 | V02 | IN_PROGRESS | Added reusable desktop-first UI tokens for the approved visual direction: semantic colors, spacing, typography roles, panel geometry, rarity colors, and safe unknown-value fallbacks. |
 | V05 | IN_PROGRESS | Added a bounded client formatter for authoritative combat results, including damage, healing, critical, blocked, miss, reaction, rejection, and empty-result states; no combat event is invented locally. |
+| V09-ITEM-INVENTORY-UI | IN_PROGRESS | Added a presentation-only inventory grid presenter with rarity/name filtering, deterministic rarity/name sorting, item detail formatting, equipped/new/affix states, and empty-slot fallback; server inventory identity and equip authority remain unchanged. |
 
 ## Blockers
 
