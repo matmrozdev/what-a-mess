@@ -7,10 +7,13 @@ var world_items: Dictionary = {}
 var item_catalog: Dictionary = {}
 
 func register_player(account_id: String, capacity := InventoryRules.DEFAULT_CAPACITY) -> void:
+	if inventories.has(account_id):
+		capacities[account_id] = InventoryRules.normalized_capacity(capacity)
+		return
 	capacities[account_id] = InventoryRules.normalized_capacity(capacity)
 	inventories[account_id] = []
 
-func spawn_item(item_id: String, item: Dictionary, owner_account_id: String, created_at: float) -> bool:
+func spawn_item(item_id: String, item: Dictionary, owner_account_id: String, created_at: float, position = null) -> bool:
 	if world_items.has(item_id):
 		return false
 	var stored_item := item.duplicate(true)
@@ -20,7 +23,8 @@ func spawn_item(item_id: String, item: Dictionary, owner_account_id: String, cre
 		"item": stored_item,
 		"owner_account_id": owner_account_id,
 		"created_at": created_at,
-		"public": false
+		"public": false,
+		"position": position
 	}
 	return true
 
@@ -52,4 +56,18 @@ func try_pick_up(item_id: String, account_id: String, now: float) -> Dictionary:
 		return {"accepted": false, "reason": "inventory_full"}
 	inventories[account_id].append(item_id)
 	world_items.erase(item_id)
-	return {"accepted": true, "item_id": item_id}
+	return {
+		"accepted": true,
+		"item_id": item_id,
+		"item": world_item["item"].duplicate(true),
+		"inventory": inventory_for(account_id)
+	}
+
+func world_item_for(item_id: String) -> Dictionary:
+	return world_items.get(item_id, {}).duplicate(true)
+
+func inventory_for(account_id: String) -> Dictionary:
+	return {
+		"items": inventories.get(account_id, []).duplicate(),
+		"capacity": int(capacities.get(account_id, 0))
+	}

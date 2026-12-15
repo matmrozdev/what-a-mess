@@ -22,6 +22,9 @@ var local_hp := 100.0
 var local_max_hp := 100.0
 var local_state := "alive"
 var local_tokens := 0
+var inventory_items: Array = []
+var inventory_capacity := 0
+var loot_items: Dictionary = {}
 var reward_message := ""
 var reward_message_seconds := 0.0
 var inventory_panel: Node
@@ -46,6 +49,7 @@ func _process(_delta: float) -> void:
 	$HUD/Offers.text = _offers_text()
 	$HUD/Stats.text = _stats_text()
 	$HUD/Health.text = "HP: %d/%d | State: %s | Revive tokens: %d" % [local_hp, local_max_hp, local_state, local_tokens]
+	$HUD/Inventory.text = "Inventory: %d/%d  |  E: pick up" % [inventory_items.size(), inventory_capacity]
 	if reward_message_seconds > 0.0:
 		reward_message_seconds = maxf(0.0, reward_message_seconds - _delta)
 	$HUD/Reward.text = reward_message if reward_message_seconds > 0.0 else ""
@@ -62,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		index = 2
 	if index >= 0 and index < local_offers.size():
 		network_transport.send_upgrade_intent(local_offers[index])
+	if event.keycode == KEY_E:
+		_send_nearest_loot_pickup()
 
 func configure_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
@@ -74,7 +80,15 @@ func _on_connected(handshake: Dictionary) -> void:
 
 func _on_message_received(message: Dictionary) -> void:
 	var message_type: String = str(message.get("type", ""))
-	if inventory_panel != null and inventory_panel.handle_message(message):
+	if message_type == MESSAGE_INVENTORY_STATE:
+		inventory_items = message.get("items", []).duplicate(true)
+		inventory_capacity = int(message.get("capacity", inventory_capacity))
+		if inventory_panel != null:
+			inventory_panel.handle_message(message)
+		return
+	if message_type == MESSAGE_PICKUP_RESULT:
+		if inventory_panel != null:
+			inventory_panel.handle_message(message)
 		return
 	if message_type == MESSAGE_ENEMY_SPAWN:
 		_on_enemy_spawn(message)
@@ -95,6 +109,17 @@ func _on_message_received(message: Dictionary) -> void:
 		for offer in message.get("offers", []):
 			local_offers.append(str(offer))
 		local_stats = message.get("stats", {}).duplicate(true)
+		return
+	if message_type == NetworkProtocol.MESSAGE_LOOT_SPAWN:
+		loot_items[str(message.get("item_id", ""))] = message
+		return
+	if message_type == NetworkProtocol.MESSAGE_LOOT_PICKUP_RESULT:
+		if bool(message.get("accepted", false)):
+			loot_items.erase(str(message.get("item_id", "")))
+			var loot: Dictionary = message.get("item", {})
+			if inventory_panel != null and not loot.is_empty():
+				inventory_panel.add_item(loot)
+				inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
 		return
 	if message_type == NetworkProtocol.MESSAGE_PLAYER_STATE and str(message.get("account_id", "")) == network_transport.local_account_id:
 		local_hp = float(message.get("hp", local_hp))
@@ -159,9 +184,20 @@ func _show_defeat_reward(message: Dictionary) -> void:
 	if not loot_name.is_empty():
 		reward_message += "  |  Loot: %s" % loot_name
 	reward_message_seconds = 3.0
-	if not loot.is_empty() and inventory_panel != null:
-		inventory_panel.add_item(loot)
-		inventory_panel.show_pickup_feedback("Loot added: %s" % str(loot.get("name", "Item")))
+
+func _send_nearest_loot_pickup() -> void:
+	if network_transport == null or loot_items.is_empty():
+		return
+	var nearest_id := ""
+	var nearest_distance := INF
+	for item_id in loot_items:
+		var position := _vector_from_message(loot_items[item_id].get("position", {}), Vector3.INF)
+		var distance: float = $Player.global_position.distance_to(position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_id = str(item_id)
+	if not nearest_id.is_empty() and nearest_distance <= 3.0:
+		network_transport.send_loot_pickup_intent(nearest_id)
 
 func _on_enemy_spawn(message: Dictionary) -> void:
 	var enemy_id := int(message.get("enemy_id", -1))

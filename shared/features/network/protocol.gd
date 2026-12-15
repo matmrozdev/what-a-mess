@@ -17,6 +17,10 @@ const MESSAGE_REVIVE_INTENT := "revive_intent"
 const MESSAGE_ENEMY_SPAWN := "enemy_spawn"
 const MESSAGE_ENEMY_DESPAWN := "enemy_despawn"
 const MESSAGE_ENEMY_STATE := "enemy_state"
+const MESSAGE_LOOT_SPAWN := "loot_spawn"
+const MESSAGE_LOOT_PICKUP_INTENT := "loot_pickup_intent"
+const MESSAGE_LOOT_PICKUP_RESULT := "loot_pickup_result"
+const MESSAGE_INVENTORY_STATE := "inventory_state"
 
 static func build_hello(client_version: String, request_id: String, account_id := "", auth_token := "") -> Dictionary:
 	var hello := {
@@ -124,6 +128,31 @@ static func build_enemy_state(enemy_id: int, position: Vector3, hp: float, max_h
 		"hp": hp,
 		"max_hp": max_hp,
 		"state": state
+	}
+
+static func build_loot_spawn(item_id: String, item: Dictionary, owner_account_id: String, position: Vector3) -> Dictionary:
+	return {
+		"type": MESSAGE_LOOT_SPAWN,
+		"item_id": item_id,
+		"item": item.duplicate(true),
+		"owner_account_id": owner_account_id,
+		"position": {"x": position.x, "y": position.y, "z": position.z}
+	}
+
+static func build_loot_pickup_intent(item_id: String) -> Dictionary:
+	return {"type": MESSAGE_LOOT_PICKUP_INTENT, "item_id": item_id}
+
+static func build_loot_pickup_result(result: Dictionary) -> Dictionary:
+	var message := result.duplicate(true)
+	message["type"] = MESSAGE_LOOT_PICKUP_RESULT
+	return message
+
+static func build_inventory_state(account_id: String, inventory: Dictionary) -> Dictionary:
+	return {
+		"type": MESSAGE_INVENTORY_STATE,
+		"account_id": account_id,
+		"items": inventory.get("items", []).duplicate(true),
+		"capacity": int(inventory.get("capacity", 0))
 	}
 
 static func encode(message: Dictionary) -> String:

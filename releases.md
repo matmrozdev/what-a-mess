@@ -360,6 +360,17 @@ Type: `fix` / `feature`
 - Added session-rule and revive-service coverage for the protection contract.
 - Tests: `./scripts/test.sh` passes; the runner retains its existing expected invalid-JSON log and ObjectDB leak warning.
 
+## 0.1.45 — Runtime inventory and loot integration
+
+Type: `feature`
+
+- Connected authoritative enemy-defeat loot generation to `InventoryService` world items with owner and position metadata.
+- Added loot spawn, pickup intent/result, and inventory-state protocol messages with server-side distance, ownership, expiry, and capacity checks.
+- Preserved inventories across reconnects and sent the authoritative inventory snapshot on session join.
+- Connected the client inventory panel and `E` pickup interaction to runtime loot messages and pickup feedback.
+- Added protocol coverage; existing inventory service integration coverage remains green.
+- Tests: `./scripts/test.sh`, client presentation smoke, and server script compilation pass. Live socket smoke is unavailable when sandbox socket creation is blocked.
+
 ## 0.1.45 — Forest environment slice and destructible fence rules
 
 - Scope: added a procedural forest map slice with paths, trees, bushes, a cabin, and six fence segments; added shared fence HP and destruction rules.

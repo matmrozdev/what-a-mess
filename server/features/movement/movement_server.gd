@@ -5,6 +5,7 @@ const WebSocketServerTransportScript = preload("res://server/features/network/we
 const CombatServiceScript = preload("res://server/features/combat/combat_service.gd")
 const ProgressionServiceScript = preload("res://server/features/progression/progression_service.gd")
 const LootGeneratorScript = preload("res://server/features/loot/loot_generator.gd")
+const InventoryServiceScript = preload("res://server/features/loot/inventory_service.gd")
 const UpgradeEffectRulesScript = preload("res://shared/features/progression/upgrade_effect_rules.gd")
 const ReviveServiceScript = preload("res://server/features/session/revive_service.gd")
 const EnemyDamageServiceScript = preload("res://server/features/combat/enemy_damage_service.gd")
@@ -19,6 +20,7 @@ var transport: WebSocketServerTransport
 var movement_service := MovementService.new()
 var combat_service := CombatServiceScript.new()
 var progression_service := ProgressionServiceScript.new(20261215)
+var inventory_service := InventoryServiceScript.new()
 var player_stats: Dictionary = {}
 var defeated_enemies: Dictionary = {}
 var server_tick := 0
@@ -93,6 +95,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, spawn_position)
 	combat_service.register_player(peer_id)
 	progression_service.register_player(account_id)
+	inventory_service.register_player(account_id)
 	player_stats[peer_id] = restored_stats if not restored_stats.is_empty() else _stats_for_account(account_id)
 	revive_service.register_player(account_id, maxi(1, transport.handshaken_peer_ids.size()), float(player_stats[peer_id].get("max_hp", 100.0)))
 	peer_accounts[peer_id] = account_id
@@ -101,6 +104,7 @@ func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	disconnected_stats.erase(account_id)
 	disconnected_at.erase(account_id)
 	_send_progression_state(peer_id, account_id)
+	transport.send_to_peer(peer_id, NetworkProtocol.build_inventory_state(account_id, inventory_service.inventory_for(account_id)))
 	_send_enemy_spawns(peer_id)
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
@@ -113,6 +117,9 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 		return
 	if message_type == NetworkProtocol.MESSAGE_REVIVE_INTENT:
 		_handle_revive(peer_id, message)
+		return
+	if message_type == NetworkProtocol.MESSAGE_LOOT_PICKUP_INTENT:
+		_handle_loot_pickup(peer_id, message)
 		return
 	if message_type != NetworkProtocol.MESSAGE_MOVEMENT_INTENT:
 		return
@@ -142,6 +149,7 @@ func _handle_revive(peer_id: int, message: Dictionary) -> void:
 		_broadcast_player_states()
 
 func _handle_attack(peer_id: int, message: Dictionary) -> void:
+	var account_id := str(peer_accounts.get(peer_id, ""))
 	var enemy_id := int(message.get("enemy_id", -1))
 	var result: Dictionary = combat_service.try_basic_attack(
 		peer_id,
@@ -155,6 +163,7 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 	)
 	result["attacker_id"] = peer_id
 	if bool(result.get("defeated", false)) and not defeated_enemies.has(enemy_id):
+		var loot_position := enemy_ai_service.position_for(enemy_id)
 		defeated_enemies[enemy_id] = true
 		spawn_director.register_despawn(1)
 		_broadcast_enemy_despawn(enemy_id)
@@ -173,10 +182,30 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 		}
 		result["loot"] = LootGeneratorScript.generate_weapon(1000 + enemy_id, WeaponRules.FAMILY_SWORD, "common")
 		result["reward"]["loot"] = result["loot"]
+		var loot_item_id := "loot-%d" % enemy_id
+		if inventory_service.spawn_item(loot_item_id, result["loot"], account_id, Time.get_ticks_msec() / 1000.0, loot_position):
+			result["loot_item_id"] = loot_item_id
+			_broadcast_message(NetworkProtocol.build_loot_spawn(loot_item_id, result["loot"], account_id, loot_position), peer_id)
 	var response := NetworkProtocol.build_attack_result(result)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		transport.send_to_peer(destination_peer_id, response)
 		_send_progression_state(destination_peer_id, str(peer_accounts.get(destination_peer_id, "")))
+
+func _handle_loot_pickup(peer_id: int, message: Dictionary) -> void:
+	var account_id := str(peer_accounts.get(peer_id, ""))
+	var item_id := str(message.get("item_id", ""))
+	var world_item := inventory_service.world_item_for(item_id)
+	if account_id.is_empty() or world_item.is_empty():
+		transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result({"accepted": false, "reason": "unknown_item_or_player"}))
+		return
+	var item_position = world_item.get("position")
+	if item_position != null and movement_service.position_for(peer_id).distance_to(item_position) > 3.0:
+		transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result({"accepted": false, "reason": "out_of_range"}))
+		return
+	var result := inventory_service.try_pick_up(item_id, account_id, Time.get_ticks_msec() / 1000.0)
+	transport.send_to_peer(peer_id, NetworkProtocol.build_loot_pickup_result(result))
+	if bool(result.get("accepted", false)):
+		_broadcast_message(NetworkProtocol.build_inventory_state(account_id, result["inventory"]), peer_id)
 
 func _send_progression_state(peer_id: int, account_id: String) -> void:
 	if account_id.is_empty():
