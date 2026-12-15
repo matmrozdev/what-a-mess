@@ -360,6 +360,13 @@ Type: `fix` / `feature`
 - Added session-rule and revive-service coverage for the protection contract.
 - Tests: `./scripts/test.sh` passes; the runner retains its existing expected invalid-JSON log and ObjectDB leak warning.
 
+## 0.1.46 — Structured server observability
+
+- Scope: added a deterministic, bounded server observability service for join, combat, reward, and disconnect events, including session/request correlation and event counters.
+- Changed files/folders: `server/features/observability/`, `tests/unit/observability/`, `tests/integration/observability/`, `tests/test_runner.gd`, `docs/TASK_STATUS.md`, and `docs/AGENT_TASK_BOARD.md`.
+- Tests: `./scripts/test.sh` passes, including unit and integration observability coverage; the runner retains its existing expected invalid-JSON log, unavailable `user://` log-file warning, and ObjectDB leak warning.
+- Limitations: this change does not wire logging into existing runtime services, change the network protocol, alter client/assets, or add persistence/export sinks; runtime integration remains a follow-up for the owning server agent.
+
 ## 0.1.45 — Runtime inventory and loot integration
 
 Type: `feature`

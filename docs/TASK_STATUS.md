@@ -3,7 +3,7 @@
 | ID | Status | Evidence |
 |---|---|---|
 | T00 | IN_REVIEW | Scope decisions are recorded in `docs/DECISIONS.md`; owner confirmation is pending. |
-| T01 | IN_PROGRESS | Godot 4 project, client/server/shared directories, README, CI, `.gitignore`, coding conventions, and unit/integration tests exist. Import, test runner, and local Web export pass on Godot 4.8; automated publication is out of scope. |
+| T01 | IN_PROGRESS | Godot 4 project, client/server/shared directories, README, CI, `.gitignore`, coding conventions, and unit/integration tests exist. Structured server observability now records deterministic join, combat, reward, and disconnect events with request/session correlation, bounded retention, and counters. Import, test runner, and local Web export pass on Godot 4.8; automated publication is out of scope. |
 | T02 | IN_PROGRESS | Web preset, `scripts/dev_web.sh`, headless server, and manual `TCPServer + WebSocketPeer` adapter exist. Local client-server handshake and a two-browser Web load pass; WSS and hosting remain. |
 | T03 | IN_PROGRESS | Movement rules, authoritative position service, 3D arena, camera, player placeholder, WASD controls, and WebSocket intent/snapshot exchange exist. Two local browser tabs render separate players, runtime floor collision passes, and the movement smoke rejects an oversized intent through server-side clamping; prediction, full authoritative obstacle physics, and browser movement assertions remain. |
 | T04 | IN_PROGRESS | Stat resolver, damage, cooldowns, requirements, deterministic RNG, and server-applied upgrade effects exist with unit/integration coverage. Full HP and item integration continues in later tasks. |
