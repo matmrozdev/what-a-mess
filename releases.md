@@ -454,3 +454,10 @@ Type: `security` / `server`
 - Changed files/folders: `server/features/creator/`, `tests/integration/creator/creator_profile_persistence_integration_test.gd`, `tests/test_runner.gd`, and `docs/TASK_STATUS.md`.
 - Tests: `./scripts/test.sh` passes, including creator profile round-trip, invalid cosmetic rejection, and snapshot merge coverage.
 - Limitations: profile persistence is a server boundary service; client submit wiring, authored cosmetic assets, and browser verification remain follow-up work.
+
+## 0.1.54 — Stat resolution coverage
+
+- Scope: expanded stat tests across creator classes, progression upgrades, generated equipment affixes, missing-stat combinations, and unsupported equipment payloads without changing balance rules.
+- Changed files/folders: `tests/unit/stats/`, `tests/integration/stats/`, and `tests/test_runner.gd`; existing shared stat/equipment rules remain unchanged.
+- Tests: `./scripts/test.sh` passes.
+- Limitations: this increment adds coverage only; no new stat types, balance values, or server combat behavior were introduced.
