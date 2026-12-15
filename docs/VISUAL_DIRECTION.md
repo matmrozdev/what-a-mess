@@ -68,3 +68,20 @@ Current procedural characters, forest props, enemy meshes, combat visuals, and U
 - Does the UI fit 1280×720 without overlap and retain safe margins at 1920×1080?
 - Does missing art fall back without breaking scene loading or gameplay feedback?
 - Are generated or external sources still classified and licensed according to the asset policy?
+
+## Production review gates
+
+Use these measurable gates before an asset is marked approved for runtime review:
+
+| Gate | Minimum bar | Reject when |
+|---|---|---|
+| Camera readability | The primary silhouette, held item, ground shadow, and state/action cue remain distinct at the gameplay camera in both 1280×720 and 1920×1080 captures. | The asset merges into the forest, loses its weapon/state cue, or requires zooming to identify its role. |
+| Proportion and silhouette | Players and normal enemies occupy a readable 0.8–1.2× family baseline; elite/boss variants use a deliberate 1.25×+ scale or silhouette change. | Scale changes are accidental, childlike, or do not communicate threat/faction at a glance. |
+| Palette and contrast | Use at most three dominant material colors plus one semantic accent; the subject/background edge remains readable with color disabled. | More than four competing accents, muddy values, or color-only state communication. |
+| Material and lighting | Matte low-poly materials use one consistent warm key light from upper-left/front, with a controlled rim or highlight on actionable edges. | Gloss, noisy micro-detail, or lighting direction changes obscure the silhouette or imply an unsupported material family. |
+| Detail density | Add detail to head/weapon/state-critical regions first; preserve a clean outer contour and ground contact. | Texture/detail density is uniform noise, hides animation landmarks, or creates unnecessary runtime geometry. |
+| Runtime safety | Stable ID, source/license, import settings, animation/state coverage, and procedural fallback are recorded before approval. | Missing metadata, missing fallback, or a visual-only change that changes gameplay IDs, hitboxes, or authority. |
+
+### Camera-thumbnail review set
+
+Every review packet should include small gameplay-camera thumbnails for: local player, ally, normal enemy, elite/boss enemy, sword, staff, common rusty item, rare item, and boss. Use the same camera, scale reference, background value, and lighting direction for all thumbnails. A thumbnail is evidence for review only; it does not approve the source asset for runtime.

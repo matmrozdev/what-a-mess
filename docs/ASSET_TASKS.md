@@ -47,3 +47,11 @@ Acceptance: the forest scene remains playable, props are readable at the desktop
 Define lightweight MVP slots for attack, hit, death, revive, loot, event, and forest ambience VFX/audio. Use approved assets or clearly marked placeholders only. Record source/license, format, import settings, fallback behavior, and whether the slot is optional when no runtime asset exists.
 
 Acceptance: no generated build output or unlicensed media is committed; missing optional assets do not break scene loading; the manifest and asset policy remain consistent.
+
+Review fixture contract:
+
+- Record one consistent gameplay-camera thumbnail set for local player, ally, normal enemy, elite/boss enemy, sword, staff, common rusty item, rare item, and boss.
+- Annotate each thumbnail with stable ID, role/faction, approximate screen height at 1280×720, dominant palette tokens, material family, state/action cue, source/license, and fallback path.
+- Review each subject with the color layer disabled and at 50% thumbnail scale; the role, silhouette, state/action cue, and ground contact must remain identifiable.
+- Reject a candidate for any of: childlike proportions, noisy detail, muddy silhouette/background separation, color-only state communication, inconsistent lighting, missing metadata/fallback, or runtime geometry that exceeds the approved performance budget.
+- Keep the fixture as review evidence only. Do not load concept PNGs or review thumbnails into the playable scene.
