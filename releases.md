@@ -323,6 +323,32 @@ Jeden spójny task/PR: dodanie serwerowego plecaka oraz bezpiecznego podnoszenia
 - kolorowe oznaczenia i VFX lootu;
 - trwała baza ekwipunku.
 
+## [0.1.12] — Statusy, runy i reakcje — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie kontrolowanych efektów żywiołów, reakcji, run i reliktów.
+
+### Zawartość
+
+- dodano statusy z mocą, czasem trwania i limitem stosów;
+- dodano usuwanie statusu po wygaśnięciu;
+- dodano reakcje ogień+gaz, ogień+błyskawice i lód+uderzenie;
+- dodano regułę jednej runy na broń;
+- dodano regułę pojedynczego slotu reliktu;
+- dodano testy jednostkowe i integracyjne efektów.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- testy reakcji przez Godot: oczekują na dostępność Godot 4.
+
+### Poza zakresem
+
+- pełny system efektów wizualnych;
+- odporności bossów;
+- trwałe kombinacje i łańcuchy proców.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować podłączenie lootu i ekwipunku do wiadomości sieciowych.
+Następny wpis powinien obejmować powalenie, revive, tokeny i koniec sesji.
