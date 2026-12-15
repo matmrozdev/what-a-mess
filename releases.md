@@ -556,6 +556,31 @@ Jeden spójny task/PR: uruchomienie rzeczywistego lokalnego połączenia WebSock
 - WSS/TLS;
 - synchronizacja ruchu dwóch klientów.
 
+## [0.1.21] — Smoke test synchronizacji dwóch klientów — 2026-12-15
+
+Typ wpisu: `test`
+
+Jeden spójny task/PR: dodanie powtarzalnego testu dwóch klientów WebSocket z autorytatywnym snapshotem ruchu.
+
+### Zawartość
+
+- dodano headless klienta smoke testu ruchu;
+- dodano skrypt uruchamiający server i dwóch klientów równolegle;
+- klient ruchomy wysyła intencje, a obserwator sprawdza przesunięcie peer’a;
+- weryfikacja obejmuje oba procesy klienckie i serwerowy snapshot pozycji.
+
+### Weryfikacja
+
+- `./scripts/smoke_movement.sh`: `WebSocket movement synchronization accepted`;
+- testy domenowe Godot 4.8: przechodzą;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- renderowanie zdalnych graczy w scenie klienta;
+- interpolacja i predykcja;
+- pełny test kolizji w dwóch przeglądarkach.
+
 ## [Unreleased]
 
 Następny wpis powinien obejmować powiązanie directorów z nagrodami i stanem sesji oraz podpięcie placeholderów wizualnych w scenie Godota.

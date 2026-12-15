@@ -2,7 +2,7 @@
 
 Kooperacyjny roguelite arena survival dla 1–4 osób, uruchamiany przede wszystkim w przeglądarce desktopowej.
 
-Wersja implementacyjna: `0.1.20` — realny handshake klient–serwer. Historia wydań znajduje się w [releases.md](releases.md).
+Wersja implementacyjna: `0.1.21` — synchronizacja ruchu dwóch klientów. Historia wydań znajduje się w [releases.md](releases.md).
 
 ## Stan projektu
 
@@ -55,4 +55,4 @@ Smoke test lokalnego handshake'u WebSocket:
 
 ## Następny krok
 
-Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake jednego klienta z headless serverem przechodzi; następnym krokiem jest synchronizacja dwóch klientów.
+Godot 4.8 i export templates są przypięte lokalnie do pracy projektowej. Handshake oraz smoke test synchronizacji ruchu dwóch klientów przechodzą; następny krok to podpięcie snapshotów do sceny klienta.
