@@ -5,6 +5,7 @@ const RemotePlayerViewScript = preload("res://client/features/movement/remote_pl
 var network_transport: WebSocketClientTransport
 var local_player_id := -1
 var remote_players: Dictionary = {}
+var local_xp := 0
 
 func configure_network(transport: WebSocketClientTransport) -> void:
 	network_transport = transport
@@ -52,3 +53,5 @@ func _on_attack_result(message: Dictionary) -> void:
 		return
 	if float(message.get("remaining_hp", 1.0)) <= 0.0:
 		enemy.visible = false
+		local_xp += int(message.get("xp_gained", 0))
+		print("Enemy defeated; shared XP gained: %d" % int(message.get("xp_gained", 0)))

@@ -3,13 +3,17 @@ class_name MovementServer
 
 const WebSocketServerTransportScript = preload("res://server/features/network/websocket_server.gd")
 const CombatServiceScript = preload("res://server/features/combat/combat_service.gd")
+const ProgressionServiceScript = preload("res://server/features/progression/progression_service.gd")
+const LootGeneratorScript = preload("res://server/features/loot/loot_generator.gd")
 
 @export var port := 8080
 
 var transport: WebSocketServerTransport
 var movement_service := MovementService.new()
 var combat_service := CombatServiceScript.new()
+var progression_service := ProgressionServiceScript.new(20261215)
 var player_stats: Dictionary = {}
+var defeated_enemies: Dictionary = {}
 var server_tick := 0
 
 func _ready() -> void:
@@ -35,6 +39,7 @@ func _process(_delta: float) -> void:
 func _on_peer_ready(peer_id: int, _handshake: Dictionary) -> void:
 	movement_service.register_player(peer_id, Vector3(0.0, 1.0, 0.0))
 	combat_service.register_player(peer_id)
+	progression_service.register_player(str(peer_id))
 	player_stats[peer_id] = {"strength": 10.0, "intelligence": 10.0}
 
 func _on_message_received(peer_id: int, message: Dictionary) -> void:
@@ -54,14 +59,21 @@ func _on_message_received(peer_id: int, message: Dictionary) -> void:
 	movement_service.apply_intent(peer_id, intent, 1.0 / 60.0)
 
 func _handle_attack(peer_id: int, message: Dictionary) -> void:
+	var enemy_id := int(message.get("enemy_id", -1))
 	var result: Dictionary = combat_service.try_basic_attack(
 		peer_id,
-		int(message.get("enemy_id", -1)),
+		enemy_id,
 		str(message.get("weapon_family", "")),
 		player_stats.get(peer_id, {}),
 		Time.get_ticks_msec() / 1000.0
 	)
 	result["attacker_id"] = peer_id
+	if bool(result.get("defeated", false)) and not defeated_enemies.has(enemy_id):
+		defeated_enemies[enemy_id] = true
+		var leveled_accounts := progression_service.grant_shared_xp(25)
+		result["xp_gained"] = 25
+		result["leveled_accounts"] = leveled_accounts
+		result["loot"] = LootGeneratorScript.generate_weapon(1000 + enemy_id, WeaponRules.FAMILY_SWORD, "common")
 	var response := NetworkProtocol.build_attack_result(result)
 	for destination_peer_id in transport.handshaken_peer_ids:
 		transport.send_to_peer(destination_peer_id, response)
@@ -69,4 +81,5 @@ func _handle_attack(peer_id: int, message: Dictionary) -> void:
 func _on_peer_closed(peer_id: int) -> void:
 	movement_service.unregister_player(peer_id)
 	combat_service.unregister_player(peer_id)
+	progression_service.players.erase(str(peer_id))
 	player_stats.erase(peer_id)

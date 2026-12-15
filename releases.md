@@ -611,6 +611,36 @@ Jeden spójny task/PR: podłączenie snapshotów ruchu do sceny klienta oraz pot
 - test dwóch rzeczywistych kart po eksporcie Web;
 - hosting publiczny i WSS.
 
+## [0.1.24] — Cykl przeciwnika, XP i loot — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: domknięcie pierwszego cyklu zabicia przeciwnika i przyznania nagrody w lokalnej sesji.
+
+### Zawartość
+
+- przeciwnik przechodzi w stan pokonany po zejściu HP do zera;
+- serwer zabezpiecza nagrodę przed wielokrotnym przyznaniem za tego samego przeciwnika;
+- zabicie daje wspólne `25 XP` wszystkim zarejestrowanym graczom sesji;
+- generowany jest deterministyczny commonowy miecz jako loot;
+- wynik ataku zawiera informację o XP, awansie i loocie;
+- klient ukrywa pokonanego przeciwnika i przechowuje lokalny licznik XP;
+- smoke test wykonuje cztery ataki z cooldownem i sprawdza śmierć, XP oraz loot.
+
+### Weryfikacja
+
+- `./scripts/test.sh`: wszystkie testy jednostkowe i integracyjne przechodzą;
+- `./scripts/smoke_combat.sh`: `WebSocket combat integration accepted`;
+- smoke test obejmuje cały cykl ataków, a nie tylko pojedynczy wynik obrażeń;
+- `git diff --check`: wykonane przed commitem.
+
+### Poza zakresem
+
+- walidacja zasięgu ataku;
+- animacje i efekty obrażeń;
+- UI XP/loot oraz podnoszenie przedmiotów;
+- spawn wielu przeciwników z directorów.
+
 ## [0.1.23] — Pierwszy atak przez serwer — 2026-12-15
 
 Typ wpisu: `feature`

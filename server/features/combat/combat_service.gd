@@ -20,6 +20,8 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	if not AttackRules.can_attack(now_seconds, last_attack_seconds[player_id], cooldown):
 		return {"accepted": false, "reason": "cooldown"}
 	var enemy: Dictionary = enemies[enemy_id]
+	if float(enemy["hp"]) <= 0.0:
+		return {"accepted": false, "reason": "enemy_defeated"}
 	var result := AttackRules.hit_result(
 		enemy_id,
 		enemy["hp"],
@@ -33,4 +35,3 @@ func try_basic_attack(player_id: int, enemy_id: int, family: String, stats: Dict
 	enemies[enemy_id] = enemy
 	result["accepted"] = true
 	return result
-

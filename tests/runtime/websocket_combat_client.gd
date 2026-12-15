@@ -5,6 +5,8 @@ const WebSocketClientTransportScript = preload("res://client/features/network/we
 var client: WebSocketClientTransport
 var elapsed := 0.0
 var attack_sent := false
+var attack_count := 0
+var last_attack_elapsed := -10.0
 
 func _initialize() -> void:
 	client = WebSocketClientTransportScript.new()
@@ -19,6 +21,10 @@ func _initialize() -> void:
 
 func _process(delta: float) -> bool:
 	elapsed += delta
+	if attack_sent and attack_count < 4 and elapsed >= last_attack_elapsed + 0.9:
+		client.send_attack_intent(1, WeaponRules.FAMILY_SWORD)
+		attack_count += 1
+		last_attack_elapsed = elapsed
 	if elapsed >= 5.0:
 		push_error("combat smoke timed out")
 		quit(1)
@@ -29,11 +35,19 @@ func _on_connected(_handshake: Dictionary) -> void:
 	if not attack_sent:
 		attack_sent = true
 		client.send_attack_intent(1, WeaponRules.FAMILY_SWORD)
+		attack_count = 1
+		last_attack_elapsed = elapsed
 
 func _on_message_received(message: Dictionary) -> void:
 	if message.get("type", "") != NetworkProtocol.MESSAGE_ATTACK_RESULT:
 		return
-	if bool(message.get("accepted", false)) and float(message.get("damage", 0.0)) > 0.0:
+	if bool(message.get("accepted", false)) and not bool(message.get("defeated", false)):
+		return
+	if bool(message.get("accepted", false)) and float(message.get("damage", 0.0)) > 0.0 and bool(message.get("defeated", false)):
+		if int(message.get("xp_gained", 0)) != 25 or message.get("loot", {}).is_empty():
+			push_error("defeat result is missing XP or loot: %s" % message)
+			quit(1)
+			return
 		print("WebSocket combat result accepted")
 		quit(0)
 		return
