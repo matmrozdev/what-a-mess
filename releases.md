@@ -349,6 +349,32 @@ Jeden spójny task/PR: dodanie kontrolowanych efektów żywiołów, reakcji, run
 - odporności bossów;
 - trwałe kombinacje i łańcuchy proców.
 
+## [0.1.13] — Powalenie, revive i tokeny — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: dodanie reguł śmierci, revive drużynowego, solo revive i wspólnych tokenów.
+
+### Zawartość
+
+- dodano stany alive, downed i spectator timeout;
+- dodano tokeny bazowe zależne od liczby graczy;
+- dodano revive przez sojusznika z kosztem jednego tokena;
+- dodano solo auto-revive po 5 sekundach;
+- revive przywraca 50% maksymalnego HP;
+- dodano testy jednostkowe timeoutu i integracyjne usługi revive.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- testy śmierci i reconnectu przez Godot: oczekują na dostępność Godot 4.
+
+### Poza zakresem
+
+- UI powalenia i obserwatora;
+- efekty wizualne revive;
+- pełny warunek końca sesji dla wielu graczy.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować powalenie, revive, tokeny i koniec sesji.
+Następny wpis powinien obejmować director spawnu, rodziny potworów i wydarzenia.

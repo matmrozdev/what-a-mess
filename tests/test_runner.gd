@@ -3,6 +3,7 @@ extends SceneTree
 const TESTS := [
 	preload("res://tests/unit/session/session_rules_test.gd"),
 	preload("res://tests/unit/session/lobby_rules_test.gd"),
+	preload("res://tests/unit/session/death_rules_test.gd"),
 	preload("res://tests/unit/scaling/scaling_rules_test.gd"),
 	preload("res://tests/unit/progression/xp_rules_test.gd"),
 	preload("res://tests/unit/progression/progression_rules_test.gd"),
@@ -17,6 +18,7 @@ const TESTS := [
 	preload("res://tests/unit/combat/attack_rules_test.gd"),
 	preload("res://tests/integration/session/session_scaling_integration_test.gd"),
 	preload("res://tests/integration/session/session_reconnect_integration_test.gd"),
+	preload("res://tests/integration/session/revive_service_integration_test.gd"),
 	preload("res://tests/integration/progression/progression_service_integration_test.gd"),
 	preload("res://tests/integration/loot/loot_generator_integration_test.gd"),
 	preload("res://tests/integration/loot/inventory_service_integration_test.gd"),
