@@ -23,3 +23,5 @@ func apply_intent(player_id: int, intent: Vector2, delta: float) -> bool:
 func position_for(player_id: int) -> Vector3:
 	return player_positions.get(player_id, Vector3.ZERO)
 
+func player_ids() -> Array:
+	return player_positions.keys()

@@ -57,3 +57,11 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	handshaken_peer_ids.erase(peer_id)
 	peer_closed.emit(peer_id)
 
+func send_to_peer(peer_id: int, message: Dictionary) -> Error:
+	if peer == null or peer_id not in handshaken_peer_ids:
+		return ERR_UNAVAILABLE
+	var socket := peer.get_peer(peer_id)
+	if socket == null:
+		return ERR_UNAVAILABLE
+	return socket.send_text(NetworkProtocol.encode(message))
+

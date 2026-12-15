@@ -117,6 +117,32 @@ Jeden spójny task/PR: przygotowanie pierwszej areny testowej oraz wspólnej log
 - predykcja/interpolacja ruchu;
 - przeszkody i fizyczne kolizje areny.
 
+## [0.1.4] — Synchronizacja ruchu — 2026-12-15
+
+Typ wpisu: `feature`
+
+Jeden spójny task/PR: przesyłanie intencji ruchu do serwera i snapshotów pozycji do klientów.
+
+### Zawartość
+
+- dodano wiadomości `movement_intent` i `position_snapshot`;
+- klient wysyła intencje ruchu z lokalnym tickiem;
+- serwer stosuje intencje przez autorytatywny `MovementService`;
+- serwer odsyła snapshot pozycji po handshake’u;
+- dodano headless `MovementServer` łączący transport i logikę ruchu;
+- dodano test jednostkowy nowych wiadomości protokołu.
+
+### Weryfikacja
+
+- kontrola struktury i `git diff --check`: oczekiwane przed commitem;
+- test dwóch klientów, import sceny i runtime Godot: oczekują na dostępność Godot 4.
+
+### Poza zakresem
+
+- interpolacja i predykcja po stronie klienta;
+- autoryzacja kont;
+- przeszkody i kolizje areny.
+
 ## [Unreleased]
 
-Następny wpis powinien obejmować synchronizację intencji i pozycji przez transport oraz test dwóch klientów.
+Następny wpis powinien obejmować lokalne uruchomienie dwóch klientów, pomiar synchronizacji i poprawki wynikające z testu runtime.

@@ -12,6 +12,7 @@ var state: int = ConnectionState.Value.DISCONNECTED
 var client_version := DEFAULT_CLIENT_VERSION
 var request_id := ""
 var hello_sent := false
+var client_tick := 0
 
 func connect_to_server(url: String, request: String, version := DEFAULT_CLIENT_VERSION) -> Error:
 	if state != ConnectionState.Value.DISCONNECTED and state != ConnectionState.Value.CLOSED:
@@ -36,6 +37,14 @@ func _process(_delta: float) -> void:
 			_process_open_socket()
 		WebSocketPeer.STATE_CLOSED:
 			state = ConnectionState.Value.CLOSED
+
+func send_movement_intent(intent: Vector2) -> Error:
+	if socket == null or state != ConnectionState.Value.OPEN:
+		return ERR_UNAVAILABLE
+	client_tick += 1
+	return socket.send_text(NetworkProtocol.encode(
+		NetworkProtocol.build_movement_intent(intent, client_tick)
+	))
 
 func _process_open_socket() -> void:
 	state = ConnectionState.Value.OPEN

@@ -6,6 +6,8 @@ const MAX_MESSAGE_BYTES := 4096
 const MESSAGE_HELLO := "hello"
 const MESSAGE_HELLO_ACCEPTED := "hello_accepted"
 const MESSAGE_HELLO_REJECTED := "hello_rejected"
+const MESSAGE_MOVEMENT_INTENT := "movement_intent"
+const MESSAGE_POSITION_SNAPSHOT := "position_snapshot"
 
 static func build_hello(client_version: String, request_id: String) -> Dictionary:
 	return {
@@ -13,6 +15,21 @@ static func build_hello(client_version: String, request_id: String) -> Dictionar
 		"protocol_version": PROTOCOL_VERSION,
 		"client_version": client_version,
 		"request_id": request_id
+	}
+
+static func build_movement_intent(intent: Vector2, client_tick: int) -> Dictionary:
+	return {
+		"type": MESSAGE_MOVEMENT_INTENT,
+		"input": {"x": intent.x, "y": intent.y},
+		"client_tick": client_tick
+	}
+
+static func build_position_snapshot(player_id: int, position: Vector3, server_tick: int) -> Dictionary:
+	return {
+		"type": MESSAGE_POSITION_SNAPSHOT,
+		"player_id": player_id,
+		"position": {"x": position.x, "y": position.y, "z": position.z},
+		"server_tick": server_tick
 	}
 
 static func encode(message: Dictionary) -> String:
@@ -28,4 +45,3 @@ static func decode(payload: String) -> Dictionary:
 
 static func is_supported_message(message: Dictionary) -> bool:
 	return message.get("type", "") == MESSAGE_HELLO
-
